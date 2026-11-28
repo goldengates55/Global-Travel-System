@@ -25,7 +25,7 @@ The service worker only works on the published `https` address, not when `index.
 
 ## Updating
 
-Every time you upload a new `index.html`, change `VERSION` in `sw.js` (for example `visaguide-106`; it is now `visaguide-105`). Phones then pick up the update.
+Every time you upload a new `index.html`, change `VERSION` in `sw.js` (for example `visaguide-108`; it is now `visaguide-107`). Phones then pick up the update.
 
 ## What is inside the app
 
@@ -343,3 +343,6 @@ Notes: each backup is split in parts of about 600 KB (Firestore limit is 1 MB pe
 - **Public Q&A and info sessions**: rules `questions/{id}` (q,t) and `rsvps/{id}` (e,n,p,t) create-only, owner read/delete; `pub/qa` and `pub/events` published by `pubPublish2`; Studio modes `pqa`/`pev` (`crmQA`, `crmEv`); local `vg-pqa`, `vg-pev` (in backup as `pqa`,`pev`); agency page flag `q`; agency.html renders sessions with RSVP form and Q&A with ask form. Re-publish rules.
 - **Referrals**: local `vg-rfl` {ag,out,inn} (backup key `rfl`), `rfoUI` in the client, Studio mode `rfl` (`crmRfl`). Nothing is sent by the app; WhatsApp message only. No rules.
 - **Daily Corner**: `daily.js` (`DY.tips` 38, `DY.myths` 25, `DY.card`, `DY.install`), shown on agency.html (flag `d`, own tips `yo`) and status.html (Today for you + tip + myth). Day index from the local date, no storage but the myth answer `vgmy<day>`. General guidance only.
+- **Free tools and Dates to know**: `DY.tools` (passport check, checklist `vgck<dest>`, countdown `vgtrip`) and `DY.board` in daily.js; board list `bd` kept in `vg-notice`, shown via `apDoc` and `statusObj`. Edited in Studio > Notice to everyone.
+- **Practice question, phrase, streak**: in daily.js `QS` (copied from practice.html `PQ`), `PH`, `DY.practice/phrase/streakLine/touch`; local keys `vgsk`, `vgpq<day>`. Phrases need native review.
+- **App version shown**: in index.html About (`.appver`) and Health check; change the number `107` in both when you bump `sw.js`.
