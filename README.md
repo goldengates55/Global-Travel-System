@@ -25,7 +25,7 @@ The service worker only works on the published `https` address, not when `index.
 
 ## Updating
 
-Every time you upload a new `index.html`, change `VERSION` in `sw.js` (for example `visaguide-122`; it is now `visaguide-121`). Phones then pick up the update.
+Every time you upload a new `index.html`, change `VERSION` in `sw.js` (for example `visaguide-124`; it is now `visaguide-123`). Phones then pick up the update.
 
 ## What is inside the app
 
@@ -345,7 +345,7 @@ Notes: each backup is split in parts of about 600 KB (Firestore limit is 1 MB pe
 - **Daily Corner**: `daily.js` (`DY.tips` 38, `DY.myths` 25, `DY.card`, `DY.install`), shown on agency.html (flag `d`, own tips `yo`) and status.html (Today for you + tip + myth). Day index from the local date, no storage but the myth answer `vgmy<day>`. General guidance only.
 - **Free tools and Dates to know**: `DY.tools` (passport check, checklist `vgck<dest>`, countdown `vgtrip`) and `DY.board` in daily.js; board list `bd` kept in `vg-notice`, shown via `apDoc` and `statusObj`. Edited in Studio > Notice to everyone.
 - **Practice question, phrase, streak**: in daily.js `QS` (copied from practice.html `PQ`), `PH`, `DY.practice/phrase/streakLine/touch`; local keys `vgsk`, `vgpq<day>`. Phrases need native review.
-- **App version shown**: in index.html About (`.appver`) and Health check; change the number `121` in both when you bump `sw.js`.
+- **App version shown**: in index.html About (`.appver`) and Health check; change the number `123` in both when you bump `sw.js`.
 - **Community**: pub doc `cm` ({o:own topic,r:approved replies}), create-only collection `creplies` (k,n,x,t), `DY.topic()` (20 topics) in daily.js, Studio tile Community (`crmCm`). Rules must be re-published.
 - **Community video**: link only (`cm.v`={u,te,tf}); `DY.vid` in daily.js and `vidOk` in index.html accept https YouTube/Facebook/TikTok only; no new rules.
 - **Community step 2**: `cm.u` rule updates (id,te,tf,d) with I saw this too / Still true? stored as `votes` docs (p="u<id>", o=0|1, id u<id>_<o>_<dev>); `cm.e` experiences from create-only collection `cexp` (d,v,o,m,x,n,t). New rules must be re-published.
@@ -359,3 +359,4 @@ Notes: each backup is split in parts of about 600 KB (Firestore limit is 1 MB pe
 - **Season tip** (`SEAS`, 12 months, in daily.js and index.html), **recent clients** (`vg-recent`, ids), **page strength** in `crmAgPage`. Data saver was not built: the app only uses the network when Live features are opened.
 - **Buyer guide** (`buyerText`, Studio tile) and personal **Back up my file** card (calls `crmBackup`, back returns to My file).
 - **Code sales** (`vg-csl`, backup key `csl`, personal data of buyers: name, phone) and **Phone test checklist** (`vg-tst`, `TSTI`).
+- **Library**: daily.js now has 78 tips (all/schengen/uk/usa/canada) and 44 myths/facts. New entries were drafted by Claude and need a review by someone who knows the embassies.
