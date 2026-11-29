@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Free daily visa tips, myths, interview practice and tools.">
+<meta name="theme-color" content="#4a1388">
+<title>Free visa corner</title>
+<link rel="icon" href="icon-192.png">
+<style>
+:root{--paper:#ece3fa;--ink:#10042a;--mute:#3f3260;--line:#9d88cc;--stamp:#4a1388;--card:#fff;--shadow:0 1px 2px rgba(16,4,42,.06),0 8px 24px -10px rgba(16,4,42,.18)}
+@media (prefers-color-scheme:dark){:root{--paper:#150336;--ink:#ffffff;--mute:#d6c9f0;--line:#7a55c2;--stamp:#ffd21e;--card:#2e0f68;color-scheme:dark}}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:560px;margin:0 auto;padding:18px 16px 48px}header{display:flex;align-items:center;gap:10px;margin-bottom:16px}header b{flex:1;font-size:1.15rem}
+button{font:600 1rem system-ui,sans-serif;border-radius:14px;padding:13px 16px;border:1px solid var(--stamp);background:var(--card);color:var(--stamp);cursor:pointer}
+button.pri{background:var(--stamp);color:var(--paper);width:100%;margin-top:12px}#lang{border-radius:999px;padding:8px 14px;font-size:.9rem;border-color:var(--line);color:var(--ink)}
+h1{font-size:1.5rem;line-height:1.2;margin:0 0 8px}.m{color:var(--mute);font-size:.92rem}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:18px;box-shadow:var(--shadow)}
+.rate{display:flex;gap:8px;margin:12px 0}.rate button{flex:1;padding:14px 0;font-size:1.15rem}.rate button.on{background:var(--stamp);color:var(--paper)}
+textarea{width:100%;min-height:76px;padding:11px 12px;border:1px solid var(--line);border-radius:12px;background:var(--paper);color:var(--ink);font:inherit;margin:6px 0 12px}
+label.ck{display:flex;gap:10px;align-items:flex-start}label.ck input{width:20px;height:20px;margin-top:3px}
+.opt{display:block;width:100%;text-align:left;margin:8px 0;padding:14px 16px;font-size:1.02rem}.opt.on{background:var(--stamp);color:var(--paper)}
+.post{margin:0 0 12px}.post h2{font-size:1.1rem;margin:0 0 4px}.post .d{color:var(--mute);font-size:.82rem;margin:0 0 6px}.post p{margin:0 0 10px;white-space:pre-wrap}
+button.sec{margin-top:6px;padding:9px 14px;font-size:.9rem}
+.day,.tm{display:inline-block;margin:4px 6px 4px 0;padding:10px 14px;font-size:.98rem}.on{background:var(--stamp);color:var(--paper)}
+label.f{display:grid;gap:6px;font-weight:600;margin:10px 0}input.t{font:inherit;color:var(--ink);background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:12px}
+.err{color:#c4421f;font-weight:600;min-height:1.2em}
+</style>
+<style>.chips{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}.chips button{padding:9px 14px;font-size:.92rem;border-radius:999px;border-color:var(--line);color:var(--ink)}.chips button.on{background:var(--stamp);color:var(--paper);border-color:var(--stamp)}a.btn{display:block;text-align:center;text-decoration:none;font:600 1rem system-ui,sans-serif;border-radius:14px;padding:13px 16px;border:1px solid var(--stamp);color:var(--stamp);margin-top:10px}</style>
+</head>
+<body>
+<main>
+<header><b id="biz">Free visa corner</b><button id="lang" type="button">Français</button></header>
+<div id="app"></div>
+<p class="m" id="foot"></p>
+</main>
+<script src="daily.js"></script>
+<script>
+(function(){
+/* Seller settings: edit these three lines. Leave price empty to hide it. */
+var SELL={wa:"237651279347",pe:"",pf:""};
+var REF="";try{var rm=/[?&]ref=([A-Za-z0-9-]{6,7})/.exec(location.search);if(rm&&/^[A-Z0-9]{3}-?[A-Z0-9]{3}$/i.test(rm[1])){REF=rm[1].toUpperCase();localStorage.setItem("vgref",REF)}else{var sr=localStorage.getItem("vgref")||"";if(/^[A-Z0-9]{3}-?[A-Z0-9]{3}$/.test(sr))REF=sr}}catch(e){}
+var L="en";try{var sl=localStorage.getItem("vgtl");L=sl==="fr"||sl==="en"?sl:(/^fr/i.test(navigator.language||"")?"fr":"en")}catch(e){}
+function T(a,b){return L==="fr"?b:a}
+function el(t,x,c){var n=document.createElement(t);if(x!=null)n.textContent=x;if(c)n.className=c;return n}
+var DS=[["all","All countries","Tous les pays"],["schengen","Schengen","Schengen"],["uk","UK","Royaume-Uni"],["usa","USA","États-Unis"],["canada","Canada","Canada"]],K="all";
+try{var sk0=localStorage.getItem("vgtd");if(DS.some(function(x){return x[0]===sk0}))K=sk0}catch(e){}
+function render(){
+  document.documentElement.lang=L;document.getElementById("lang").textContent=L==="fr"?"English":"Français";
+  var app=document.getElementById("app");app.innerHTML="";
+  document.title=T("Free visa corner","Coin visa gratuit");document.getElementById("biz").textContent=T("Free visa corner","Coin visa gratuit");
+  app.appendChild(el("h1",T("Your daily visa corner","Votre coin visa du jour")));app.appendChild(el("p",T("A new tip, a myth to test, an interview question and a phrase every day. Free, no sign-up, and nothing leaves your phone.","Un nouveau conseil, un mythe à tester, une question d’entretien et une phrase chaque jour. Gratuit, sans inscription, et rien ne quitte votre téléphone."),"m"));
+  var ch=el("div","","chips");ch.className="chips";DS.forEach(function(x){var b=el("button",L==="fr"?x[2]:x[1]);b.type="button";if(x[0]===K)b.className="on";b.addEventListener("click",function(){K=x[0];try{localStorage.setItem("vgtd",K)}catch(e){}render()});ch.appendChild(b)});app.appendChild(ch);
+  if(window.DY){var sk=DY.streakLine(L);if(sk)app.appendChild(sk);DY.card(L,K,[],location.href).forEach(function(n){app.appendChild(n)});app.appendChild(DY.practice(L,""));app.appendChild(DY.phrase(L,K));var ins=DY.install(L);if(ins)app.appendChild(ins);app.appendChild(el("h2",T("Free tools","Outils gratuits")));DY.tools(L,K).forEach(function(n){app.appendChild(n)})}
+  var sh=el("button",T("Share this page on WhatsApp","Partager cette page sur WhatsApp"),"sec");sh.type="button";sh.addEventListener("click",function(){window.open("https://wa.me/?text="+encodeURIComponent(T("Free daily visa tips, myths and tools: ","Conseils visa gratuits chaque jour, mythes et outils : ")+location.href.split("#")[0]),"_blank","noopener")});app.appendChild(sh);
+  var c=el("section",null,"card");c.style.margin="16px 0 12px";c.appendChild(el("h2",T("Want your own visa file?","Envie de votre propre dossier de visa ?")));
+  var ul=el("ul");(L==="fr"?["Dossier personnel : liste de documents, dates et prochaine étape","Rappels de calendrier pour le passeport, le rendez-vous et le voyage","Liste imprimable en PDF et journal d’entraînement à l’entretien","Guides après un refus","Pour les agents : suivi des clients, paiements, documents et page d’agence","Fonctionne sur le téléphone, même sans internet, en français et en anglais"]:["Personal file: document checklist, dates and next step","Calendar reminders for your passport, appointment and trip","Printable PDF checklist and an interview practice log","Guides for after a refusal","For agents: client tracker, payments, documents and an agency page","Works on your phone, even offline, in English and French"]).forEach(function(x){ul.appendChild(el("li",x))});c.appendChild(ul);
+  var pr=L==="fr"?SELL.pf:SELL.pe;if(pr)c.appendChild(el("p",pr,"m"));
+  var w=String(SELL.wa||"").replace(/\D/g,"");if(w){var b=el("button",T("Ask for the full app on WhatsApp","Demander l’application complète sur WhatsApp"),"pri");b.type="button";b.addEventListener("click",function(){window.open("https://wa.me/"+w+"?text="+encodeURIComponent(T("Hello, I would like the full Global Visa app for my own visa file.","Bonjour, je voudrais l’application Global Visa complète pour mon propre dossier de visa.")+(REF?T(" Friend code: "," Code ami : ")+REF:"")),"_blank","noopener")});c.appendChild(b)}
+  var a=el("a",T("I already have a code: open the app","J’ai déjà un code : ouvrir l’application"),"btn");a.href="index.html";c.appendChild(a);app.appendChild(c);
+  document.getElementById("foot").textContent=T("General guidance only. We are not an embassy and cannot promise a visa. Rules change: always check the embassy’s own website.","Conseils généraux uniquement. Nous ne sommes pas une ambassade et ne pouvons pas promettre un visa. Les règles changent : consultez toujours le site de l’ambassade.")}
+document.getElementById("lang").addEventListener("click",function(){L=L==="fr"?"en":"fr";try{localStorage.setItem("vgtl",L)}catch(e){}render()});
+render();
+})();
+</script>
+</body>
+</html>
