@@ -25,7 +25,7 @@ The service worker only works on the published `https` address, not when `index.
 
 ## Updating
 
-Every time you upload a new `index.html`, change `VERSION` in `sw.js` (for example `visaguide-108`; it is now `visaguide-107`). Phones then pick up the update.
+Every time you upload a new `index.html`, change `VERSION` in `sw.js` (for example `visaguide-113`; it is now `visaguide-112`). Phones then pick up the update.
 
 ## What is inside the app
 
@@ -345,4 +345,9 @@ Notes: each backup is split in parts of about 600 KB (Firestore limit is 1 MB pe
 - **Daily Corner**: `daily.js` (`DY.tips` 38, `DY.myths` 25, `DY.card`, `DY.install`), shown on agency.html (flag `d`, own tips `yo`) and status.html (Today for you + tip + myth). Day index from the local date, no storage but the myth answer `vgmy<day>`. General guidance only.
 - **Free tools and Dates to know**: `DY.tools` (passport check, checklist `vgck<dest>`, countdown `vgtrip`) and `DY.board` in daily.js; board list `bd` kept in `vg-notice`, shown via `apDoc` and `statusObj`. Edited in Studio > Notice to everyone.
 - **Practice question, phrase, streak**: in daily.js `QS` (copied from practice.html `PQ`), `PH`, `DY.practice/phrase/streakLine/touch`; local keys `vgsk`, `vgpq<day>`. Phrases need native review.
-- **App version shown**: in index.html About (`.appver`) and Health check; change the number `107` in both when you bump `sw.js`.
+- **App version shown**: in index.html About (`.appver`) and Health check; change the number `112` in both when you bump `sw.js`.
+- **Community**: pub doc `cm` ({o:own topic,r:approved replies}), create-only collection `creplies` (k,n,x,t), `DY.topic()` (20 topics) in daily.js, Studio tile Community (`crmCm`). Rules must be re-published.
+- **Community video**: link only (`cm.v`={u,te,tf}); `DY.vid` in daily.js and `vidOk` in index.html accept https YouTube/Facebook/TikTok only; no new rules.
+- **Community step 2**: `cm.u` rule updates (id,te,tf,d) with I saw this too / Still true? stored as `votes` docs (p="u<id>", o=0|1, id u<id>_<o>_<dev>); `cm.e` experiences from create-only collection `cexp` (d,v,o,m,x,n,t). New rules must be re-published.
+- **Community step 3**: `cm.q` (id,x,n,d), `cm.a` (k,x,n,d,g=agency), `cm.hh` hides Helper of the week; create-only collections `cqs` (q,n,t) and `cans` (k,x,n,t). `cmMore2` in index.html. Rules must be re-published.
+- **Success wall / weekly count**: local `vg-sw` list (id,d,v,m,x,cd), agency doc fields `sw` (d,v,m,x only) and `wk` {n,a,e} computed by `wkCount()` at publish time; flags `sw`,`wk` in apClean. No new rules.
