@@ -25,7 +25,7 @@ The service worker only works on the published `https` address, not when `index.
 
 ## Updating
 
-Every time you upload a new `index.html`, change `VERSION` in `sw.js` (for example `visaguide-124`; it is now `visaguide-123`). Phones then pick up the update.
+Every time you upload a new `index.html`, change `VERSION` in `sw.js` (for example `visaguide-128`; it is now `visaguide-127`). Phones then pick up the update.
 
 ## What is inside the app
 
@@ -360,3 +360,7 @@ Notes: each backup is split in parts of about 600 KB (Firestore limit is 1 MB pe
 - **Buyer guide** (`buyerText`, Studio tile) and personal **Back up my file** card (calls `crmBackup`, back returns to My file).
 - **Code sales** (`vg-csl`, backup key `csl`, personal data of buyers: name, phone) and **Phone test checklist** (`vg-tst`, `TSTI`).
 - **Library**: daily.js now has 78 tips (all/schengen/uk/usa/canada) and 44 myths/facts. New entries were drafted by Claude and need a review by someone who knows the embassies.
+- **Personal mode (124)**: refusal plan (`rr`, `rd`) and after-approval checklist (`ak`) live in the `vg-me` record; general guidance that an expert should review.
+- **Several files (125)**: `vg-mex` holds up to 5 other personal files; `vg-me` is the open one. Team notes name moved to `vg-mename` (it used to overwrite `vg-me`).
+- **My costs (126)**: `bu`, `cu`, `ci` in each personal file; sums only what the user types.
+- **My letters (127)**: fills the existing `LET` templates (sponsor/invitation/leave/cover) from blanks; nothing is stored. Templates need review by someone who knows the embassies.
