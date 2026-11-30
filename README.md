@@ -25,7 +25,7 @@ The service worker only works on the published `https` address, not when `index.
 
 ## Updating
 
-Every time you upload a new `index.html`, change `VERSION` in `sw.js` (for example `visaguide-128`; it is now `visaguide-127`). Phones then pick up the update.
+Every time you upload a new `index.html`, change `VERSION` in `sw.js` (for example `visaguide-131`; it is now `visaguide-130`). Phones then pick up the update.
 
 ## What is inside the app
 
@@ -364,3 +364,6 @@ Notes: each backup is split in parts of about 600 KB (Firestore limit is 1 MB pe
 - **Several files (125)**: `vg-mex` holds up to 5 other personal files; `vg-me` is the open one. Team notes name moved to `vg-mename` (it used to overwrite `vg-me`).
 - **My costs (126)**: `bu`, `cu`, `ci` in each personal file; sums only what the user types.
 - **My letters (127)**: fills the existing `LET` templates (sponsor/invitation/leave/cover) from blanks; nothing is stored. Templates need review by someone who knows the embassies.
+- **Scam check (128)**: `DY.scam(L)` in daily.js (12 signs, risk result, nothing stored) on try/agency/status; My file has a button that opens try.html#scam. Review wording with someone who knows local scams.
+- **Daily poll (129)**: `DY.poll`/`DY.pollOf` in daily.js (20 questions by day number). Answers go to `votes` with p=`d<day>`, o 0-4 (no rules change); Studio, Live page tallies them. Public cannot see totals. index.html now loads daily.js (deferred).
+- **Shared checklists (130)**: NEW Firestore collection `ccks` (d,v,x,n,t; create-only): republish rules from firestore-rules.txt. Approved lists are in `pub/cm` as `k`; helped votes use `votes` with p=`k<id>`.
