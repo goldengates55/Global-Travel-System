@@ -25,7 +25,7 @@ The service worker only works on the published `https` address, not when `index.
 
 ## Updating
 
-Every time you upload a new `index.html`, change `VERSION` in `sw.js` (for example `visaguide-134`; it is now `visaguide-133`). Phones then pick up the update.
+Every time you upload a new `index.html`, change `VERSION` in `sw.js` (for example `visaguide-136`; it is now `visaguide-135`). Phones then pick up the update.
 
 ## What is inside the app
 
@@ -370,3 +370,5 @@ Notes: each backup is split in parts of about 600 KB (Firestore limit is 1 MB pe
 - **QR poster, weekly challenge, pins (131)**: poster PDF drawn with pdfKit from `QR.make` (verified to decode); `DY.challenge` (12 weekly challenges, ticks local); `p` flag on community questions (max 3 pinned, shown first). No rules change.
 - **Readiness, timeline, expiry (132)**: `rc`, `tl`, `ex` in each personal file; expiry dates go into the calendar file (meIcs).
 - **Appointment day, answers, plan, summary, PIN (133)**: `dk`, `ia`, `tp` in each personal file. PIN: `vg-pin` {h,s} (SHA-256 of salt:pin) is device-only, not in the backup; it hides the screen, it does not encrypt data. Forgot PIN erases `vg-me`/`vg-mex`.
+- **Links board, shares, quiz (134)**: `lk` in pub/cm (https only, max 20, checked date); WhatsApp share on myth/poll (status page never shares its private link); `DY.quiz` built from the myth/fact library (5 per week, local). No rules change.
+- **Mock interview, refusal reader, what changed (135)**: `mi` (rounds: d,n,a) and `fx` (per refusal reason: date + proof) in each personal file; the pasted letter text is never stored. Speech uses the browser `speechSynthesis` when present. No rules change.
