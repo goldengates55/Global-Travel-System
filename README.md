@@ -25,7 +25,7 @@ The service worker only works on the published `https` address, not when `index.
 
 ## Updating
 
-Every time you upload a new `index.html`, change `VERSION` in `sw.js` (for example `visaguide-136`; it is now `visaguide-135`). Phones then pick up the update.
+Every time you upload a new `index.html`, change `VERSION` in `sw.js` (for example `visaguide-139`; it is now `visaguide-138`). Phones then pick up the update.
 
 ## What is inside the app
 
@@ -372,3 +372,7 @@ Notes: each backup is split in parts of about 600 KB (Firestore limit is 1 MB pe
 - **Appointment day, answers, plan, summary, PIN (133)**: `dk`, `ia`, `tp` in each personal file. PIN: `vg-pin` {h,s} (SHA-256 of salt:pin) is device-only, not in the backup; it hides the screen, it does not encrypt data. Forgot PIN erases `vg-me`/`vg-mex`.
 - **Links board, shares, quiz (134)**: `lk` in pub/cm (https only, max 20, checked date); WhatsApp share on myth/poll (status page never shares its private link); `DY.quiz` built from the myth/fact library (5 per week, local). No rules change.
 - **Mock interview, refusal reader, what changed (135)**: `mi` (rounds: d,n,a) and `fx` (per refusal reason: date + proof) in each personal file; the pasted letter text is never stored. Speech uses the browser `speechSynthesis` when present. No rules change.
+- **Sponsor checklist, full file PDF, travel pack (136)**: `sk`,`sn` (sponsor), `bf`,`ec`,`fd` (before I fly) in each personal file; `meFullPdf` and `meFlyPdf` use pdfKit and never include passport numbers. No rules change.
+- **Next step upgrade, form answers, translations (137)**: `fa` (10 text answers) and `tr` (up to 20 steps k,a,s,w,d) per personal file; `meNextMore` adds lines to Next step; open `tr` steps with a date go in the .ics and the full PDF. No rules change.
+- **Name clash fix (137)**: the personal refusal list is now `PRF` (the agency list stays `RFR`); the agency booking-details helpers are `bkdClean`/`bkdSave` and the bulk-message types `BKM`, so the self-booking slot code (`slotClean`, `slotSave`, `BKT`) no longer overrides them. Check for duplicate top-level names before each release.
+- **Money story, days left, references (138)**: `ms` (deposits), `sd` (stay: entry, days, country; entry day = day 1), `rf` (references; card-like numbers refused by `cardLike`), `cl` (contact log, 40 max) per personal file. Last stay day goes in the .ics. No rules change.
