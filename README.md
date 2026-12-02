@@ -25,7 +25,7 @@ The service worker only works on the published `https` address, not when `index.
 
 ## Updating
 
-Every time you upload a new `index.html`, change `VERSION` in `sw.js` (for example `visaguide-139`; it is now `visaguide-138`). Phones then pick up the update.
+Every time you upload a new `index.html`, change `VERSION` in `sw.js` (for example `visaguide-143`; it is now `visaguide-142`). Phones then pick up the update.
 
 ## What is inside the app
 
@@ -376,3 +376,7 @@ Notes: each backup is split in parts of about 600 KB (Firestore limit is 1 MB pe
 - **Next step upgrade, form answers, translations (137)**: `fa` (10 text answers) and `tr` (up to 20 steps k,a,s,w,d) per personal file; `meNextMore` adds lines to Next step; open `tr` steps with a date go in the .ics and the full PDF. No rules change.
 - **Name clash fix (137)**: the personal refusal list is now `PRF` (the agency list stays `RFR`); the agency booking-details helpers are `bkdClean`/`bkdSave` and the bulk-message types `BKM`, so the self-booking slot code (`slotClean`, `slotSave`, `BKT`) no longer overrides them. Check for duplicate top-level names before each release.
 - **Money story, days left, references (138)**: `ms` (deposits), `sd` (stay: entry, days, country; entry day = day 1), `rf` (references; card-like numbers refused by `cardLike`), `cl` (contact log, 40 max) per personal file. Last stay day goes in the .ics. No rules change.
+- **Date match, check my visa, ties (139)**: `dm` (9 paper dates, compared by `dmIssues`), `vs`/`vn` (visa check ticks and note; no passport number), `ti` (ties per area: s,n) per personal file. No rules change.
+- **Keep safe, abroad card, upload prep (140)**: `ab` (4 contact fields; card-like numbers dropped), `uk`/`ul`/`ud` (scan checks, portal rules, scanned docs) per personal file; the backup card reads the existing `vg-clients-backup`/`vg-changes`/`vg-backup-snooze` keys (`bkState`). No rules change.
+- **Name match, apply-by, funds (141)**: `nc` ({p passport name, v per-paper names}; compared by `nameCmp`), `ap` ({e months, t days, w days, b buffer}; `applyDates`), `fc` ({d days, a daily, h mine, s sponsor}; `fundsCalc`) per personal file. Names only, no passport numbers. No rules change.
+- **Travel history, children, book safely (142)**: `th` (trips: c,y,v,n,o; 30 max), `kd` ({s scenario, k ticks}; items in `KDI` by scenario), `bz` (ticks over `BSK`+`INK`) per personal file. No rules change.
