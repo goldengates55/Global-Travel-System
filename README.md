@@ -25,7 +25,7 @@ The service worker only works on the published `https` address, not when `index.
 
 ## Updating
 
-Every time you upload a new `index.html`, change `VERSION` in `sw.js` (for example `visaguide-149`; it is now `visaguide-148`). Phones then pick up the update.
+Every time you upload a new `index.html`, change `VERSION` in `sw.js` (for example `visaguide-150`; it is now `visaguide-149`). Phones then pick up the update.
 
 ## What is inside the app
 
@@ -386,3 +386,4 @@ Notes: each backup is split in parts of about 600 KB (Firestore limit is 1 MB pe
 - **Fees and receipts, questions, display (146)**: `rl` (payments: k over `MCK`, a, d, w, r, h; r is dropped if it holds 13+ digits; 40 max), `qk` (ticks over `QAQ`), `qx` (own questions, 10 max) per personal file. Display settings live in the device key `vg-disp` ({t text size 0-2, s simple view}), not in the personal file or backup; `SMK` lists the cards simple view keeps. No rules change.
 - **Ready to submit, appointment day, folder index (147)**: `dy` ({t HH:MM, m journey minutes, b margin}), `dz` (ticks over `DYK`), `io` (document order, keys = first 80 chars of the document name), `ix` ({key:{c o|c|b, p pages}}) per personal file. `readyChecks` only reads existing fields. `meGo` now also finds cards by `data-ck`. No rules change.
 - **Companions, appeal deadline, health papers (148)**: `cz` (companions: n, r over `RLC`, s over `CST`, e/t/a dates; 10 max), `fz` ({d letter date, n appeal days, r reapply date}), `hz` ({key over `HPK`: {h, e}}) per personal file. No passport numbers or medical details are stored. `appealLast`, `compIssues`, `healthIssues` feed Next step, All my dates, Ready to submit and the calendar file. No rules change.
+- **More home countries (149)**: `ORIGINS` gained 15 entries (bj tg gn ml bf ga cg cd ke ug tz sl lr gm zm) and the ties-to-home rule `o` list matches; currency lists CU, CCUR, CVC, the static `cecur` select and the French names in `TR` gained 9 currencies. Route guides remain Cameroon, Nigeria and Ghana only; other origins use the generic origin page. No rules change.
