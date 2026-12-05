@@ -25,7 +25,7 @@ The service worker only works on the published `https` address, not when `index.
 
 ## Updating
 
-Every time you upload a new `index.html`, change `VERSION` in `sw.js` (for example `visaguide-147`; it is now `visaguide-146`). Phones then pick up the update.
+Every time you upload a new `index.html`, change `VERSION` in `sw.js` (for example `visaguide-149`; it is now `visaguide-148`). Phones then pick up the update.
 
 ## What is inside the app
 
@@ -384,3 +384,5 @@ Notes: each backup is split in parts of about 600 KB (Firestore limit is 1 MB pe
 - **After I return, Start here, jump and hide (144)**: `ar` (ticks over `ARK`), `hc` (hidden card ids over `HCK`) per personal file. Cards built by `meW` carry `data-ck`; `meFind` scans them. Start here is computed from existing fields, nothing new stored. No rules change.
 - **All my dates, trip plan check, interview answers (145)**: `aw` ({question key: {t,ok}} over `ANQ`), `tb` (where I sleep per day, aligned with `tp`; `tp` now up to 30) per personal file. `allDates` reads other fields, nothing stored. `planIssues` feeds the trip plan card and Next step. No rules change.
 - **Fees and receipts, questions, display (146)**: `rl` (payments: k over `MCK`, a, d, w, r, h; r is dropped if it holds 13+ digits; 40 max), `qk` (ticks over `QAQ`), `qx` (own questions, 10 max) per personal file. Display settings live in the device key `vg-disp` ({t text size 0-2, s simple view}), not in the personal file or backup; `SMK` lists the cards simple view keeps. No rules change.
+- **Ready to submit, appointment day, folder index (147)**: `dy` ({t HH:MM, m journey minutes, b margin}), `dz` (ticks over `DYK`), `io` (document order, keys = first 80 chars of the document name), `ix` ({key:{c o|c|b, p pages}}) per personal file. `readyChecks` only reads existing fields. `meGo` now also finds cards by `data-ck`. No rules change.
+- **Companions, appeal deadline, health papers (148)**: `cz` (companions: n, r over `RLC`, s over `CST`, e/t/a dates; 10 max), `fz` ({d letter date, n appeal days, r reapply date}), `hz` ({key over `HPK`: {h, e}}) per personal file. No passport numbers or medical details are stored. `appealLast`, `compIssues`, `healthIssues` feed Next step, All my dates, Ready to submit and the calendar file. No rules change.
