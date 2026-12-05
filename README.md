@@ -25,7 +25,7 @@ The service worker only works on the published `https` address, not when `index.
 
 ## Updating
 
-Every time you upload a new `index.html`, change `VERSION` in `sw.js` (for example `visaguide-143`; it is now `visaguide-142`). Phones then pick up the update.
+Every time you upload a new `index.html`, change `VERSION` in `sw.js` (for example `visaguide-147`; it is now `visaguide-146`). Phones then pick up the update.
 
 ## What is inside the app
 
@@ -380,3 +380,7 @@ Notes: each backup is split in parts of about 600 KB (Firestore limit is 1 MB pe
 - **Keep safe, abroad card, upload prep (140)**: `ab` (4 contact fields; card-like numbers dropped), `uk`/`ul`/`ud` (scan checks, portal rules, scanned docs) per personal file; the backup card reads the existing `vg-clients-backup`/`vg-changes`/`vg-backup-snooze` keys (`bkState`). No rules change.
 - **Name match, apply-by, funds (141)**: `nc` ({p passport name, v per-paper names}; compared by `nameCmp`), `ap` ({e months, t days, w days, b buffer}; `applyDates`), `fc` ({d days, a daily, h mine, s sponsor}; `fundsCalc`) per personal file. Names only, no passport numbers. No rules change.
 - **Travel history, children, book safely (142)**: `th` (trips: c,y,v,n,o; 30 max), `kd` ({s scenario, k ticks}; items in `KDI` by scenario), `bz` (ticks over `BSK`+`INK`) per personal file. No rules change.
+- **Embassy requests, visa details, free cancellation (143)**: `er` (w,d,u,s; 20 max), `vd` ({f,t,e,n,k}), `cx` (w,a,u,s; 15 max) per personal file; open `er` and held `cx` deadlines and the visa end date go in the .ics. No rules change.
+- **After I return, Start here, jump and hide (144)**: `ar` (ticks over `ARK`), `hc` (hidden card ids over `HCK`) per personal file. Cards built by `meW` carry `data-ck`; `meFind` scans them. Start here is computed from existing fields, nothing new stored. No rules change.
+- **All my dates, trip plan check, interview answers (145)**: `aw` ({question key: {t,ok}} over `ANQ`), `tb` (where I sleep per day, aligned with `tp`; `tp` now up to 30) per personal file. `allDates` reads other fields, nothing stored. `planIssues` feeds the trip plan card and Next step. No rules change.
+- **Fees and receipts, questions, display (146)**: `rl` (payments: k over `MCK`, a, d, w, r, h; r is dropped if it holds 13+ digits; 40 max), `qk` (ticks over `QAQ`), `qx` (own questions, 10 max) per personal file. Display settings live in the device key `vg-disp` ({t text size 0-2, s simple view}), not in the personal file or backup; `SMK` lists the cards simple view keeps. No rules change.
