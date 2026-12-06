@@ -25,7 +25,7 @@ The service worker only works on the published `https` address, not when `index.
 
 ## Updating
 
-Every time you upload a new `index.html`, change `VERSION` in `sw.js` (for example `visaguide-157`; it is now `visaguide-156`). Phones then pick up the update.
+Every time you upload a new `index.html`, change `VERSION` in `sw.js` (for example `visaguide-161`; it is now `visaguide-160`). Phones then pick up the update.
 
 ## What is inside the app
 
@@ -394,3 +394,7 @@ Notes: each backup is split in parts of about 600 KB (Firestore limit is 1 MB pe
 - **No erase on app-lock forgot screen (154)**: removed `lkfe` and its handler; `fh` now says to reinstall and restore a backup. The personal-mode `pinlock` (type ERASE) is unchanged.
 - **Contact log, waiting, scam check (155)**: me fields `cg` (log, max 60), `wt` {a,n,f}, `sc` (ticked SCK keys). Cards meWait/meLog/meScam. Wait dates feed `allDates` and the ICS entries wq/wf. No server, no reminders.
 - **Border questions, wallet card, insurance (156)**: me fields `bq` (BQK answers), `ir` {n,f,t,m}; cards meBorder, meIns; `meWalletPdf` is a button inside meAbroad; `meBorderPdf`. Insurance end date feeds `allDates` and ICS entry "ir".
+- **Visa photo check (157)**: me fields `pd` (date taken), `pq` (ticked PHK keys); card mePhoto with per-destination text in PHD (Canada, UK and Schengen read from official pages; US values unconfirmed, Australia/other generic).
+- **Passport renewal planner (158)**: me fields `pw` (weeks), `pb` (blank pages, null if empty); shares `pe`. mePass, passInfo, passStart, PVR (months after return: schengen 3, usa 6, uk/canada/australia 0, other 6); start-by date feeds allDates and ICS entry "pr".
+- **Layover, cash, home checklist (159)**: me fields `lv` (max 4 stops), `cq` (cash in limit currency), `lh` (ticked LHK), `ld` (finish-by). Cards meLay, meCash (CLM limits for schengen/usa/uk/canada/australia), meHome; homeBy feeds allDates and ICS "lh". Layover advice is generic warning signs only, no nationality rules.
+- **Emergency numbers, spending, messages, phrases (160)**: `emNum(dest)` in meAbroad and the wallet PDF; me fields `sx` (max 200), `sb`, `mg` {k,n,l,x}, `lg`; cards meSpend, meMsg (mgText builds EN/FR), mePhr (PHC, 5 languages, not native-checked).
