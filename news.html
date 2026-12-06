@@ -47,8 +47,8 @@ function render(){
   var ag=D.ag||{};document.getElementById("biz").textContent=String(ag.b||"Global Visa").slice(0,80);document.title=T("News","Actualités");
   app.appendChild(el("h1",T("News from us","Nos actualités")));
   if(!D.x.length)app.appendChild(el("p",T("Nothing new right now. Message us any time.","Rien de nouveau pour le moment. Écrivez-nous quand vous voulez."),"m"));
-  var items=LIVE&&LVC?LIVE.map(function(o){return [o.d,o.t,o.b,o]}):D.x;
-  items.slice(0,LIVE?10:5).forEach(function(r){if(!Array.isArray(r))return;var c=el("section",undefined,"card post");c.appendChild(el("h2",String(r[1]||"").slice(0,80)));c.appendChild(el("p",String(r[0]||"").slice(0,10),"d"));c.appendChild(el("p",String(r[2]||"").slice(0,320)));
+  var items=LIVE&&LVC?LIVE.map(function(o){return [o.d,o.t,o.b,o,o.w]}):D.x;
+  items.slice(0,LIVE?10:5).forEach(function(r){if(!Array.isArray(r))return;var c=el("section",undefined,"card post");c.appendChild(el("h2",(+r[4]?"\u26A0 ":"")+String(r[1]||"").slice(0,80)));c.appendChild(el("p",String(r[0]||"").slice(0,10),"d"));c.appendChild(el("p",String(r[2]||"").slice(0,320)));
     var b=el("button",T("Ask about this on WhatsApp","Poser une question sur WhatsApp"),"sec");b.type="button";b.addEventListener("click",function(){wa(T("Hello, I have a question about your news: ","Bonjour, j’ai une question sur votre actualité : ")+String(r[1]||"").slice(0,80))});c.appendChild(b);
     var o=r[3];if(LVC&&o&&o.id){var id=pid(o.id),lk=false;try{lk=localStorage.getItem("vgl-"+id)==="1"}catch(e){}
       var hb=el("button",(lk?"♥ ":"♡ ")+((+o.l||0)+(lk?1:0)),"sec");hb.type="button";hb.setAttribute("aria-label",T("Like","J’aime"));hb.addEventListener("click",function(){var nl=!lk;try{localStorage.setItem("vgl-"+id,nl?"1":"0")}catch(e){}if(nl)LV.add(LVC,"likes",id+"_"+LV.dev(),{p:id,t:Date.now()});else LV.del(LVC,"likes",id+"_"+LV.dev());o.l=(+o.l||0)+(nl?0:-1);lk=nl;render()});c.appendChild(hb);
