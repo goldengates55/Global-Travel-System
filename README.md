@@ -25,7 +25,7 @@ The service worker only works on the published `https` address, not when `index.
 
 ## Updating
 
-Every time you upload a new `index.html`, change `VERSION` in `sw.js` (for example `visaguide-153`; it is now `visaguide-152`). Phones then pick up the update.
+Every time you upload a new `index.html`, change `VERSION` in `sw.js` (for example `visaguide-154`; it is now `visaguide-153`). Phones then pick up the update.
 
 ## What is inside the app
 
@@ -390,3 +390,4 @@ Notes: each backup is split in parts of about 600 KB (Firestore limit is 1 MB pe
 - **Country picker on the main page (150)**: `#orgsel` under the tagline (filled in `orgui`, alphabetical by current language) drives the same change handler as Agency settings by dispatching `change` on `#ag-org`. `#orgnote` asks once until `AG.org` is set. No rules change.
 - **Same guides for every origin (151)**: the Guides tab filter keeps all destination guides for any origin; only the cameroon/nigeria/ghana route sections are origin-specific.
 - **Quick buttons on Clients (152)**: `crmList` starts with a `.qrow` holding Agency settings and Personal mode (pmSet). Studio tiles remain.
+- **Home countries outside Africa (153)**: `ORIGINS` gained 29 entries (us ca gb ie fr de it es be nl ch jp kr cn in pk ph tr ae sa qa kw eg ma dz tn za et rw); the ties rule `o` list matches; 22 currencies added to CU, CCUR, CVC, `cecur` and `TR`; zero-decimal list gained JPY KRW RWF. Route guides unchanged.
