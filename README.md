@@ -25,7 +25,7 @@ The service worker only works on the published `https` address, not when `index.
 
 ## Updating
 
-Every time you upload a new `index.html`, change `VERSION` in `sw.js` (for example `visaguide-154`; it is now `visaguide-153`). Phones then pick up the update.
+Every time you upload a new `index.html`, change `VERSION` in `sw.js` (for example `visaguide-157`; it is now `visaguide-156`). Phones then pick up the update.
 
 ## What is inside the app
 
@@ -391,3 +391,6 @@ Notes: each backup is split in parts of about 600 KB (Firestore limit is 1 MB pe
 - **Same guides for every origin (151)**: the Guides tab filter keeps all destination guides for any origin; only the cameroon/nigeria/ghana route sections are origin-specific.
 - **Quick buttons on Clients (152)**: `crmList` starts with a `.qrow` holding Agency settings and Personal mode (pmSet). Studio tiles remain.
 - **Home countries outside Africa (153)**: `ORIGINS` gained 29 entries (us ca gb ie fr de it es be nl ch jp kr cn in pk ph tr ae sa qa kw eg ma dz tn za et rw); the ties rule `o` list matches; 22 currencies added to CU, CCUR, CVC, `cecur` and `TR`; zero-decimal list gained JPY KRW RWF. Route guides unchanged.
+- **No erase on app-lock forgot screen (154)**: removed `lkfe` and its handler; `fh` now says to reinstall and restore a backup. The personal-mode `pinlock` (type ERASE) is unchanged.
+- **Contact log, waiting, scam check (155)**: me fields `cg` (log, max 60), `wt` {a,n,f}, `sc` (ticked SCK keys). Cards meWait/meLog/meScam. Wait dates feed `allDates` and the ICS entries wq/wf. No server, no reminders.
+- **Border questions, wallet card, insurance (156)**: me fields `bq` (BQK answers), `ir` {n,f,t,m}; cards meBorder, meIns; `meWalletPdf` is a button inside meAbroad; `meBorderPdf`. Insurance end date feeds `allDates` and ICS entry "ir".
