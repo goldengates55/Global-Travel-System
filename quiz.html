@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#4a1388">
+<title>Am I ready to apply?</title>
+<link rel="icon" href="icon-192.png">
+<style>
+:root{--paper:#ece3fa;--ink:#10042a;--mute:#3f3260;--line:#9d88cc;--stamp:#4a1388;--card:#fff;--shadow:0 1px 2px rgba(16,4,42,.06),0 8px 24px -10px rgba(16,4,42,.18)}
+@media (prefers-color-scheme:dark){:root{--paper:#150336;--ink:#ffffff;--mute:#d6c9f0;--line:#7a55c2;--stamp:#ffd21e;--card:#2e0f68;color-scheme:dark}}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:560px;margin:0 auto;padding:18px 16px 48px}header{display:flex;align-items:center;gap:10px;margin-bottom:16px}header b{flex:1;font-size:1.15rem}
+button{font:600 1rem system-ui,sans-serif;border-radius:14px;padding:13px 16px;border:1px solid var(--stamp);background:var(--card);color:var(--stamp);cursor:pointer}
+button.pri{background:var(--stamp);color:var(--paper);width:100%;margin-top:12px}#lang{border-radius:999px;padding:8px 14px;font-size:.9rem;border-color:var(--line);color:var(--ink)}
+h1{font-size:1.5rem;line-height:1.2;margin:0 0 8px}h2{font-size:1.1rem;margin:0 0 8px}.m{color:var(--mute);font-size:.92rem}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:18px;box-shadow:var(--shadow);margin:0 0 14px}
+.ans{display:flex;gap:8px;margin-top:10px}.ans button{flex:1;padding:12px 4px;font-size:.95rem}.ans button.on{background:var(--stamp);color:var(--paper)}
+input{width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:12px;background:var(--paper);color:var(--ink);font:inherit;margin:6px 0 4px}
+.bar{height:10px;border-radius:6px;background:var(--line);overflow:hidden;margin:6px 0 10px}.bar i{display:block;height:100%;background:var(--stamp)}
+ul{padding-left:20px;margin:6px 0}li{margin:0 0 8px}
+</style>
+</head>
+<body>
+<main>
+<header><b id="biz">Am I ready to apply?</b><button id="lang" type="button">Français</button></header>
+<div id="app"></div>
+</main>
+<script>
+(function(){
+var D=null,L="en";
+try{var h=location.hash.replace(/^#p=/,"").replace(/-/g,"+").replace(/_/g,"/");while(h.length%4)h+="=";D=JSON.parse(decodeURIComponent(escape(atob(h))));if(!D||D.v!==1||typeof D!=="object")D=null}catch(e){D=null}
+if(D&&D.lg==="fr")L="fr";
+function el(t,x,c){var e=document.createElement(t);if(x!==undefined)e.textContent=x;if(c)e.className=c;return e}
+function T(a,b){return L==="fr"?b:a}
+/* [short name en, fr, statement en, fr, tip en, fr] */
+var Q=[
+["Passport","Passeport","My passport is valid for at least 6 months after my trip and has blank pages.","Mon passeport est valide au moins 6 mois après mon voyage et a des pages libres.","Check the expiry date and the blank pages now. Many countries ask for 6 months of validity. If it is short, renew before you apply.","Vérifiez dès maintenant la date d’expiration et les pages libres. Beaucoup de pays demandent 6 mois de validité. Si c’est juste, renouvelez avant de demander."],
+["Visa type","Type de visa","I know which visa I need and I checked it on the official website.","Je sais de quel visa j’ai besoin et je l’ai vérifié sur le site officiel.","Look up the visa type for your reason for travel on the embassy or government website. Ask your agent if you are unsure.","Cherchez le type de visa pour votre motif de voyage sur le site de l’ambassade ou du gouvernement. Demandez à votre agent en cas de doute."],
+["Money","Fonds","I can show enough money for the trip, for example with recent bank statements.","Je peux prouver que j’ai assez d’argent pour le voyage, par exemple avec des relevés bancaires récents.","Get recent bank statements. Large deposits just before you apply may need an explanation.","Procurez-vous des relevés bancaires récents. De gros dépôts juste avant la demande peuvent demander une explication."],
+["Purpose","Motif","I can explain clearly why I am travelling and have papers to show it (invitation, booking, school or work letter).","Je peux expliquer clairement pourquoi je voyage et j’ai des papiers pour le montrer (invitation, réservation, lettre de l’école ou du travail).","Prepare a short, honest reason for the trip and the papers that back it up.","Préparez un motif court et honnête pour le voyage, avec les papiers qui le confirment."],
+["Ties","Attaches","I have ties that show I will come back (job, studies, family, home).","J’ai des attaches qui montrent que je reviendrai (emploi, études, famille, logement).","Gather proof of your ties: work letter, school certificate, family papers, rent or property papers.","Réunissez des preuves de vos attaches : attestation de travail, certificat de scolarité, papiers de famille, bail ou titre de propriété."],
+["Documents","Documents","My photos and documents match the official rules (size, copies, translations).","Mes photos et documents respectent les règles officielles (taille, copies, traductions).","Read the official document list line by line. Check the photo size and whether translations are needed.","Lisez la liste officielle des documents ligne par ligne. Vérifiez la taille de la photo et si des traductions sont nécessaires."],
+["Insurance","Assurance","I know whether travel insurance is required and I have it if it is.","Je sais si l’assurance voyage est obligatoire et je l’ai si c’est le cas.","Check if your destination requires insurance and what it must cover.","Vérifiez si votre destination exige une assurance et ce qu’elle doit couvrir."],
+["Time","Délai","I am applying early enough and I have not bought tickets that cannot be refunded.","Je fais ma demande assez tôt et je n’ai pas acheté de billets non remboursables.","Processing can take weeks. Apply early and wait for the decision before you pay for non-refundable tickets.","Le traitement peut prendre des semaines. Faites la demande tôt et attendez la décision avant de payer des billets non remboursables."]
+];
+var A=[],NAME="";
+function render(){
+  var app=document.getElementById("app");app.innerHTML="";document.documentElement.lang=L;document.getElementById("lang").textContent=L==="fr"?"English":"Français";
+  document.title=T("Am I ready to apply?","Suis-je prêt à faire ma demande ?");
+  if(!D||typeof D!=="object"){app.appendChild(el("h1",T("This link is not valid","Ce lien n’est pas valide")));app.appendChild(el("p",T("Please ask your agent to send it again.","Demandez à votre agent de le renvoyer."),"m"));return}
+  var ag=D.ag||{};document.getElementById("biz").textContent=String(ag.b||"Global Visa").slice(0,80);
+  app.appendChild(el("h1",T("Am I ready to apply?","Suis-je prêt à faire ma demande ?")));
+  app.appendChild(el("p",T("Answer 8 quick questions. You get a score and tips. This is a self-check to help you prepare. It does not decide your visa and nothing is stored or sent unless you choose to send it.","Répondez à 8 questions rapides. Vous obtenez un score et des conseils. C’est un auto-contrôle pour vous aider à vous préparer. Il ne décide pas de votre visa et rien n’est enregistré ni envoyé sauf si vous choisissez de l’envoyer."),"m"));
+  Q.forEach(function(q,i){var c=el("section",undefined,"card");c.appendChild(el("h2",(i+1)+". "+T(q[2],q[3])));var r=el("div",undefined,"ans");
+    [[2,T("Yes","Oui")],[1,T("Partly","En partie")],[0,T("Not yet","Pas encore")]].forEach(function(o){var b=el("button",o[1]);b.type="button";b.setAttribute("aria-pressed",A[i]===o[0]?"true":"false");if(A[i]===o[0])b.className="on";b.addEventListener("click",function(){A[i]=o[0];render();var n=document.querySelectorAll("section.card")[Math.min(i+1,Q.length)];if(n&&n.scrollIntoView)n.scrollIntoView({block:"center"})});r.appendChild(b)});c.appendChild(r);app.appendChild(c)});
+  var done=A.filter(function(x){return x===0||x===1||x===2}).length;
+  if(done<Q.length){app.appendChild(el("p",done+" / "+Q.length+" "+T("answered","réponses"),"m"));return}
+  var tot=A.reduce(function(a,b){return a+b},0),pc=Math.round(100*tot/(Q.length*2));
+  var band=tot>=14?T("Looking good","C’est bien parti"):tot>=9?T("Almost there","Presque prêt"):T("Let us prepare first","Préparons-nous d’abord");
+  var rc=el("section",undefined,"card");rc.setAttribute("role","status");rc.appendChild(el("h2",T("Your score: ","Votre score : ")+tot+" / "+Q.length*2+" · "+band));
+  var bar=el("div",undefined,"bar"),i2=el("i");i2.style.width=pc+"%";bar.appendChild(i2);rc.appendChild(bar);
+  var todo=[];Q.forEach(function(q,i){if(A[i]<2)todo.push(i)});
+  if(!todo.length)rc.appendChild(el("p",T("Everything is in place. Ask your agent to check your documents before you submit.","Tout est en place. Demandez à votre agent de vérifier vos documents avant de déposer."),"m"));
+  else{rc.appendChild(el("p",T("What to work on:","À améliorer :")));var u=el("ul");todo.forEach(function(i){var li=el("li");var b=el("b",T(Q[i][0],Q[i][1])+": ");li.appendChild(b);li.appendChild(document.createTextNode(T(Q[i][4],Q[i][5])));u.appendChild(li)});rc.appendChild(u)}
+  rc.appendChild(el("p",T("A high score does not guarantee a visa, and a low score does not mean you will be refused. The embassy decides.","Un bon score ne garantit pas le visa, et un faible score ne veut pas dire un refus. C’est l’ambassade qui décide."),"m"));
+  var ni=el("input");ni.type="text";ni.maxLength=40;ni.value=NAME;ni.setAttribute("aria-label",T("Your first name (optional)","Votre prénom (facultatif)"));ni.placeholder=T("Your first name (optional)","Votre prénom (facultatif)");ni.addEventListener("input",function(){NAME=ni.value});rc.appendChild(ni);
+  var s=el("button",T("Send my result to my agent on WhatsApp","Envoyer mon résultat à mon agent sur WhatsApp"),"pri");s.type="button";
+  s.addEventListener("click",function(){var w=String(ag.w||"").replace(/\D/g,"");if(!w){alert(T("No agent number on this page.","Aucun numéro d’agent sur cette page."));return}
+    var m=(NAME.trim()?T("Hello, I am ","Bonjour, je suis ")+NAME.trim().slice(0,40)+".\n":T("Hello.\n","Bonjour.\n"))+T("Readiness check: ","Auto-contrôle : ")+tot+"/"+Q.length*2+" ("+band+")"+(todo.length?"\n"+T("To work on: ","À améliorer : ")+todo.map(function(i){return T(Q[i][0],Q[i][1])}).join(", "):"");
+    window.open("https://wa.me/"+w+"?text="+encodeURIComponent(m),"_blank","noopener")});
+  rc.appendChild(s);
+  var r=el("button",T("Start again","Recommencer"));r.type="button";r.style.marginTop="10px";r.addEventListener("click",function(){A=[];NAME="";render();window.scrollTo(0,0)});rc.appendChild(r);
+  app.appendChild(rc);
+}
+document.getElementById("lang").addEventListener("click",function(){L=L==="fr"?"en":"fr";render()});
+render();
+})();
+</script>
+</body>
+</html>

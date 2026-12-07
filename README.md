@@ -25,7 +25,7 @@ The service worker only works on the published `https` address, not when `index.
 
 ## Updating
 
-Every time you upload a new `index.html`, change `VERSION` in `sw.js` (for example `visaguide-162`; it is now `visaguide-161`). Phones then pick up the update.
+Every time you upload a new `index.html`, change `VERSION` in `sw.js` (for example `visaguide-165`; it is now `visaguide-164`). Phones then pick up the update.
 
 ## What is inside the app
 
@@ -399,3 +399,6 @@ Notes: each backup is split in parts of about 600 KB (Firestore limit is 1 MB pe
 - **Layover, cash, home checklist (159)**: me fields `lv` (max 4 stops), `cq` (cash in limit currency), `lh` (ticked LHK), `ld` (finish-by). Cards meLay, meCash (CLM limits for schengen/usa/uk/canada/australia), meHome; homeBy feeds allDates and ICS "lh". Layover advice is generic warning signs only, no nationality rules.
 - **Emergency numbers, spending, messages, phrases (160)**: `emNum(dest)` in meAbroad and the wallet PDF; me fields `sx` (max 200), `sb`, `mg` {k,n,l,x}, `lg`; cards meSpend, meMsg (mgText builds EN/FR), mePhr (PHC, 5 languages, not native-checked).
 - **Origin notices, glossary, Listen, warnings (161)**: `orgextra` (called from orgui and setLang) adds a notice to the Cameroon-written guides (OWK) for other origins, rewrites Cameroon in #quiz and #interview, adds 14 glossary words (GLX) with a search box, and Listen buttons (LSN) using speechSynthesis. News posts have `w` (warning); news.html shows a warning mark from item index 4. Students guide is hidden for non-Cameroon origins.
+- **Readiness quiz (162)**: `quiz.html` (payload `#p=` with `ag.b`, `ag.w`, `lg`; no Firebase, nothing stored), `quizLink`, `crmQuiz` (Studio mode `rq`), and a Readiness quiz option in the QR poster. Result goes only through a WhatsApp link the visitor taps.
+- **Personal PIN screen (163)**: `pinLockShow` has no forgot or erase option any more; a forgotten PIN means reinstall and restore a backup.
+- **Phone reminders (164)**: `mePush`, `pushItems`, `pushSyncSoon`, constants `PUSHURL` and `PUSHKEY` in index.html; `push` and `notificationclick` handlers in sw.js. The Cloudflare Worker is `worker/visa-push-worker.js` (KV binding `PUSH`, secret `VAPID_PRIVATE`, cron every 15 minutes). The public key in the Worker, in `PUSHKEY` must match the private secret. Pushes are empty; the phone asks `/pull` for the text.
