@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#4a1388">
+<title>Privacy</title>
+<link rel="icon" href="icon-192.png">
+<style>
+:root{--paper:#ece3fa;--ink:#10042a;--mute:#3f3260;--line:#9d88cc;--stamp:#4a1388;--card:#fff;--warn:#7a4a00;--warnbg:#fff3d6}
+@media (prefers-color-scheme:dark){:root{--paper:#150336;--ink:#fff;--mute:#d6c9f0;--line:#7a55c2;--stamp:#ffd21e;--card:#2e0f68;--warn:#ffe9b0;--warnbg:#4a3500}}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{margin:0;background:var(--paper);color:var(--ink);font:1rem/1.6 "Instrument Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding:20px 16px 48px}
+@font-face{font-family:"Instrument Sans";src:url(fonts/instrument-400.woff) format("woff");font-weight:400;font-display:swap}
+@font-face{font-family:"Instrument Sans";src:url(fonts/instrument-700.woff) format("woff");font-weight:600 700;font-display:swap}
+@font-face{font-family:"Bricolage Grotesque";src:url(fonts/bricolage-700.woff) format("woff");font-weight:600 800;font-display:swap}
+main{max-width:720px;margin:0 auto}
+h1,h2{font-family:"Bricolage Grotesque","Arial Narrow",system-ui,sans-serif;line-height:1.15;letter-spacing:-.01em}
+h1{font-size:1.9rem;margin:.2em 0 .4em}
+h2{font-size:1.2rem;margin:0 0 .5em}
+section{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px 18px;margin:0 0 14px}
+p,li{margin:.4em 0;max-width:68ch}
+ul{padding-left:1.2em}
+.note{background:var(--warnbg);color:var(--warn);border-radius:14px;padding:12px 14px;font-size:.95rem}
+.m{color:var(--mute);font-size:.92rem}
+button{font:600 1rem system-ui,sans-serif;border-radius:14px;padding:12px 16px;min-height:44px;border:1px solid var(--stamp);background:var(--card);color:var(--stamp);cursor:pointer}
+a{color:var(--stamp)}
+:focus-visible{outline:3px solid var(--stamp);outline-offset:2px}
+@media (prefers-contrast:more){section{border-width:2px}.m{color:var(--ink)}}
+</style>
+</head>
+<body>
+<main>
+<button id="lang" type="button">Français</button>
+<div id="app"></div>
+</main>
+<script>
+(function(){
+var L=/^fr/i.test(navigator.language||"")?"fr":"en";
+try{var q=/[?&]lg=(en|fr)/.exec(location.search);if(q)L=q[1]}catch(e){}
+var S=[
+["The short version","L’essentiel",[
+ ["Global Visa is a tool for visa and travel agents and their clients. It has no advertising, no tracking cookies, no analytics and no third-party scripts or fonts.","Global Visa est un outil pour les agents de visa et de voyage et leurs clients. Il n’a ni publicité, ni cookies de suivi, ni statistiques, ni scripts ou polices de tiers."],
+ ["Most of your information stays on your own phone. Anything that goes online is listed below, with the reason.","La plupart de vos informations restent sur votre téléphone. Tout ce qui va en ligne est listé ci-dessous, avec la raison."]]],
+["What stays on your phone","Ce qui reste sur votre téléphone",[
+ ["Your files, notes, dates, settings and language choice are saved in your browser’s storage on your device. Passport numbers are never saved in the app and never put in summaries or PDFs.","Vos dossiers, notes, dates, réglages et choix de langue sont enregistrés dans le stockage de votre navigateur, sur votre appareil. Les numéros de passeport ne sont jamais enregistrés dans l’application ni mis dans les résumés ou les PDF."],
+ ["Passwords and card numbers are never stored or sent by the app.","Les mots de passe et numéros de carte ne sont jamais enregistrés ni envoyés par l’application."]]],
+["What goes online, and only if it is used","Ce qui va en ligne, seulement si c’est utilisé",[
+ ["Live page and client messages (an agent’s own Firebase project, run by Google): the details a client types or sends through the agent’s link. The agent who gave you the link decides what is kept and for how long.","Page en direct et messages des clients (projet Firebase propre à l’agent, exploité par Google) : les informations qu’un client saisit ou envoie par le lien de l’agent. L’agent qui vous a donné le lien décide de ce qui est conservé et pendant combien de temps."],
+ ["Phone reminders (a Cloudflare Worker): your phone’s notification address and a few short generic messages such as “Your visa appointment is tomorrow”, with no name and no document. They are removed when the date has passed or when you turn reminders off.","Rappels sur le téléphone (un Worker Cloudflare) : l’adresse de notification de votre téléphone et quelques courts messages génériques comme « Votre rendez-vous visa est demain », sans nom ni document. Ils sont supprimés quand la date est passée ou quand vous désactivez les rappels."],
+ ["WhatsApp links: when you tap a WhatsApp button, WhatsApp opens with a ready message. From then on WhatsApp’s own terms and privacy notice apply.","Liens WhatsApp : quand vous touchez un bouton WhatsApp, WhatsApp s’ouvre avec un message prêt. À partir de là, les conditions et la politique de confidentialité de WhatsApp s’appliquent."]]],
+["Your rights","Vos droits",[
+ ["Europe and the UK (GDPR and UK GDPR): you can ask to see your data, correct it, delete it, limit its use, receive a copy, or object to its use, and you can withdraw consent at any time. You can complain to your national data protection authority (in the UK, the Information Commissioner’s Office).","Europe et Royaume-Uni (RGPD et UK GDPR) : vous pouvez demander à voir vos données, les corriger, les supprimer, en limiter l’usage, en recevoir une copie ou vous opposer à leur usage, et retirer votre consentement à tout moment. Vous pouvez porter plainte auprès de l’autorité nationale de protection des données (au Royaume-Uni, l’Information Commissioner’s Office)."],
+ ["Canada (PIPEDA, and provincial laws such as Quebec’s Law 25): you can ask to see and correct your information, withdraw consent, and complain to the Office of the Privacy Commissioner of Canada or your province’s authority.","Canada (LPRPDE, et lois provinciales comme la Loi 25 du Québec) : vous pouvez demander à voir et corriger vos informations, retirer votre consentement et porter plainte auprès du Commissariat à la protection de la vie privée du Canada ou de l’autorité de votre province."],
+ ["USA: rights depend on your state (for example California’s CCPA/CPRA lets you ask to know, correct and delete). This app does not sell or share personal information for advertising.","États-Unis : les droits dépendent de votre État (par exemple, le CCPA/CPRA de Californie permet de demander à savoir, corriger et supprimer). Cette application ne vend ni ne partage d’informations personnelles à des fins publicitaires."],
+ ["Africa: many countries have a data protection law, for example Nigeria, Ghana, Kenya and South Africa. In general you can ask to see, correct and delete your data and complain to your national authority.","Afrique : de nombreux pays ont une loi sur la protection des données, par exemple le Nigeria, le Ghana, le Kenya et l’Afrique du Sud. En général, vous pouvez demander à voir, corriger et supprimer vos données et porter plainte auprès de votre autorité nationale."]]],
+["How to use your rights","Comment utiliser vos droits",[
+ ["Contact the agency that gave you the link and say what you want: see, correct or delete your information, or stop reminders. Agents can find these requests in the app (Studio, Consent and data requests).","Contactez l’agence qui vous a donné le lien et dites ce que vous voulez : voir, corriger ou supprimer vos informations, ou arrêter les rappels. Les agents trouvent ces demandes dans l’application (Studio, Consentement et demandes de données)."],
+ ["Phone reminders can be stopped at any time with the Turn off button on the same page, or in your phone’s notification settings.","Les rappels sur le téléphone peuvent être arrêtés à tout moment avec le bouton Désactiver de la même page, ou dans les réglages de notification de votre téléphone."],
+ ["This app is not meant for children. Do not enter details of a child unless you are their parent or guardian.","Cette application n’est pas destinée aux enfants. N’entrez pas les informations d’un enfant si vous n’êtes pas son parent ou tuteur."]]]
+];
+function el(t,x,c){var e=document.createElement(t);if(x!==undefined)e.textContent=x;if(c)e.className=c;return e}
+function render(){
+  document.documentElement.lang=L;document.title=L==="fr"?"Confidentialité":"Privacy";
+  document.getElementById("lang").textContent=L==="fr"?"English":"Français";
+  var a=document.getElementById("app");a.textContent="";
+  a.appendChild(el("h1",L==="fr"?"Confidentialité et données":"Privacy and data"));
+  a.appendChild(el("p",L==="fr"?"Ce modèle est un texte d’information général et un brouillon. Il ne remplace pas un avis juridique. L’agent qui utilise Global Visa est responsable des données de ses clients et doit le faire relire par un juriste de son pays avant de s’y fier.":"This is a general information template and a draft. It is not legal advice. The agent who uses Global Visa is responsible for their clients’ data and should have a lawyer in their own country review it before relying on it.","note"));
+  S.forEach(function(s){var c=el("section");c.appendChild(el("h2",L==="fr"?s[1]:s[0]));var ul=el("ul");s[2].forEach(function(p){ul.appendChild(el("li",L==="fr"?p[1]:p[0]))});c.appendChild(ul);a.appendChild(c)});
+  a.appendChild(el("p",L==="fr"?"Dernière mise à jour : décembre 2026.":"Last updated: December 2026.","m"));
+}
+document.getElementById("lang").addEventListener("click",function(){L=L==="fr"?"en":"fr";render()});
+render();
+})();
+</script>
+</body>
+</html>

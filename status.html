@@ -36,6 +36,13 @@ ul{margin:6px 0 0;padding-left:20px}
 .qa button{font:600 .95rem system-ui,sans-serif;border-radius:14px;padding:11px 14px;border:1px solid var(--stamp);background:var(--card);color:var(--stamp);cursor:pointer;margin:4px 6px 4px 0}
 .qa button.on{background:var(--stamp);color:var(--paper)}.qa h3{font-size:1rem;margin:16px 0 4px}.qa hr{border:0;border-top:1px solid var(--line);margin:14px 0}
 .btns a{flex:1;text-align:center;text-decoration:none;font-weight:700;padding:12px 14px;border-radius:14px;border:1px solid var(--stamp);color:var(--stamp);min-width:140px}
+/* 169 comfort for every phone and region */
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+:focus-visible{outline:3px solid var(--stamp,#4a1388);outline-offset:2px}
+button,select,textarea,input:not([type=checkbox]):not([type=radio]){min-height:44px}
+input,select,textarea{font-size:max(16px,1em)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+@media (prefers-contrast:more){a{text-decoration:underline}button,input,select,textarea{border-width:2px}}
 </style>
 </head>
 <body>
@@ -50,6 +57,7 @@ ul{margin:6px 0 0;padding-left:20px}
 (function(){
 var ST=[["new","New","Nouveau"],["docs","Collecting documents","Collecte des documents"],["ready","Ready to submit","Prêt à déposer"],["appt","Appointment booked","Rendez-vous pris"],["sent","Submitted","Déposé"],["decision","Decision received","Décision reçue"],["passport","Passport ready","Passeport prêt"]];
 var D=null,L="en";
+try{if(location.hash.length<5){var sl0=localStorage.getItem("vg-st-last");if(sl0&&/^#s=[A-Za-z0-9_-]+$/.test(sl0))history.replaceState(null,"",location.pathname+location.search+sl0)}}catch(e){}
 try{var h=location.hash.replace(/^#s=/,"").replace(/-/g,"+").replace(/_/g,"/");while(h.length%4)h+="=";D=JSON.parse(decodeURIComponent(escape(atob(h))));if(!D||(D.v!==1&&D.v!==3)||typeof D!=="object")D=null}catch(e){D=null}
 if(D&&D.lg==="fr")L="fr";
 function el(t,x,c){var e=document.createElement(t);if(x!==undefined)e.textContent=x;if(c)e.className=c;return e}
@@ -57,11 +65,37 @@ function T(a,b){return L==="fr"?b:a}
 function pick(x){return Array.isArray(x)?(L==="fr"?x[1]:x[0])||x[0]||"":String(x||"")}
 function fdate(v){var m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(v||"");if(!m)return "";return new Date(Date.UTC(+m[1],m[2]-1,+m[3])).toLocaleDateString(L==="fr"?"fr-FR":"en-GB",{timeZone:"UTC",weekday:"long",day:"numeric",month:"long",year:"numeric"})}
 function money(n,c){try{return new Intl.NumberFormat(L==="fr"?"fr-FR":"en-GB",{maximumFractionDigits:2}).format(n)+" "+c}catch(e){return n+" "+c}}
+var PUSHURL="https://visa-push.goldengatesbuea.workers.dev",PUSHKEY="BDO-2vd9vszzTFBHjWYsHZyMu6zJP50egh953RhVzjR6fKQHauV5ViVkEWdcdH6aTGbCG8xO8y5ThA5AYpZQLvM";
+function lsg(k){try{return localStorage.getItem(k)}catch(e){return null}}
+function lss(k,v){try{if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,v)}catch(e){}}
+function pushOK(){return !!(navigator.serviceWorker&&"PushManager" in window&&"Notification" in window&&window.crypto&&crypto.subtle&&(location.protocol==="https:"||location.hostname==="localhost"))}
+function pushKey(b){var p="=".repeat((4-b.length%4)%4),s=atob((b+p).replace(/-/g,"+").replace(/_/g,"/")),a=new Uint8Array(s.length);for(var i=0;i<s.length;i++)a[i]=s.charCodeAt(i);return a}
+function pushPost(path,body){return fetch(PUSHURL+path,{method:"POST",headers:{"content-type":"text/plain"},body:JSON.stringify(body)}).then(function(r){return r.json().catch(function(){return {ok:false}})})}
+function stItems(){var out=[],now=Date.now(),m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(D&&D.a||"");if(!m)return out;
+  function add(n,en,frt){var d=new Date(+m[1],m[2]-1,+m[3]);d.setDate(d.getDate()+n);d.setHours(7,0,0,0);var t=d.getTime();if(t>now)out.push({t:t,k:"c",b:L==="fr"?frt:en})}
+  add(-3,"Your visa appointment is in 3 days. Open your status page to check your documents.","Votre rendez-vous visa est dans 3 jours. Ouvrez votre page de suivi pour vérifier vos documents.");
+  add(-1,"Your visa appointment is tomorrow. Get your passport, documents and appointment confirmation ready.","Votre rendez-vous visa est demain. Préparez votre passeport, vos documents et la confirmation du rendez-vous.");
+  add(0,"Your visa appointment is today. Take your passport and your documents. Good luck.","Votre rendez-vous visa est aujourd’hui. Prenez votre passeport et vos documents. Bonne chance.");
+  return out}
+function stSync(){if(lsg("vg-st-push")!=="1"||lsg("vg-push")==="1"||!pushOK()||Notification.permission!=="granted"||!D)return;
+  navigator.serviceWorker.register("sw.js").then(function(){return navigator.serviceWorker.ready}).then(function(reg){return reg.pushManager.getSubscription()}).then(function(sub){if(!sub)return;lss("vg-st-last",location.hash);return pushPost("/sub",{ep:sub.endpoint,items:stItems()})}).catch(function(){})}
+function stPush(ca){
+  ca.appendChild(el("h3",T("Reminders on this phone","Rappels sur ce téléphone")));
+  if(lsg("vg-push")==="1"){ca.appendChild(el("p",T("This phone already gets notifications from the Global Visa app, so these reminders are not available here.","Ce téléphone reçoit déjà les notifications de l’application Global Visa : ces rappels ne sont donc pas disponibles ici."),"m"));return}
+  if(!pushOK()){ca.appendChild(el("p",T("This phone or browser cannot receive reminders from this page. On iPhone, add this page to the Home Screen first and open it from there.","Ce téléphone ou ce navigateur ne peut pas recevoir de rappels depuis cette page. Sur iPhone, ajoutez d’abord cette page à l’écran d’accueil et ouvrez-la à partir de là."),"m"));return}
+  ca.appendChild(el("p",T("Get a notification on this phone 3 days before, the day before and on the day of your appointment at about 7:00. Only a short message and the date are kept, no name and no document. Delivery is not guaranteed.","Recevez une notification sur ce téléphone 3 jours avant, la veille et le jour de votre rendez-vous vers 7 h. Seuls un court message et la date sont conservés, sans nom ni document. La livraison n’est pas garantie."),"m"));
+  var st=el("p",undefined,"m");st.setAttribute("role","status");var b1=el("button",T("Remind me","Me rappeler"));b1.type="button";var b2=el("button",T("Turn off reminders","Désactiver les rappels"));b2.type="button";
+  function paint(){var on=lsg("vg-st-push")==="1";b1.hidden=on;b2.hidden=!on;st.textContent=on?T("Reminders are on for this phone.","Les rappels sont activés pour ce téléphone."):""}
+  function fail(e){b1.disabled=false;st.textContent=e==="denied"?T("Notifications are blocked. Allow them in your phone or browser settings, then try again.","Les notifications sont bloquées. Autorisez-les dans les réglages du téléphone ou du navigateur, puis réessayez."):T("Could not reach the reminder service. Check your connection and try again.","Impossible de joindre le service de rappel. Vérifiez votre connexion et réessayez.")}
+  b1.addEventListener("click",function(){b1.disabled=true;st.textContent="…";
+    Notification.requestPermission().then(function(p){if(p!=="granted")throw "denied";return navigator.serviceWorker.register("sw.js")}).then(function(){return navigator.serviceWorker.ready}).then(function(reg){return reg.pushManager.getSubscription().then(function(s){return s||reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:pushKey(PUSHKEY)})})}).then(function(sub){return pushPost("/sub",{ep:sub.endpoint,items:stItems()}).then(function(r){if(!r||!r.ok)throw "net";lss("vg-st-push","1");lss("vg-st-last",location.hash);b1.disabled=false;paint()})}).catch(fail)});
+  b2.addEventListener("click",function(){st.textContent="…";navigator.serviceWorker.ready.then(function(reg){return reg.pushManager.getSubscription()}).then(function(sub){if(!sub)return;return pushPost("/unsub",{ep:sub.endpoint}).then(function(){if(!lsg("vg-follow"))return sub.unsubscribe()})}).catch(function(){}).then(function(){lss("vg-st-push",null);paint()})});
+  ca.appendChild(b1);ca.appendChild(b2);ca.appendChild(st);paint()}
 function render(){
   document.documentElement.lang=L;document.getElementById("lang").textContent=L==="fr"?"English":"Français";
   var app=document.getElementById("app");app.innerHTML="";
   if(!D){app.appendChild(el("h1",T("This link is not valid","Ce lien n’est pas valide")));app.appendChild(el("p",T("Please ask your agent to send you the link again.","Demandez à votre agent de vous renvoyer le lien."),"m"));return}
-  var ag=D.ag||{};document.getElementById("biz").textContent=String(ag.b||"Global Visa").slice(0,80);document.title=T("Your visa file","Votre dossier de visa");
+  if(!window.__sts){window.__sts=1;stSync()}var ag=D.ag||{};document.getElementById("biz").textContent=String(ag.b||"Global Visa").slice(0,80);document.title=T("Your visa file","Votre dossier de visa");
   app.appendChild(el("h1",T("Hello ","Bonjour ")+String(D.n||"").slice(0,60)));
   if(Array.isArray(D.nt)){var nt=pick([D.nt[0]||"",D.nt[1]||""]);if(nt){var nb=el("section",undefined,"card");nb.style.cssText="border-left:6px solid var(--accent,#c0392b);margin-bottom:12px";nb.appendChild(el("h2",T("Notice","Avis")));nb.appendChild(el("p",String(nt).slice(0,200)));app.appendChild(nb)}}
   app.appendChild(el("p",pick(D.dst)+" · "+pick(D.ty),"m"));
@@ -97,7 +131,7 @@ function render(){
     if(Array.isArray(D.ap)){if(D.ap[1])c2.appendChild(el("p",T("Arrive at ","Arrivez à ")+String(D.ap[1]).slice(0,40),"m"));if(D.ap[0])c2.appendChild(el("p",String(D.ap[0]).slice(0,200),"m"))}
     c2.appendChild(el("p",T("Bring:","À apporter :"),"m"));var bl=el("ul","","tkl");
     [[T("Your passport","Votre passeport")],[T("The appointment confirmation","La confirmation du rendez-vous")],[T("The originals of your documents","Les originaux de vos documents")],[T("One set of copies","Un jeu de copies")],[T("Passport photos, if asked","Photos d’identité, si demandées")],[T("The visa fee receipt","Le reçu des frais de visa")]].forEach(function(x,i){tick(bl,"b"+i,x[0])});
-    c2.appendChild(bl);c2.appendChild(el("p",T("Always follow your appointment confirmation if it says something different.","Suivez toujours votre confirmation de rendez-vous si elle dit autre chose."),"m"));app.appendChild(c2)}
+    c2.appendChild(bl);c2.appendChild(el("p",T("Always follow your appointment confirmation if it says something different.","Suivez toujours votre confirmation de rendez-vous si elle dit autre chose."),"m"));if(dd!==null&&dd>=0&&dd<=90&&D.k!=="sent"&&D.k!=="decision"&&D.k!=="passport"&&D.k!=="closed")stPush(c2);app.appendChild(c2)}
   var dn=D.dn||[0,0],c3=el("section",undefined,"card");c3.appendChild(el("h2",T("Your documents","Vos documents")));
   c3.appendChild(el("p",dn[0]+" / "+dn[1]+T(" received"," reçus"),"m"));
   var bar=el("div",undefined,"bar"),sp=el("span");sp.style.width=(dn[1]?Math.round(dn[0]/dn[1]*100):0)+"%";bar.appendChild(sp);c3.appendChild(bar);
@@ -281,5 +315,7 @@ render();
 if(D&&typeof D.th==="string"&&/^[a-z0-9]{16,40}$/.test(D.th)&&LV.cfg(D)){var L0=LV.cfg(D),T0=D.th;LV.get(L0,"s"+T0).then(function(o){if(o&&o.v===1&&typeof o==="object"){o.lv=L0;o.th=T0;D=o;render()}})}}
 })();
 </script>
+<p class="m" style="text-align:center;margin:20px 16px"><a id="pvl" href="privacy.html">Privacy</a></p>
+<script>(function(){var a=document.getElementById("pvl");function u(){a.textContent=/^fr/i.test(document.documentElement.lang)?"Confidentialité":"Privacy"}u();try{new MutationObserver(u).observe(document.documentElement,{attributes:true,attributeFilter:["lang"]})}catch(e){}})()</script>
 </body>
 </html>

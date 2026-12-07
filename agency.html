@@ -25,6 +25,13 @@ button.sec{margin-top:6px;padding:9px 14px;font-size:.9rem}
 .day,.tm{display:inline-block;margin:4px 6px 4px 0;padding:10px 14px;font-size:.98rem}.on{background:var(--stamp);color:var(--paper)}
 label.f{display:grid;gap:6px;font-weight:600;margin:10px 0}input.t{font:inherit;color:var(--ink);background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:12px}
 .err{color:#c4421f;font-weight:600;min-height:1.2em}
+/* 169 comfort for every phone and region */
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+:focus-visible{outline:3px solid var(--stamp,#4a1388);outline-offset:2px}
+button,select,textarea,input:not([type=checkbox]):not([type=radio]){min-height:44px}
+input,select,textarea{font-size:max(16px,1em)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+@media (prefers-contrast:more){a{text-decoration:underline}button,input,select,textarea{border-width:2px}}
 </style>
 </head>
 <body>
@@ -37,6 +44,7 @@ label.f{display:grid;gap:6px;font-weight:600;margin:10px 0}input.t{font:inherit;
 <script>
 (function(){
 var D=null,L="en";
+try{if(location.hash.length<5){var al0=localStorage.getItem("vg-ag-last");if(al0&&/^#a=[A-Za-z0-9_-]+$/.test(al0))history.replaceState(null,"",location.pathname+location.search+al0)}}catch(e){}
 try{var h=location.hash.replace(/^#a=/,"").replace(/-/g,"+").replace(/_/g,"/");while(h.length%4)h+="=";D=JSON.parse(decodeURIComponent(escape(atob(h))));if(!D||D.v!==1||typeof D!=="object")D=null}catch(e){D=null}
 if(D&&D.lg==="fr")L="fr";
 var LVC=D?LV.cfg(D):null,AP=null,RV=[],QA=[],EV=[],CM={};
@@ -45,6 +53,24 @@ var DEST={schengen:["Schengen area","Espace Schengen"],uk:["United Kingdom","Roy
 function el(t,x,c){var e=document.createElement(t);if(x!==undefined)e.textContent=x;if(c)e.className=c;return e}
 function T(a,b){return L==="fr"?b:a}
 function two(a){return Array.isArray(a)?(L==="fr"?(a[1]||a[0]):(a[0]||a[1]))||"":String(a||"")}
+var PUSHURL="https://visa-push.goldengatesbuea.workers.dev",PUSHKEY="BDO-2vd9vszzTFBHjWYsHZyMu6zJP50egh953RhVzjR6fKQHauV5ViVkEWdcdH6aTGbCG8xO8y5ThA5AYpZQLvM";
+function lsg(k){try{return localStorage.getItem(k)}catch(e){return null}}
+function lss(k,v){try{if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,v)}catch(e){}}
+function pushOK(){return !!(navigator.serviceWorker&&"PushManager" in window&&"Notification" in window&&window.crypto&&crypto.subtle&&(location.protocol==="https:"||location.hostname==="localhost"))}
+function pushKey(b){var p="=".repeat((4-b.length%4)%4),s=atob((b+p).replace(/-/g,"+").replace(/_/g,"/")),a=new Uint8Array(s.length);for(var i=0;i<s.length;i++)a[i]=s.charCodeAt(i);return a}
+function pushPost(path,body){return fetch(PUSHURL+path,{method:"POST",headers:{"content-type":"text/plain"},body:JSON.stringify(body)}).then(function(r){return r.json().catch(function(){return {ok:false}})})}
+function agFollow(app,name){var code=D&&typeof D.bc==="string"&&/^[a-z0-9]{6,12}$/.test(D.bc)?D.bc:"";if(!code)return;
+  var c=el("section",undefined,"card");c.style.marginBottom="12px";c.appendChild(el("h2",T("Get updates","Recevoir les nouvelles")));
+  if(!pushOK()){c.appendChild(el("p",T("This phone or browser cannot receive updates from this page. On iPhone, add this page to the Home Screen first and open it from there.","Ce téléphone ou ce navigateur ne peut pas recevoir de nouvelles depuis cette page. Sur iPhone, ajoutez d’abord cette page à l’écran d’accueil et ouvrez-la à partir de là."),"m"));app.appendChild(c);return}
+  c.appendChild(el("p",T("Get a short notification from "+name+" when there is news: visa rule changes, fees, free info sessions. Not many messages. Only your phone’s notification address is kept. You can stop at any time.","Recevez une courte notification de "+name+" quand il y a des nouvelles : changements de règles de visa, frais, séances d’information gratuites. Peu de messages. Seule l’adresse de notification de votre téléphone est conservée. Vous pouvez arrêter à tout moment."),"m"));
+  var st=el("p",undefined,"m");st.setAttribute("role","status");var b1=el("button",T("Get updates","Recevoir les nouvelles"));b1.type="button";var b2=el("button",T("Stop updates","Arrêter les nouvelles"));b2.type="button";
+  function fl(){try{return JSON.parse(lsg("vg-follow")||"{}")||{}}catch(e){return {}}}
+  function paint(){var on=!!fl()[code];b1.hidden=on;b2.hidden=!on;st.textContent=on?T("You will get updates on this phone.","Vous recevrez les nouvelles sur ce téléphone."):""}
+  function fail(e){b1.disabled=false;st.textContent=e==="denied"?T("Notifications are blocked. Allow them in your phone or browser settings, then try again.","Les notifications sont bloquées. Autorisez-les dans les réglages du téléphone ou du navigateur, puis réessayez."):T("Could not reach the update service. Check your connection and try again.","Impossible de joindre le service. Vérifiez votre connexion et réessayez.")}
+  b1.addEventListener("click",function(){b1.disabled=true;st.textContent="…";
+    Notification.requestPermission().then(function(p){if(p!=="granted")throw "denied";return navigator.serviceWorker.register("sw.js")}).then(function(){return navigator.serviceWorker.ready}).then(function(reg){return reg.pushManager.getSubscription().then(function(s){return s||reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:pushKey(PUSHKEY)})})}).then(function(sub){return pushPost("/follow",{ep:sub.endpoint,code:code}).then(function(r){if(!r||!r.ok)throw "net";var o=fl();o[code]=1;lss("vg-follow",JSON.stringify(o));lss("vg-ag-last",location.hash);b1.disabled=false;paint()})}).catch(fail)});
+  b2.addEventListener("click",function(){st.textContent="…";navigator.serviceWorker.ready.then(function(reg){return reg.pushManager.getSubscription()}).then(function(sub){if(!sub)return;return pushPost("/unfollow",{ep:sub.endpoint,code:code}).then(function(){var o=fl();delete o[code];lss("vg-follow",Object.keys(o).length?JSON.stringify(o):null);if(!Object.keys(o).length&&lsg("vg-push")!=="1"&&lsg("vg-st-push")!=="1")return sub.unsubscribe()})}).catch(function(){}).then(function(){var o=fl();delete o[code];lss("vg-follow",Object.keys(o).length?JSON.stringify(o):null);paint()})});
+  c.appendChild(b1);c.appendChild(b2);c.appendChild(st);paint();app.appendChild(c)}
 function render(){
   var app=document.getElementById("app");app.innerHTML="";document.documentElement.lang=L;document.getElementById("lang").textContent=L==="fr"?"English":"Français";
   if(!D||!LVC){app.appendChild(el("h1",T("This link is not valid","Ce lien n’est pas valide")));return}
@@ -62,6 +88,7 @@ function render(){
   if(w){var b=el("button",T("Message us on WhatsApp","Écrivez-nous sur WhatsApp"),"pri");b.type="button";b.addEventListener("click",function(){window.open("https://wa.me/"+w,"_blank")});app.appendChild(b)}
   if(AP.bk&&/^https?:\/\//.test(String(AP.bk))){var bb=el("button",T("Book a time","Réserver un créneau"),"sec");bb.type="button";bb.style.marginTop="8px";bb.addEventListener("click",function(){location.href=String(AP.bk)});app.appendChild(bb)}
 
+  agFollow(app,name);
   var today=new Date(),tk=today.getFullYear()+"-"+String(today.getMonth()+1).padStart(2,"0")+"-"+String(today.getDate()).padStart(2,"0");
   var evs=EV.filter(function(x){return x&&typeof x==="object"&&/^\d{4}-\d{2}-\d{2}$/.test(String(x.d||""))&&String(x.d)>=tk}).slice(0,6);
   if(evs.length){app.appendChild(el("h2",T("Free info sessions","Séances d’information gratuites")));evs.forEach(function(x){
@@ -186,5 +213,7 @@ render();
 if(LVC)LV.get(LVC,"agency").then(function(a){AP=a&&typeof a==="object"?a:{};render();LV.get(LVC,"qa").then(function(q){QA=Array.isArray(q)?q:[];render()}).catch(function(){});if(AP.cm)LV.get(LVC,"cm").then(function(q){CM=q&&typeof q==="object"?q:{};render()}).catch(function(){});LV.get(LVC,"events").then(function(q){EV=Array.isArray(q)?q:[];render()}).catch(function(){});if(AP.r)LV.get(LVC,"reviews").then(function(r){RV=Array.isArray(r)?r.filter(function(x){return x&&typeof x.t==="string"}):[];render()})});
 })();
 </script>
+<p class="m" style="text-align:center;margin:20px 16px"><a id="pvl" href="privacy.html">Privacy</a></p>
+<script>(function(){var a=document.getElementById("pvl");function u(){a.textContent=/^fr/i.test(document.documentElement.lang)?"Confidentialité":"Privacy"}u();try{new MutationObserver(u).observe(document.documentElement,{attributes:true,attributeFilter:["lang"]})}catch(e){}})()</script>
 </body>
 </html>

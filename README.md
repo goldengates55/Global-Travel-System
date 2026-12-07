@@ -25,7 +25,7 @@ The service worker only works on the published `https` address, not when `index.
 
 ## Updating
 
-Every time you upload a new `index.html`, change `VERSION` in `sw.js` (for example `visaguide-166`; it is now `visaguide-165`). Phones then pick up the update.
+Every time you upload a new `index.html`, change `VERSION` in `sw.js` (for example `visaguide-171`; it is now `visaguide-170`). Phones then pick up the update.
 
 ## What is inside the app
 
@@ -403,3 +403,8 @@ Notes: each backup is split in parts of about 600 KB (Firestore limit is 1 MB pe
 - **Personal PIN screen (163)**: `pinLockShow` has no forgot or erase option any more; a forgotten PIN means reinstall and restore a backup.
 - **Phone reminders (164)**: `mePush`, `pushItems`, `pushSyncSoon`, constants `PUSHURL` and `PUSHKEY` in index.html; `push` and `notificationclick` handlers in sw.js. The Cloudflare Worker is `worker/visa-push-worker.js` (KV binding `PUSH`, secret `VAPID_PRIVATE`, cron every 15 minutes). The public key in the Worker, in `PUSHKEY` must match the private secret. Pushes are empty; the phone asks `/pull` for the text.
 - **Notifications section (165)**: `pushPanel` is shared by the More tab section `notif` (`notifui`) and the My file card `mePush`. Agent digests come from `pushItemsAg` (count only). `pushSyncNow` skips while clients are still locked (`CENC`) and only posts when the item list changed (`vg-push-h`). Options in `vg-push-opt`. The Worker keeps unsent due items when the app resyncs.
+- **Notification sound (166)**: sw.js notifications use `vibrate`, `requireInteraction`, `silent:false`; the Worker sends `Urgency: high`; a help card in `pushPanel` explains the phone sound settings. A website cannot set the sound or override silent mode.
+- **Steps, freshness, scam guard (167)**: `meStep`/`DSM` (field `ds`), `postAge` and post field `cf` (news.html row index 5), `scamHits`/`pubGuard` hooked into news post, poll, notice, Q&A answer and community topic. Warning only, never blocks.
+- **Client reminders and short links (168)**: status.html has `stItems`/`stSync`/`stPush` (keys `vg-st-push`, `vg-st-last`); reminder items carry `k:"c"` so the Worker queue entry is `c|text`, `/pull` returns `k:"c"` and sw.js opens `status.html`. The Worker adds `POST /link` (header `x-key` must equal secret `ADMIN_KEY`) and `GET /q/<code>` (302). Studio QR poster `crmQrp` has the short link box (`vg-short` map target to code, `vg-akey`). Worker code must be re-pasted and `ADMIN_KEY` added in Cloudflare.
+- **Comfort and privacy (169)**: fonts self-hosted in `fonts/` (subset woff, SIL OFL licences included); no Google Fonts links. Shared comfort CSS block (`/* 169 comfort ... */`) in every public page; footer Privacy link; new `privacy.html` (draft, needs lawyer review); link from More, Privacy and data.
+- **Followers' updates (170)**: Worker routes `/follow`, `/unfollow` (public) and `/bcast`, `/bstats` (admin key). Keys: `s:<id>` (now with `g` code and `bs` last seen), `g:<code>:<id>` (metadata `e` = endpoint), `b:<code>` broadcast (`n`,`t`,`a`,`at`,`cur`,`done`), `c:cur` personal-pass cursor. `/pull` returns `k:"g"` for a broadcast when a follower has no personal message. The cron is budgeted (about 44 outside calls per run). agency.html `agFollow` (payload field `bc`, keys `vg-follow`, `vg-ag-last`); Studio `crmBc` (keys `vg-bcode`, `vg-bcon`); sw.js opens `agency.html` for `k:"g"`.

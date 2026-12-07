@@ -20,8 +20,15 @@ h1{font-size:1.5rem;line-height:1.2;margin:0 0 8px}.m{color:var(--mute);font-siz
 textarea{width:100%;min-height:76px;padding:11px 12px;border:1px solid var(--line);border-radius:12px;background:var(--paper);color:var(--ink);font:inherit;margin:6px 0 12px}
 label.ck{display:flex;gap:10px;align-items:flex-start}label.ck input{width:20px;height:20px;margin-top:3px}
 .opt{display:block;width:100%;text-align:left;margin:8px 0;padding:14px 16px;font-size:1.02rem}.opt.on{background:var(--stamp);color:var(--paper)}
-.post{margin:0 0 12px}.post h2{font-size:1.1rem;margin:0 0 4px}.post .d{color:var(--mute);font-size:.82rem;margin:0 0 6px}.post p{margin:0 0 10px;white-space:pre-wrap}
+.post{margin:0 0 12px}.post h2{font-size:1.1rem;margin:0 0 4px}.post .old{color:var(--mute);font-size:.82rem;font-style:italic}.post .d{color:var(--mute);font-size:.82rem;margin:0 0 6px}.post p{margin:0 0 10px;white-space:pre-wrap}
 button.sec{margin-top:6px;padding:9px 14px;font-size:.9rem}
+/* 169 comfort for every phone and region */
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+:focus-visible{outline:3px solid var(--stamp,#4a1388);outline-offset:2px}
+button,select,textarea,input:not([type=checkbox]):not([type=radio]){min-height:44px}
+input,select,textarea{font-size:max(16px,1em)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+@media (prefers-contrast:more){a{text-decoration:underline}button,input,select,textarea{border-width:2px}}
 </style>
 </head>
 <body>
@@ -47,8 +54,8 @@ function render(){
   var ag=D.ag||{};document.getElementById("biz").textContent=String(ag.b||"Global Visa").slice(0,80);document.title=T("News","Actualités");
   app.appendChild(el("h1",T("News from us","Nos actualités")));
   if(!D.x.length)app.appendChild(el("p",T("Nothing new right now. Message us any time.","Rien de nouveau pour le moment. Écrivez-nous quand vous voulez."),"m"));
-  var items=LIVE&&LVC?LIVE.map(function(o){return [o.d,o.t,o.b,o,o.w]}):D.x;
-  items.slice(0,LIVE?10:5).forEach(function(r){if(!Array.isArray(r))return;var c=el("section",undefined,"card post");c.appendChild(el("h2",(+r[4]?"\u26A0 ":"")+String(r[1]||"").slice(0,80)));c.appendChild(el("p",String(r[0]||"").slice(0,10),"d"));c.appendChild(el("p",String(r[2]||"").slice(0,320)));
+  var items=LIVE&&LVC?LIVE.map(function(o){return [o.d,o.t,o.b,o,o.w,o.cf]}):D.x;
+  items.slice(0,LIVE?10:5).forEach(function(r){if(!Array.isArray(r))return;var c=el("section",undefined,"card post");c.appendChild(el("h2",(+r[4]?"\u26A0 ":"")+String(r[1]||"").slice(0,80)));c.appendChild(el("p",String(r[0]||"").slice(0,10),"d"));var fd=String(r[5]||r[0]||"").slice(0,10),ag0=Math.floor((Date.now()-new Date(fd+"T12:00:00").getTime())/864e5);if(!+r[4]&&/^\d{4}-\d\d-\d\d$/.test(fd)&&ag0>90)c.appendChild(el("p",T("Written more than 90 days ago. Rules change, so check the official website before you act.","Écrit il y a plus de 90 jours. Les règles changent : vérifiez le site officiel avant d’agir."),"old"));c.appendChild(el("p",String(r[2]||"").slice(0,320)));
     var b=el("button",T("Ask about this on WhatsApp","Poser une question sur WhatsApp"),"sec");b.type="button";b.addEventListener("click",function(){wa(T("Hello, I have a question about your news: ","Bonjour, j’ai une question sur votre actualité : ")+String(r[1]||"").slice(0,80))});c.appendChild(b);
     var o=r[3];if(LVC&&o&&o.id){var id=pid(o.id),lk=false;try{lk=localStorage.getItem("vgl-"+id)==="1"}catch(e){}
       var hb=el("button",(lk?"♥ ":"♡ ")+((+o.l||0)+(lk?1:0)),"sec");hb.type="button";hb.setAttribute("aria-label",T("Like","J’aime"));hb.addEventListener("click",function(){var nl=!lk;try{localStorage.setItem("vgl-"+id,nl?"1":"0")}catch(e){}if(nl)LV.add(LVC,"likes",id+"_"+LV.dev(),{p:id,t:Date.now()});else LV.del(LVC,"likes",id+"_"+LV.dev());o.l=(+o.l||0)+(nl?0:-1);lk=nl;render()});c.appendChild(hb);
@@ -59,6 +66,7 @@ function render(){
         LV.add(LVC,"comments","c"+LV.rnd(14),{p:id,n:nm.value.trim().slice(0,30),m:tx.value.trim().slice(0,300),t:Date.now(),s:"new"}).then(function(ok){alert(ok?T("Thank you. Your comment will appear after approval.","Merci. Votre commentaire apparaîtra après approbation."):T("Could not send. Please try again.","Envoi impossible. Réessayez."));if(ok){tx.value=""}})});
       c.appendChild(nm);c.appendChild(tx);c.appendChild(cs);c.appendChild(nt)}
     app.appendChild(c)});
+  app.appendChild(el("p",T("Never pay money to anyone outside the payment details of this agency. If in doubt, ask us first.","Ne payez jamais d’argent à quelqu’un en dehors des coordonnées de paiement de cette agence. En cas de doute, demandez-nous d’abord."),"m"));
   var g=el("button",T("Message us on WhatsApp","Écrivez-nous sur WhatsApp"),"pri");g.type="button";g.addEventListener("click",function(){wa(T("Hello, I would like some help.","Bonjour, j’aimerais de l’aide."))});app.appendChild(g);
 }
 document.getElementById("lang").addEventListener("click",function(){L=L==="fr"?"en":"fr";render()});
@@ -66,5 +74,7 @@ render();
 if(LVC)LV.get(LVC,"posts").then(function(a){if(Array.isArray(a)){LIVE=a.filter(function(o){return o&&typeof o==="object"});render()}});
 })();
 </script>
+<p class="m" style="text-align:center;margin:20px 16px"><a id="pvl" href="privacy.html">Privacy</a></p>
+<script>(function(){var a=document.getElementById("pvl");function u(){a.textContent=/^fr/i.test(document.documentElement.lang)?"Confidentialité":"Privacy"}u();try{new MutationObserver(u).observe(document.documentElement,{attributes:true,attributeFilter:["lang"]})}catch(e){}})()</script>
 </body>
 </html>

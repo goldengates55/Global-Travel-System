@@ -22,6 +22,13 @@ label.ck{display:flex;gap:10px;align-items:flex-start}label.ck input{width:20px;
 .opt{display:block;width:100%;text-align:left;margin:8px 0;padding:14px 16px;font-size:1.02rem}.opt.on{background:var(--stamp);color:var(--paper)}
 .post{margin:0 0 12px}.post h2{font-size:1.1rem;margin:0 0 4px}.post .d{color:var(--mute);font-size:.82rem;margin:0 0 6px}.post p{margin:0 0 10px;white-space:pre-wrap}
 button.sec{margin-top:6px;padding:9px 14px;font-size:.9rem}
+/* 169 comfort for every phone and region */
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+:focus-visible{outline:3px solid var(--stamp,#4a1388);outline-offset:2px}
+button,select,textarea,input:not([type=checkbox]):not([type=radio]){min-height:44px}
+input,select,textarea{font-size:max(16px,1em)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+@media (prefers-contrast:more){a{text-decoration:underline}button,input,select,textarea{border-width:2px}}
 </style>
 </head>
 <body>
@@ -65,5 +72,7 @@ render();
 if(LVC)LV.get(LVC,"polls").then(function(a){if(Array.isArray(a)){RES=a.filter(function(x){return x.id===D.id})[0]||null;render()}});
 })();
 </script>
+<p class="m" style="text-align:center;margin:20px 16px"><a id="pvl" href="privacy.html">Privacy</a></p>
+<script>(function(){var a=document.getElementById("pvl");function u(){a.textContent=/^fr/i.test(document.documentElement.lang)?"Confidentialité":"Privacy"}u();try{new MutationObserver(u).observe(document.documentElement,{attributes:true,attributeFilter:["lang"]})}catch(e){}})()</script>
 </body>
 </html>

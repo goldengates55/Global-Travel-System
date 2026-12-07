@@ -8,9 +8,7 @@
 <meta name="theme-color" content="#150336" media="(prefers-color-scheme: dark)">
 <title>Visa application details</title>
 <link rel="icon" href="icon-192.png">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="preload" href="fonts/bricolage-700.woff" as="font" type="font/woff" crossorigin>
 <style>
 :root{--paper:#ece3fa;--ink:#10042a;--mute:#3f3260;--line:#9d88cc;--stamp:#4a1388;--card:#fff;--bad:#c4421f;--shadow:0 1px 2px rgba(16,4,42,.06),0 8px 24px -10px rgba(16,4,42,.18)}
 @media (prefers-color-scheme:dark){:root{--paper:#150336;--ink:#ffffff;--mute:#d6c9f0;--line:#7a55c2;--stamp:#ffd21e;--card:#2e0f68;--bad:#ff8f66;--shadow:0 10px 28px -10px rgba(0,0,0,.6);color-scheme:dark}}
@@ -37,6 +35,16 @@ button.alt{background:var(--card);color:var(--ink);border-color:var(--line)}
 #err{color:var(--bad);font-weight:600;min-height:1.2em}
 #done{display:none}
 pre{white-space:pre-wrap;word-break:break-word;background:color-mix(in srgb,var(--stamp) 7%,var(--card));border:1px solid var(--line);border-radius:14px;padding:12px;font:.82rem/1.45 ui-monospace,Menlo,monospace;max-height:220px;overflow:auto}
+@font-face{font-family:"Instrument Sans";src:url(fonts/instrument-400.woff) format("woff");font-weight:400;font-display:swap}
+@font-face{font-family:"Instrument Sans";src:url(fonts/instrument-700.woff) format("woff");font-weight:500 700;font-display:swap}
+@font-face{font-family:"Bricolage Grotesque";src:url(fonts/bricolage-700.woff) format("woff");font-weight:600 800;font-display:swap}
+/* 169 comfort for every phone and region */
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+:focus-visible{outline:3px solid var(--stamp,#4a1388);outline-offset:2px}
+button,select,textarea,input:not([type=checkbox]):not([type=radio]){min-height:44px}
+input,select,textarea{font-size:max(16px,1em)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+@media (prefers-contrast:more){a{text-decoration:underline}button,input,select,textarea{border-width:2px}}
 </style>
 </head>
 <body>
@@ -138,5 +146,7 @@ $("copy").addEventListener("click",function(){
 ui();
 })();
 </script>
+<p class="m" style="text-align:center;margin:20px 16px"><a id="pvl" href="privacy.html">Privacy</a></p>
+<script>(function(){var a=document.getElementById("pvl");function u(){a.textContent=/^fr/i.test(document.documentElement.lang)?"Confidentialité":"Privacy"}u();try{new MutationObserver(u).observe(document.documentElement,{attributes:true,attributeFilter:["lang"]})}catch(e){}})()</script>
 </body>
 </html>
