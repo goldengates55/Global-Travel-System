@@ -25,7 +25,7 @@ The service worker only works on the published `https` address, not when `index.
 
 ## Updating
 
-Every time you upload a new `index.html`, change `VERSION` in `sw.js` (for example `visaguide-165`; it is now `visaguide-164`). Phones then pick up the update.
+Every time you upload a new `index.html`, change `VERSION` in `sw.js` (for example `visaguide-166`; it is now `visaguide-165`). Phones then pick up the update.
 
 ## What is inside the app
 
@@ -402,3 +402,4 @@ Notes: each backup is split in parts of about 600 KB (Firestore limit is 1 MB pe
 - **Readiness quiz (162)**: `quiz.html` (payload `#p=` with `ag.b`, `ag.w`, `lg`; no Firebase, nothing stored), `quizLink`, `crmQuiz` (Studio mode `rq`), and a Readiness quiz option in the QR poster. Result goes only through a WhatsApp link the visitor taps.
 - **Personal PIN screen (163)**: `pinLockShow` has no forgot or erase option any more; a forgotten PIN means reinstall and restore a backup.
 - **Phone reminders (164)**: `mePush`, `pushItems`, `pushSyncSoon`, constants `PUSHURL` and `PUSHKEY` in index.html; `push` and `notificationclick` handlers in sw.js. The Cloudflare Worker is `worker/visa-push-worker.js` (KV binding `PUSH`, secret `VAPID_PRIVATE`, cron every 15 minutes). The public key in the Worker, in `PUSHKEY` must match the private secret. Pushes are empty; the phone asks `/pull` for the text.
+- **Notifications section (165)**: `pushPanel` is shared by the More tab section `notif` (`notifui`) and the My file card `mePush`. Agent digests come from `pushItemsAg` (count only). `pushSyncNow` skips while clients are still locked (`CENC`) and only posts when the item list changed (`vg-push-h`). Options in `vg-push-opt`. The Worker keeps unsent due items when the app resyncs.
