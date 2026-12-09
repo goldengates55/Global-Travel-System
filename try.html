@@ -2,6 +2,8 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://visa-push.goldengatesbuea.workers.dev; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="Free daily visa tips, myths, interview practice and tools.">
 <meta name="theme-color" content="#4a1388">
@@ -71,7 +73,15 @@ render();
 try{if(location.hash==="#scam"){var zs=document.getElementById("scam");if(zs)zs.scrollIntoView()}}catch(e){}
 })();
 </script>
-<p class="m" style="text-align:center;margin:20px 16px"><a id="pvl" href="privacy.html">Privacy</a></p>
-<script>(function(){var a=document.getElementById("pvl");function u(){a.textContent=/^fr/i.test(document.documentElement.lang)?"Confidentialité":"Privacy"}u();try{new MutationObserver(u).observe(document.documentElement,{attributes:true,attributeFilter:["lang"]})}catch(e){}})()</script>
+<p class="m" id="dsl" style="text-align:center;margin:20px 16px 4px"></p>
+<p class="m" style="text-align:center;margin:4px 16px 20px"><a id="pvl" href="privacy.html">Privacy</a></p>
+<script>(function(){var a=document.getElementById("pvl"),d=document.getElementById("dsl"),O=null;
+try{var h=location.hash.replace(/^#[a-z]=/,"").replace(/-/g,"+").replace(/_/g,"/");while(h.length%4)h+="=";O=JSON.parse(decodeURIComponent(escape(atob(h))))}catch(e){O=null}
+function u(){var fr=/^fr/i.test(document.documentElement.lang);a.textContent=fr?"Confidentialité":"Privacy";
+ var t=fr?"Informations générales, pas un avis juridique. Aucune agence ne peut garantir la décision d’un visa.":"General information only, not legal advice. No agency can guarantee a visa decision.";
+ var g=O&&O.ag;if(g&&(g.s==="a"||g.s==="n")){var r=(g.r?(fr?" Autorité : ":" Regulator: ")+g.r+".":"")+(g.l?(fr?" Numéro : ":" Number: ")+g.l+".":"");
+  t+=" "+(g.b?g.b+" : ":"")+(g.s==="a"?(fr?"autorisé à donner des conseils en immigration.":"authorised to give immigration advice."):(fr?"non autorisé à donner des conseils en immigration ; information générale et aide administrative seulement.":"not authorised to give immigration advice; general information and administrative help only."))+r}
+ d.textContent=t}
+u();try{new MutationObserver(u).observe(document.documentElement,{attributes:true,attributeFilter:["lang"]})}catch(e){}})()</script>
 </body>
 </html>

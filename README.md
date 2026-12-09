@@ -25,7 +25,7 @@ The service worker only works on the published `https` address, not when `index.
 
 ## Updating
 
-Every time you upload a new `index.html`, change `VERSION` in `sw.js` (for example `visaguide-171`; it is now `visaguide-170`). Phones then pick up the update.
+Every time you upload a new `index.html`, change `VERSION` in `sw.js` (for example `visaguide-175`; it is now `visaguide-174`). Phones then pick up the update.
 
 ## What is inside the app
 
@@ -262,14 +262,211 @@ The app can keep an encrypted backup in your own Firebase project. The data is s
 7. In the app: Studio > Cloud backup. Enter the four values and sign in. Then Upload a backup now.
 
 ```
+// Global Visa Firestore rules, version 2 (release 171).
+// Change from version 1: documents under pub can be read one at a time but no longer listed by visitors,
+// and message name fields are checked for type and size.
 rules_version = '2';
+// Global Visa Firestore rules, version 2 (release 171).
+// Change from version 1: documents under pub can be read one at a time but no longer listed by visitors,
+// and message name fields are checked for type and size.
 service cloud.firestore {
   match /databases/{database}/documents {
+    function isOwner(uid) {
+      return request.auth != null && request.auth.uid == uid;
+    }
+    function isStaff(uid) {
+      return request.auth != null
+        && exists(/databases/$(database)/documents/pages/$(uid)/staff/$(request.auth.uid));
+    }
     match /users/{uid}/backup/{doc} {
       allow read, delete: if request.auth != null && request.auth.uid == uid;
       allow create, update: if request.auth != null && request.auth.uid == uid
         && doc.matches('meta|c[0-9]|c1[0-9]')
         && (doc == 'meta' || request.resource.data.d.size() < 800000);
+    }
+    match /pages/{uid}/pub/{doc} {
+      allow get: if true;
+      allow list: if isOwner(uid);
+      allow create, update: if isOwner(uid)
+        && (doc == 'polls' || doc == 'posts' || doc == 'slots' || doc == 'reviews' || doc == 'agency' || doc == 'qa' || doc == 'events' || doc == 'cm' || doc.matches('s[a-z0-9]{16,40}'))
+        && request.resource.data.d.size() < 200000;
+      allow delete: if isOwner(uid);
+    }
+    match /pages/{uid}/questions/{id} {
+      allow create: if id.matches('[a-z0-9]{1,30}')
+        && request.resource.data.keys().hasOnly(['q','t'])
+        && request.resource.data.q is string && request.resource.data.q.size() > 4 && request.resource.data.q.size() < 301
+        && request.resource.data.t is int;
+      allow read, delete: if isOwner(uid);
+    }
+    match /pages/{uid}/creplies/{id} {
+      allow create: if id.matches('[a-z0-9]{1,30}')
+        && request.resource.data.keys().hasOnly(['k','n','x','t'])
+        && request.resource.data.k is string && request.resource.data.k.size() > 0 && request.resource.data.k.size() < 41
+        && request.resource.data.n is string && request.resource.data.n.size() < 31
+        && request.resource.data.x is string && request.resource.data.x.size() > 4 && request.resource.data.x.size() < 301
+        && request.resource.data.t is int;
+      allow read, delete: if isOwner(uid);
+    }
+    match /pages/{uid}/cexp/{id} {
+      allow create: if id.matches('[a-z0-9]{1,30}')
+        && request.resource.data.keys().hasOnly(['d','v','o','m','x','n','t'])
+        && request.resource.data.d is string && request.resource.data.d.size() < 4
+        && request.resource.data.v is string && request.resource.data.v.size() < 4
+        && request.resource.data.o is string && request.resource.data.o.size() < 4
+        && request.resource.data.m is string && request.resource.data.m.size() < 8
+        && request.resource.data.x is string && request.resource.data.x.size() > 4 && request.resource.data.x.size() < 201
+        && request.resource.data.n is string && request.resource.data.n.size() < 31
+        && request.resource.data.t is int;
+      allow read, delete: if isOwner(uid);
+    }
+    match /pages/{uid}/ccks/{id} {
+      allow create: if id.matches('[a-z0-9]{1,30}')
+        && request.resource.data.keys().hasOnly(['d','v','x','n','t'])
+        && request.resource.data.d is string && request.resource.data.d.size() < 4
+        && request.resource.data.v is string && request.resource.data.v.size() < 4
+        && request.resource.data.x is string && request.resource.data.x.size() > 9 && request.resource.data.x.size() < 601
+        && request.resource.data.n is string && request.resource.data.n.size() < 31
+        && request.resource.data.t is int;
+      allow read, delete: if isOwner(uid);
+    }
+    match /pages/{uid}/cqs/{id} {
+      allow create: if id.matches('[a-z0-9]{1,30}')
+        && request.resource.data.keys().hasOnly(['q','n','t'])
+        && request.resource.data.q is string && request.resource.data.q.size() > 4 && request.resource.data.q.size() < 201
+        && request.resource.data.n is string && request.resource.data.n.size() < 31
+        && request.resource.data.t is int;
+      allow read, delete: if isOwner(uid);
+    }
+    match /pages/{uid}/cans/{id} {
+      allow create: if id.matches('[a-z0-9]{1,30}')
+        && request.resource.data.keys().hasOnly(['k','x','n','t'])
+        && request.resource.data.k is string && request.resource.data.k.size() > 0 && request.resource.data.k.size() < 41
+        && request.resource.data.x is string && request.resource.data.x.size() > 4 && request.resource.data.x.size() < 301
+        && request.resource.data.n is string && request.resource.data.n.size() < 31
+        && request.resource.data.t is int;
+      allow read, delete: if isOwner(uid);
+    }
+    match /pages/{uid}/rsvps/{id} {
+      allow create: if id.matches('[a-z0-9]{1,30}')
+        && request.resource.data.keys().hasOnly(['e','n','p','t'])
+        && request.resource.data.e is string && request.resource.data.e.size() > 0 && request.resource.data.e.size() < 41
+        && request.resource.data.n is string && request.resource.data.n.size() > 0 && request.resource.data.n.size() < 61
+        && request.resource.data.p is string && request.resource.data.p.size() < 31
+        && request.resource.data.t is int;
+      allow read, delete: if isOwner(uid);
+    }
+    match /pages/{uid}/votes/{id} {
+      allow create: if id.matches('[a-z0-9_]{1,60}')
+        && request.resource.data.keys().hasOnly(['p','o','t'])
+        && request.resource.data.p is string && request.resource.data.p.size() < 30
+        && request.resource.data.o is int && request.resource.data.o >= 0 && request.resource.data.o < 5;
+      allow read, delete: if isOwner(uid);
+    }
+    match /pages/{uid}/likes/{id} {
+      allow create: if id.matches('[a-z0-9_]{1,60}')
+        && request.resource.data.keys().hasOnly(['p','t'])
+        && request.resource.data.p is string && request.resource.data.p.size() < 30;
+      allow delete: if id.matches('[a-z0-9_]{1,60}');
+      allow read: if isOwner(uid);
+    }
+    match /pages/{uid}/comments/{id} {
+      allow create: if id.matches('[a-z0-9]{1,30}')
+        && request.resource.data.keys().hasOnly(['p','n','m','t','s'])
+        && request.resource.data.s == 'new'
+        && request.resource.data.n is string && request.resource.data.n.size() < 31
+        && request.resource.data.m is string && request.resource.data.m.size() < 301
+        && request.resource.data.p is string && request.resource.data.p.size() < 30;
+      allow read, update, delete: if isOwner(uid);
+    }
+    match /pages/{uid}/threads/{tid}/msgs/{mid} {
+      allow read: if tid.matches('[a-z0-9]{16,40}');
+      allow create: if tid.matches('[a-z0-9]{16,40}') && mid.matches('[a-z0-9]{1,40}')
+        && request.resource.data.keys().hasOnly(['f','m','t','n','w'])
+        && request.resource.data.m is string && request.resource.data.m.size() > 0 && request.resource.data.m.size() < 501
+        && request.resource.data.t is int
+        && (!('n' in request.resource.data) || (request.resource.data.n is string && request.resource.data.n.size() < 41))
+        && (!('w' in request.resource.data) || (request.resource.data.w is string && request.resource.data.w.size() < 31))
+        && (request.resource.data.f == 'c'
+          || (request.resource.data.f == 'a' && (isOwner(uid) || isStaff(uid))));
+      allow delete: if isOwner(uid) || isStaff(uid);
+    }
+    match /pages/{uid}/threads/{tid}/files/{fid} {
+      allow create: if tid.matches('[a-z0-9]{16,40}') && fid.matches('[a-z0-9]{1,40}')
+        && request.resource.data.keys().hasOnly(['k','n','d','t'])
+        && request.resource.data.k in ['passport','photo','bank','letter','other']
+        && request.resource.data.n is string && request.resource.data.n.size() < 41
+        && request.resource.data.d is string && request.resource.data.d.size() > 100 && request.resource.data.d.size() < 700000
+        && request.resource.data.d[0:23] == 'data:image/jpeg;base64,'
+        && request.resource.data.t is int;
+      allow read, delete: if isOwner(uid);
+    }
+    match /pages/{uid}/threads/{tid}/details/{did} {
+      allow create: if tid.matches('[a-z0-9]{16,40}') && did.matches('[a-z0-9]{1,40}')
+        && request.resource.data.keys().hasOnly(['k','d','t'])
+        && request.resource.data.k == 'details'
+        && request.resource.data.d is string && request.resource.data.d.size() > 2 && request.resource.data.d.size() < 2501
+        && request.resource.data.t is int;
+      allow read, delete: if isOwner(uid);
+    }
+    match /pages/{uid}/inbox/{id} {
+      allow create: if id.matches('[a-z0-9_]{1,80}')
+        && request.resource.data.keys().hasOnly(['th','t'])
+        && request.resource.data.th is string && request.resource.data.th.size() < 41
+        && request.resource.data.t is int;
+      allow read, delete: if isOwner(uid) || isStaff(uid);
+    }
+    match /pages/{uid}/team/{id} {
+      allow read, delete: if isOwner(uid) || isStaff(uid);
+      allow create: if (isOwner(uid) || isStaff(uid))
+        && request.resource.data.keys().hasOnly(['m','w','t'])
+        && request.resource.data.m.size() < 401 && request.resource.data.w.size() < 31;
+    }
+    match /pages/{uid}/requests/{id} {
+      allow create: if id.matches('[a-z0-9]{1,30}')
+        && request.resource.data.keys().hasOnly(['k','n','ph','m','t','s'])
+        && request.resource.data.s == 'new'
+        && request.resource.data.k in ['q','c','a']
+        && request.resource.data.n is string && request.resource.data.n.size() < 41
+        && request.resource.data.ph is string && request.resource.data.ph.size() < 31
+        && request.resource.data.m is string && request.resource.data.m.size() < 401;
+      allow read, delete: if isOwner(uid) || isStaff(uid);
+    }
+    match /pages/{uid}/enquiries/{id} {
+      allow create: if id.matches('[a-z0-9]{1,30}')
+        && request.resource.data.keys().hasOnly(['n','ph','d','t','tr','nt','at'])
+        && request.resource.data.n is string && request.resource.data.n.size() > 0 && request.resource.data.n.size() < 81
+        && request.resource.data.ph is string && request.resource.data.ph.size() < 31
+        && request.resource.data.d in ['schengen','uk','usa','canada','australia','other']
+        && request.resource.data.t in ['tourist','business','student','immigration','family','transit']
+        && request.resource.data.tr is string && request.resource.data.tr.size() < 11
+        && request.resource.data.nt is string && request.resource.data.nt.size() < 301
+        && request.resource.data.at is int;
+      allow read, delete: if isOwner(uid) || isStaff(uid);
+    }
+    match /pages/{uid}/bookings/{id} {
+      allow create: if id.matches('20[0-9]{6}-[0-2][0-9][0-5][0-9]')
+        && request.resource.data.keys().hasOnly(['n','ph','nt','at'])
+        && request.resource.data.n is string && request.resource.data.n.size() > 0 && request.resource.data.n.size() < 81
+        && request.resource.data.ph is string && request.resource.data.ph.size() < 31
+        && request.resource.data.nt is string && request.resource.data.nt.size() < 201
+        && request.resource.data.at is int;
+      allow read, delete: if isOwner(uid) || isStaff(uid);
+    }
+    match /pages/{uid}/staff/{sid} {
+      allow read: if request.auth != null && (request.auth.uid == uid || request.auth.uid == sid);
+      allow create, update: if isOwner(uid)
+        && request.resource.data.keys().hasOnly(['n','t'])
+        && request.resource.data.n is string && request.resource.data.n.size() < 31;
+      allow delete: if isOwner(uid);
+    }
+    match /pages/{uid}/roster/{th} {
+      allow read: if isOwner(uid) || isStaff(uid);
+      allow create, update: if isOwner(uid)
+        && th.matches('[a-z0-9]{16,40}')
+        && request.resource.data.keys().hasOnly(['n','a'])
+        && request.resource.data.n.size() < 41 && request.resource.data.a.size() < 41;
+      allow delete: if isOwner(uid);
     }
   }
 }
@@ -408,3 +605,6 @@ Notes: each backup is split in parts of about 600 KB (Firestore limit is 1 MB pe
 - **Client reminders and short links (168)**: status.html has `stItems`/`stSync`/`stPush` (keys `vg-st-push`, `vg-st-last`); reminder items carry `k:"c"` so the Worker queue entry is `c|text`, `/pull` returns `k:"c"` and sw.js opens `status.html`. The Worker adds `POST /link` (header `x-key` must equal secret `ADMIN_KEY`) and `GET /q/<code>` (302). Studio QR poster `crmQrp` has the short link box (`vg-short` map target to code, `vg-akey`). Worker code must be re-pasted and `ADMIN_KEY` added in Cloudflare.
 - **Comfort and privacy (169)**: fonts self-hosted in `fonts/` (subset woff, SIL OFL licences included); no Google Fonts links. Shared comfort CSS block (`/* 169 comfort ... */`) in every public page; footer Privacy link; new `privacy.html` (draft, needs lawyer review); link from More, Privacy and data.
 - **Followers' updates (170)**: Worker routes `/follow`, `/unfollow` (public) and `/bcast`, `/bstats` (admin key). Keys: `s:<id>` (now with `g` code and `bs` last seen), `g:<code>:<id>` (metadata `e` = endpoint), `b:<code>` broadcast (`n`,`t`,`a`,`at`,`cur`,`done`), `c:cur` personal-pass cursor. `/pull` returns `k:"g"` for a broadcast when a follower has no personal message. The cron is budgeted (about 44 outside calls per run). agency.html `agFollow` (payload field `bc`, keys `vg-follow`, `vg-ag-last`); Studio `crmBc` (keys `vg-bcode`, `vg-bcon`); sw.js opens `agency.html` for `k:"g"`.
+- **Security pass (171)**: Firestore rules version 2 (`pub` is get-only for visitors, list for owner; message `n`/`w` type and size checks). The rules text lives in `/home/claude/out/firestore-rules.txt`, `LV_RULES` in index.html and the README block: keep all three equal. Privacy page corrected: details form and document upload send passport number and photos to the agent's Firebase.
+- **Licensing notice and agreement (172)**: agency settings `AG.st` (a/n), `AG.rb`, `AG.ln`, `AG.lw`; `agp()` adds `s/r/l` to every public `ag` payload; shared footer script on 12 public pages (decodes the hash, shows the not-legal-advice line and credentials). `ctext` has clauses 8-12 (regulatory status, complaints, data rights with `o.rm` retention months, liability, governing law); immigration and extra terms follow.
+- **Credit notes and invoice details (173)**: `d.type` can be `credit` (number `CRN-year-n`, counter `vg-docn.c`); `d.ref`, `d.dd` (due date), `d.lg`, `d.ba`/`d.bt` (also remembered on the client as `c.ba`/`c.bt`); the client sanitiser keeps them. `crows(m)` returns credit notes as copies with a negative `amt`, so every income total nets automatically. `rcRows` (payments check) still lists receipts only. Status payload sends receipts only.
