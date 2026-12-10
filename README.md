@@ -25,7 +25,7 @@ The service worker only works on the published `https` address, not when `index.
 
 ## Updating
 
-Every time you upload a new `index.html`, change `VERSION` in `sw.js` (for example `visaguide-176`; it is now `visaguide-175`). Phones then pick up the update.
+Every time you upload a new `index.html`, change `VERSION` in `sw.js` (for example `visaguide-181`; it is now `visaguide-180`). Phones then pick up the update.
 
 ## What is inside the app
 
@@ -608,3 +608,14 @@ Notes: each backup is split in parts of about 600 KB (Firestore limit is 1 MB pe
 - **Security pass (171)**: Firestore rules version 2 (`pub` is get-only for visitors, list for owner; message `n`/`w` type and size checks). The rules text lives in `/home/claude/out/firestore-rules.txt`, `LV_RULES` in index.html and the README block: keep all three equal. Privacy page corrected: details form and document upload send passport number and photos to the agent's Firebase.
 - **Licensing notice and agreement (172)**: agency settings `AG.st` (a/n), `AG.rb`, `AG.ln`, `AG.lw`; `agp()` adds `s/r/l` to every public `ag` payload; shared footer script on 12 public pages (decodes the hash, shows the not-legal-advice line and credentials). `ctext` has clauses 8-12 (regulatory status, complaints, data rights with `o.rm` retention months, liability, governing law); immigration and extra terms follow.
 - **Credit notes and invoice details (173)**: `d.type` can be `credit` (number `CRN-year-n`, counter `vg-docn.c`); `d.ref`, `d.dd` (due date), `d.lg`, `d.ba`/`d.bt` (also remembered on the client as `c.ba`/`c.bt`); the client sanitiser keeps them. `crows(m)` returns credit notes as copies with a negative `amt`, so every income total nets automatically. `rcRows` (payments check) still lists receipts only. Status payload sends receipts only.
+
+## Android store build (release 178)
+
+`store.js` is empty in the web build. For a store build, replace it with one line: `window.GV_STORE=true;`
+
+With that switch on, the app hides everything that sells or points to buying activation codes: the WhatsApp button and sales text on the activation screen, the free-visa-corner link, the Buyer guide and Code sales tiles, the friend-invite and share cards, the scam-check link and the matching manual and news entries. Nothing else changes.
+
+Before submitting to Google Play:
+- Read the current Payments policy and ask Google through the Play Console policy contact form whether activation codes sold outside the app are acceptable.
+- Activation codes are made for one phone. Give Google reviewers a working way in (the App access section), for example a test code made for a test phone or a lifetime code.
+- Do not put prices, payment links or "how to buy" text in the store listing or screenshots.
