@@ -1,6 +1,6 @@
 /* Global Visa service worker: keeps the app working offline. Change VERSION on every update. */
-var VERSION = "visaguide-187";
-var FILES = ["./", "./index.html", "./intake.html", "./status.html", "./practice.html", "./try.html", "./feedback.html", "./faq.html", "./poll.html", "./quiz.html", "./live.js", "./store.js", "./daily.js", "./news.html", "./book.html", "./reviews.html", "./privacy.html", "./fonts/bricolage-700.woff", "./fonts/instrument-400.woff", "./fonts/instrument-700.woff", "./agency.html", "./manifest.webmanifest", "./icon-192.png", "./icon-512.png", "./icon-maskable-512.png", "./training-en.pdf", "./training-fr.pdf"];
+var VERSION = "visaguide-190";
+var FILES = ["./", "./index.html", "./intake.html", "./status.html", "./practice.html", "./try.html", "./feedback.html", "./faq.html", "./poll.html", "./quiz.html", "./live.js", "./store.js", "./daily.js", "./travel.js", "./travel.html", "./news.html", "./book.html", "./reviews.html", "./privacy.html", "./fonts/bricolage-700.woff", "./fonts/instrument-400.woff", "./fonts/instrument-700.woff", "./agency.html", "./manifest.webmanifest", "./icon-192.png", "./icon-512.png", "./icon-maskable-512.png", "./training-en.pdf", "./training-fr.pdf"];
 self.addEventListener("install", function (e) {
   e.waitUntil(caches.open(VERSION).then(function (c) {
     return Promise.all(FILES.map(function (f) { return c.add(f).catch(function () {}); }));

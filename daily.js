@@ -204,6 +204,10 @@ function tools(L,key){
   var d3=box(fr?"Compte à rebours de mon voyage":"My trip countdown");var ti=inp("date",10);d3.appendChild(lab(fr?"Date de départ":"Departure date",ti));var r3=E("p",null,"m");r3.setAttribute("role","status");
   function cd(){var a=ymd(ti.value);if(!a){r3.textContent="";return}var days=Math.round((a-new Date(new Date().getFullYear(),new Date().getMonth(),new Date().getDate()))/864e5);r3.textContent=days>1?(fr?"Dans "+days+" jours.":days+" days to go."):days===1?(fr?"Demain !":"Tomorrow!"):days===0?(fr?"C’est aujourd’hui. Bon voyage !":"Today. Safe travels!"):(fr?"Ce voyage est passé.":"This trip has passed.")}
   ti.value=ls("vgtrip")||"";ti.addEventListener("change",function(){ls("vgtrip",ti.value);cd()});cd();d3.appendChild(r3);
+  // 4 airport codes and directions
+  var d4=box(fr?"Codes d’aéroport et itinéraires":"Airport codes and directions");
+  d4.appendChild(E("p",fr?"Trouvez le code d’un aéroport et ouvrez un lieu dans votre application de cartes. La page ne garde ni n’envoie rien.":"Find an airport code and open a place in your map app. The page stores and sends nothing.","m"));
+  var a4=E("a",fr?"Ouvrir la page":"Open the page","sec");a4.href="travel.html#"+(fr?"fr":"en");a4.style.cssText="display:inline-block;text-decoration:none;margin-top:8px";d4.appendChild(a4);
   return out}
 window.DY.tools=tools;
 function qOf(L,type){var fr=L==="fr",a=QS.filter(function(x){return !type||x[0]===type});if(!a.length)a=QS;return a[mix(dayN(),a.length)]}

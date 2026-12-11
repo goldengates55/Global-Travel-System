@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://visa-push.goldengatesbuea.workers.dev; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#4a1388">
+<title>Airport codes and directions</title>
+<link rel="icon" href="icon-192.png">
+<style>
+:root{--paper:#ece3fa;--ink:#10042a;--mute:#3f3260;--line:#9d88cc;--stamp:#4a1388;--card:#fff;--shadow:0 1px 2px rgba(16,4,42,.06),0 8px 24px -10px rgba(16,4,42,.18)}
+@media (prefers-color-scheme:dark){:root{--paper:#150336;--ink:#fff;--mute:#d6c9f0;--line:#7a55c2;--stamp:#ffd21e;--card:#2e0f68;color-scheme:dark}}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:600px;margin:0 auto;padding:18px 16px 48px}header{display:flex;align-items:center;gap:10px;margin-bottom:16px}header b{flex:1;font-size:1.15rem}
+button,.btn{font:600 1rem system-ui,sans-serif;border-radius:14px;padding:13px 16px;border:1px solid var(--stamp);background:var(--card);color:var(--stamp);cursor:pointer;text-decoration:none;display:inline-block}
+.btn.pri{background:var(--stamp);color:var(--paper);margin-top:14px}#lang{border-radius:999px;padding:8px 14px;font-size:.9rem;border-color:var(--line);color:var(--ink)}
+h1{font-size:1.55rem;line-height:1.2;margin:0 0 6px;color:var(--stamp)}.m{color:var(--mute);font-size:.92rem}
+details{background:var(--card);border:1px solid var(--line);border-radius:16px;margin:0 0 10px;box-shadow:var(--shadow)}
+summary{cursor:pointer;padding:14px 16px;font-weight:700;list-style:none}summary::-webkit-details-marker{display:none}
+summary::after{content:"+";float:right;color:var(--stamp);font-size:1.3rem;line-height:1}details[open] summary::after{content:"\2212"}
+details p{margin:0;padding:0 16px 16px}h2{font-size:1.05rem;margin:18px 0 8px}
+/* 169 comfort for every phone and region */
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+:focus-visible{outline:3px solid var(--stamp,#4a1388);outline-offset:2px}
+button,select,textarea,input:not([type=checkbox]):not([type=radio]){min-height:44px}
+input,select,textarea{font-size:max(16px,1em)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+@media (prefers-contrast:more){a{text-decoration:underline}button,input,select,textarea{border-width:2px}}
+input[type=search],input[type=text]{width:100%;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);margin:6px 0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px;margin:0 0 10px;box-shadow:var(--shadow)}
+.card b.code{font-size:1.3rem;color:var(--stamp);letter-spacing:.04em}.row{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.row a,.row button{padding:9px 12px;font-size:.92rem}
+label{display:block;font-weight:600;margin-top:12px}
+</style>
+</head>
+<body>
+<main>
+<header><b id="ttl">Airport codes and directions</b><button id="lang" type="button">Français</button></header>
+<h1 id="h1"></h1><p class="m" id="intro"></p>
+<label id="l1" for="q"></label><input id="q" type="search" autocomplete="off" maxlength="60">
+<div id="res" role="status" aria-live="polite"></div>
+<h2 id="h2"></h2><p class="m" id="p2"></p>
+<label id="l2" for="pl"></label><input id="pl" type="text" autocomplete="off" maxlength="200">
+<div class="row" id="links"></div>
+<p class="m" id="note"></p>
+<h2 id="h3"></h2><div id="guide"></div>
+</main>
+<script src="travel.js"></script>
+<script>
+(function(){
+var L=/^#fr/.test(location.hash)?"fr":/^#en/.test(location.hash)?"en":(/^fr/i.test(navigator.language||"")?"fr":"en");
+var S={en:{t:"Airport codes and directions",h1:"Find an airport code",intro:"Type a city, an airport name or a code (for example Douala, Paris or CDG).",l1:"City, airport or code",none:"No match in this short list. Check the code on your ticket or ask your agent.",
+ h2:"Directions to a place",p2:"Type an address or a place, such as an embassy, a visa centre or an airport, then open it in your map app.",l2:"Place or address",map:"Open in Maps",dir:"Directions",osm:"OpenStreetMap",copy:"Copy code",copied:"Copied",
+ h3:"Airport guide: step by step",note:"The list is a short selection of well-known airports, not every airport. Codes can change: your ticket is the reference. The map buttons open your map app or website with the words you typed. This page sends nothing and stores nothing.",lang:"Français"},
+ fr:{t:"Codes d’aéroport et itinéraires",h1:"Trouver un code d’aéroport",intro:"Saisissez une ville, un nom d’aéroport ou un code (par exemple Douala, Paris ou CDG).",l1:"Ville, aéroport ou code",none:"Aucun résultat dans cette courte liste. Vérifiez le code sur votre billet ou demandez à votre agent.",
+ h2:"Itinéraire vers un lieu",p2:"Saisissez une adresse ou un lieu, comme une ambassade, un centre de visa ou un aéroport, puis ouvrez-le dans votre application de cartes.",l2:"Lieu ou adresse",map:"Ouvrir dans Cartes",dir:"Itinéraire",osm:"OpenStreetMap",copy:"Copier le code",copied:"Copié",
+ h3:"Guide de l’aéroport : étape par étape",note:"La liste est une courte sélection d’aéroports connus, pas tous les aéroports. Les codes peuvent changer : votre billet fait foi. Les boutons de carte ouvrent votre application ou site de cartes avec les mots saisis. Cette page n’envoie rien et ne garde rien.",lang:"English"}};
+function $(i){return document.getElementById(i)}
+function el(t,x,c){var n=document.createElement(t);if(x!=null)n.textContent=x;if(c)n.className=c;return n}
+function lk(txt,url){var a=el("a",txt,"btn");a.href=url;a.target="_blank";a.rel="noopener noreferrer";return a}
+function results(){var fr=L==="fr",s=S[L],q=$("q").value,box=$("res");box.textContent="";if(!q.trim())return;
+  var r=TV.find(q,10);if(!r.length){box.appendChild(el("p",s.none,"m"));return}
+  r.forEach(function(a){var c=el("div",null,"card");c.appendChild(el("b",a[0],"code"));c.appendChild(el("div",a[1]+" - "+TV.city(a,fr)+", "+TV.country(a,fr)));
+    var row=el("div",null,"row"),cb=el("button",s.copy);cb.type="button";cb.addEventListener("click",function(){var done=function(){cb.textContent=s.copied;setTimeout(function(){cb.textContent=s.copy},1500)};try{navigator.clipboard.writeText(a[0]).then(done,function(){})}catch(e){}});
+    row.appendChild(cb);var q2=a[1]+" airport "+a[2];row.appendChild(lk(s.map,TV.map(q2)));row.appendChild(lk(s.dir,TV.dir(q2)));c.appendChild(row);box.appendChild(c)})}
+function links(){var s=S[L],v=$("pl").value.trim(),b=$("links");b.textContent="";if(!v)return;b.appendChild(lk(s.map,TV.map(v)));b.appendChild(lk(s.dir,TV.dir(v)));b.appendChild(lk(s.osm,TV.osm(v)))}
+function render(){var s=S[L];document.documentElement.lang=L;document.title=s.t;$("ttl").textContent=s.t;$("h1").textContent=s.h1;$("intro").textContent=s.intro;$("l1").textContent=s.l1;$("h2").textContent=s.h2;$("p2").textContent=s.p2;$("l2").textContent=s.l2;$("note").textContent=s.note;$("h3").textContent=s.h3;var g=$("guide");g.textContent="";TV.guideDom(L==="fr").forEach(function(n){g.appendChild(n)});$("lang").textContent=s.lang;results();links()}
+$("q").addEventListener("input",results);$("pl").addEventListener("input",links);$("lang").addEventListener("click",function(){L=L==="fr"?"en":"fr";render()});render();
+})();
+</script>
+<p class="m" style="text-align:center;margin:4px 16px 20px"><a id="pvl" href="privacy.html">Privacy</a></p>
+</body>
+</html>
