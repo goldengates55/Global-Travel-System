@@ -46,7 +46,9 @@ if(pre&&window.IDBFactory){var o=IDBFactory.prototype.open,d=IDBFactory.prototyp
 <link rel="preload" href="fonts/bricolage-700.woff" as="font" type="font/woff" crossorigin>
 <style>
 /* reading text: straight edges on both sides */
-p,li,dd{text-align:justify;text-justify:inter-word;hyphens:auto;-webkit-hyphens:auto;overflow-wrap:break-word}
+p,li,dd{text-align:justify;text-justify:inter-word;hyphens:auto;-webkit-hyphens:auto;overflow-wrap:break-word;hyphenate-limit-chars:6 3 2}
+details.card,.dcard,.card{container-type:inline-size}
+@container (max-width:330px){p,li,dd{text-align:left;text-justify:auto}}
 td p,th p,td li,th li,button p,button li,label p,label li,#lock p,#lock li,.arrow,.tiles p,.row p,.row li,.cl p,.cl li,.licpc,.dtab p{text-align:inherit;hyphens:manual;-webkit-hyphens:manual}
 
 .hc{list-style:none;margin:0 0 .8rem;padding:0}.hc li{padding:.65rem 0;border-bottom:1px solid var(--line)}.hc li b{font-weight:600}
@@ -2059,6 +2061,7 @@ function crmPlaces(box){
 
 /* ---------- what's new: a banner for updates; add a line to NEWS and raise the service worker VERSION ---------- */
 var NEWS=[
+ {id:"2026-12-12s",en:"Justified text: in narrow boxes (such as the steps of the Airport guide on a small phone) the text is now left-aligned so words are not stretched apart; longer lines stay justified, and more words are split with a hyphen.",fr:"Texte justifié : dans les cadres étroits (comme les étapes du Guide de l’aéroport sur un petit téléphone), le texte est maintenant aligné à gauche pour éviter de grands espaces entre les mots ; les lignes plus longues restent justifiées, et plus de mots sont coupés avec un trait d’union."},
  {id:"2026-12-12r",en:"All entry boxes now look the same everywhere: the same rounded corners, padding and border for text, search, email, phone, web address, password, time, date, number, list and notes boxes, including the airport finder and Agency settings.",fr:"Toutes les cases de saisie ont maintenant le même aspect partout : mêmes coins arrondis, mêmes marges et même bordure pour les cases de texte, recherche, e-mail, téléphone, adresse web, mot de passe, heure, date, nombre, liste et notes, y compris dans le chercheur d’aéroport et les Réglages de l’agence."},
  {id:"2026-12-12q",en:"For travellers: a one-page Trip and emergency card (PDF) that works offline, emergency numbers in the airport finder, a Tell someone you have arrived button (opens WhatsApp), a Packing list builder, and a new guide section: Coming home, return checklist.",fr:"Pour les voyageurs : une Carte de voyage et d’urgence (PDF) d’une page qui sert hors connexion, les numéros d’urgence dans le chercheur d’aéroport, un bouton Prévenir que vous êtes arrivé (ouvre WhatsApp), un constructeur de Liste de bagages, et une nouvelle section du guide : Le retour, liste de contrôle."},
  {id:"2026-12-12p",en:"More flight tools: add a flight to the phone calendar (.ics) with reminders; automatic checks of the flight dates against the visa dates and passport expiry; Time difference between two airports and plug and voltage notes in the airport finder; and a Bag problem box on a flight booking (tag number, report number, status, follow-up message).",fr:"Plus d’outils pour les vols : ajouter un vol à l’agenda du téléphone (.ics) avec rappels ; contrôle automatique des dates de vol par rapport aux dates du visa et à l’expiration du passeport ; Décalage horaire entre deux aéroports et notes sur les prises et la tension dans le chercheur d’aéroport ; et une zone Problème de bagage sur une réservation de vol (numéro d’étiquette, numéro de dossier, état, message de relance)."},
