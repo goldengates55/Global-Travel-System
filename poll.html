@@ -10,6 +10,10 @@
 <title>Quick question</title>
 <link rel="icon" href="icon-192.png">
 <style>
+/* reading text: straight edges on both sides */
+p,li,dd{text-align:justify;text-justify:inter-word;hyphens:auto;-webkit-hyphens:auto;overflow-wrap:break-word}
+td p,th p,td li,th li,button p,button li,label p,label li,#lock p,#lock li,.arrow,.tiles p,.row p,.row li,.cl p,.cl li,.licpc,.dtab p{text-align:inherit;hyphens:manual;-webkit-hyphens:manual}
+
 :root{--paper:#ece3fa;--ink:#10042a;--mute:#3f3260;--line:#9d88cc;--stamp:#4a1388;--card:#fff;--shadow:0 1px 2px rgba(16,4,42,.06),0 8px 24px -10px rgba(16,4,42,.18)}
 @media (prefers-color-scheme:dark){:root{--paper:#150336;--ink:#ffffff;--mute:#d6c9f0;--line:#7a55c2;--stamp:#ffd21e;--card:#2e0f68;color-scheme:dark}}
 *{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
