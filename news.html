@@ -11,9 +11,10 @@
 <link rel="icon" href="icon-192.png">
 <style>
 /* reading text: straight edges on both sides */
-p,li,dd{text-align:justify;text-justify:inter-word;hyphens:auto;-webkit-hyphens:auto;overflow-wrap:break-word;hyphenate-limit-chars:6 3 2}
+p,li,dd{text-align:justify;text-justify:inter-word;hyphens:auto;-webkit-hyphens:auto;overflow-wrap:break-word;hyphenate-limit-chars:5 2 2}
 details.card,.dcard,.card{container-type:inline-size}
 @container (max-width:330px){p,li,dd{text-align:left;text-justify:auto}}
+.nj{text-align:left!important}
 td p,th p,td li,th li,button p,button li,label p,label li,#lock p,#lock li,.arrow,.tiles p,.row p,.row li,.cl p,.cl li,.licpc,.dtab p{text-align:inherit;hyphens:manual;-webkit-hyphens:manual}
 
 :root{--paper:#ece3fa;--ink:#10042a;--mute:#3f3260;--line:#9d88cc;--stamp:#4a1388;--card:#fff;--shadow:0 1px 2px rgba(16,4,42,.06),0 8px 24px -10px rgba(16,4,42,.18)}
@@ -97,5 +98,6 @@ function u(){var fr=/^fr/i.test(document.documentElement.lang);a.textContent=fr?
   t+=" "+(g.b?g.b+" : ":"")+(g.s==="a"?(fr?"autorisé à donner des conseils en immigration.":"authorised to give immigration advice."):(fr?"non autorisé à donner des conseils en immigration ; information générale et aide administrative seulement.":"not authorised to give immigration advice; general information and administrative help only."))+r}
  d.textContent=t}
 u();try{new MutationObserver(u).observe(document.documentElement,{attributes:true,attributeFilter:["lang"]})}catch(e){}})()</script>
+<script src="fit.js"></script>
 </body>
 </html>
