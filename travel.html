@@ -44,6 +44,9 @@ label{display:block;font-weight:600;margin-top:12px}
 <h1 id="h1"></h1><p class="m" id="intro"></p>
 <label id="l1" for="q"></label><input id="q" type="search" autocomplete="off" maxlength="60">
 <div id="res" role="status" aria-live="polite"></div>
+<div id="tdiff"></div>
+<div id="tarr"></div>
+<div id="tpack"></div>
 <h2 id="h2"></h2><p class="m" id="p2"></p>
 <label id="l2" for="pl"></label><input id="pl" type="text" autocomplete="off" maxlength="200">
 <div class="row" id="links"></div>
@@ -65,11 +68,11 @@ function el(t,x,c){var n=document.createElement(t);if(x!=null)n.textContent=x;if
 function lk(txt,url){var a=el("a",txt,"btn");a.href=url;a.target="_blank";a.rel="noopener noreferrer";return a}
 function results(){var fr=L==="fr",s=S[L],q=$("q").value,box=$("res");box.textContent="";if(!q.trim())return;
   var r=TV.find(q,10);if(!r.length){box.appendChild(el("p",s.none,"m"));return}
-  r.forEach(function(a){var c=el("div",null,"card");c.appendChild(el("b",a[0],"code"));c.appendChild(el("div",a[1]+" - "+TV.city(a,fr)+", "+TV.country(a,fr)));
+  r.forEach(function(a){var c=el("div",null,"card");c.appendChild(el("b",a[0],"code"));c.appendChild(el("div",a[1]+" - "+TV.city(a,fr)+", "+TV.country(a,fr)));var fx=TV.facts(a,fr);if(fx)c.appendChild(el("div",fx,"m"));
     var row=el("div",null,"row"),cb=el("button",s.copy);cb.type="button";cb.addEventListener("click",function(){var done=function(){cb.textContent=s.copied;setTimeout(function(){cb.textContent=s.copy},1500)};try{navigator.clipboard.writeText(a[0]).then(done,function(){})}catch(e){}});
     row.appendChild(cb);var q2=a[1]+" airport "+a[2];row.appendChild(lk(s.map,TV.map(q2)));row.appendChild(lk(s.dir,TV.dir(q2)));c.appendChild(row);box.appendChild(c)})}
 function links(){var s=S[L],v=$("pl").value.trim(),b=$("links");b.textContent="";if(!v)return;b.appendChild(lk(s.map,TV.map(v)));b.appendChild(lk(s.dir,TV.dir(v)));b.appendChild(lk(s.osm,TV.osm(v)))}
-function render(){var s=S[L];document.documentElement.lang=L;document.title=s.t;$("ttl").textContent=s.t;$("h1").textContent=s.h1;$("intro").textContent=s.intro;$("l1").textContent=s.l1;$("h2").textContent=s.h2;$("p2").textContent=s.p2;$("l2").textContent=s.l2;$("note").textContent=s.note;$("h3").textContent=s.h3;var g=$("guide");g.textContent="";TV.guideDom(L==="fr").forEach(function(n){g.appendChild(n)});$("lang").textContent=s.lang;results();links()}
+function render(){var s=S[L];$("tdiff").textContent="";$("tdiff").appendChild(TV.diffDom(L==="fr"));$("tarr").textContent="";$("tarr").appendChild(TV.arrivedDom(L==="fr"));$("tpack").textContent="";$("tpack").appendChild(TV.packDom(L==="fr"));document.documentElement.lang=L;document.title=s.t;$("ttl").textContent=s.t;$("h1").textContent=s.h1;$("intro").textContent=s.intro;$("l1").textContent=s.l1;$("h2").textContent=s.h2;$("p2").textContent=s.p2;$("l2").textContent=s.l2;$("note").textContent=s.note;$("h3").textContent=s.h3;var g=$("guide");g.textContent="";TV.guideDom(L==="fr").forEach(function(n){g.appendChild(n)});$("lang").textContent=s.lang;results();links()}
 $("q").addEventListener("input",results);$("pl").addEventListener("input",links);$("lang").addEventListener("click",function(){L=L==="fr"?"en":"fr";render()});render();
 })();
 </script>
