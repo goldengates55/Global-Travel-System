@@ -98,7 +98,7 @@ window.TV.arrivedDom=function(fr){
   var h=document.createElement("h3");h.textContent=fr?"Prévenir que vous êtes arrivé":"Tell someone you have arrived";box.appendChild(h);
   var l=document.createElement("label");l.htmlFor="tva-q";l.textContent=fr?"Où êtes-vous ? (ville ou code, facultatif)":"Where are you? (city or code, optional)";l.style.display="block";box.appendChild(l);
   var q=document.createElement("input");q.id="tva-q";q.type="search";q.maxLength=60;q.autocomplete="off";box.appendChild(q);
-  var row=document.createElement("div");row.className="row";box.appendChild(row);
+  var row=document.createElement("div");row.className="row";row.style.marginTop="10px";box.appendChild(row);
   var p=document.createElement("p");p.className="m";p.textContent=fr?"Le bouton ouvre WhatsApp avec le message prêt : vous choisissez à qui l’envoyer. Aucune position n’est lue ni envoyée.":"The button opens WhatsApp with the message ready: you choose who to send it to. No location is read or sent.";box.appendChild(p);
   function go(){row.textContent="";var a=q.value.trim()?TV.find(q.value,1)[0]:null,where=a?TV.city(a,fr)+" ("+a[0]+")":(q.value.trim()||"");
     var m1=fr?"Je suis bien arrivé"+(where?" à "+where:"")+". Tout va bien. Je vous écris à nouveau quand j’arrive à l’hôtel.":"I have arrived safely"+(where?" in "+where:"")+". All is well. I will message again when I reach my hotel.";

@@ -33,6 +33,11 @@ button,select,textarea,input:not([type=checkbox]):not([type=radio]){min-height:4
 input,select,textarea{font-size:max(16px,1em)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
 @media (prefers-contrast:more){a{text-decoration:underline}button,input,select,textarea{border-width:2px}}
+/* one look for every field: same rounded corners, padding and border everywhere */
+input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]):not([type=color]):not([type=button]):not([type=submit]):not([type=reset]):not([type=image]):not([type=hidden]),select,textarea{box-sizing:border-box;width:100%;max-width:100%;padding:11px 13px;font:inherit;font-size:1rem;background-color:var(--card,var(--paper,#fff));color:var(--ink,inherit);border:1px solid var(--line,#999);border-radius:13px;margin-top:4px}
+select{padding-right:36px}
+input[type=search]{-webkit-appearance:none;appearance:none}
+input[type=search]::-webkit-search-cancel-button{-webkit-appearance:none}
 </style>
 </head>
 <body>
