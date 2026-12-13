@@ -109,6 +109,8 @@ function render(){
   document.documentElement.lang=L;document.getElementById("lang").textContent=L==="fr"?"English":"Français";
   var app=document.getElementById("app");app.innerHTML="";
   if(!D){app.appendChild(el("h1",T("This link is not valid","Ce lien n’est pas valide")));app.appendChild(el("p",T("Please ask your agent to send you the link again.","Demandez à votre agent de vous renvoyer le lien."),"m"));return}
+  if(D.xp&&/^\d{4}-\d{2}-\d{2}$/.test(D.xp)){var n0=new Date(),tk=n0.getFullYear()+"-"+("0"+(n0.getMonth()+1)).slice(-2)+"-"+("0"+n0.getDate()).slice(-2);
+    if(tk>D.xp){document.getElementById("biz").textContent=String((D.ag&&D.ag.b)||"Global Visa").slice(0,80);document.title=T("Page out of date","Page périmée");app.appendChild(el("h1",T("This page is out of date","Cette page est périmée")));app.appendChild(el("p",T("For your safety this link has expired. Please ask your agent to send you a new link.","Pour votre sécurité, ce lien a expiré. Demandez à votre agent de vous envoyer un nouveau lien."),"m"));return}}
   if(!window.__sts){window.__sts=1;stSync()}var ag=D.ag||{};document.getElementById("biz").textContent=String(ag.b||"Global Visa").slice(0,80);document.title=T("Your visa file","Votre dossier de visa");
   app.appendChild(el("h1",T("Hello ","Bonjour ")+String(D.n||"").slice(0,60)));
   if(Array.isArray(D.nt)){var nt=pick([D.nt[0]||"",D.nt[1]||""]);if(nt){var nb=el("section",undefined,"card");nb.style.cssText="border-left:6px solid var(--accent,#c0392b);margin-bottom:12px";nb.appendChild(el("h2",T("Notice","Avis")));nb.appendChild(el("p",String(nt).slice(0,200)));app.appendChild(nb)}}
