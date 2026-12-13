@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://visa-pay.goldengatesbuea.workers.dev; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#4a1388">
+<title>Orders - Global Visa</title>
+<link rel="icon" href="icon-192.png">
+<style>
+/* reading text: straight edges on both sides */
+p,li,dd{text-align:justify;text-justify:inter-word;hyphens:auto;-webkit-hyphens:auto;overflow-wrap:break-word;hyphenate-limit-chars:5 2 2}
+details.card,.dcard,.card{container-type:inline-size}
+@container (max-width:330px){p,li,dd{text-align:left;text-justify:auto}}
+.nj{text-align:left!important}
+td p,th p,td li,th li,button p,button li,label p,label li,#lock p,#lock li,.arrow,.tiles p,.row p,.row li,.cl p,.cl li,.licpc,.dtab p{text-align:inherit;hyphens:manual;-webkit-hyphens:manual}
+
+:root{--paper:#ece3fa;--ink:#10042a;--mute:#3f3260;--line:#9d88cc;--stamp:#4a1388;--ok:#1a7f3c;--card:#fff;--bad:#c4421f;--shadow:0 1px 2px rgba(16,4,42,.06),0 8px 24px -10px rgba(16,4,42,.18)}
+@media (prefers-color-scheme:dark){:root{--paper:#150336;--ink:#ffffff;--mute:#d6c9f0;--line:#7a55c2;--stamp:#ffd21e;--ok:#5fdc8b;--card:#2e0f68;--bad:#ff8f66;color-scheme:dark}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:560px;margin:0 auto;padding:18px 16px 48px}
+header{display:flex;align-items:center;gap:10px;margin-bottom:16px}
+header b{font-size:1.15rem;flex:1}
+#lang{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:8px 14px;font:600 .9rem system-ui,sans-serif;cursor:pointer}
+h1{font-size:1.7rem;line-height:1.15;margin:0 0 6px}
+h2{font-size:1.05rem;margin:0 0 10px}
+.m{color:var(--mute);font-size:.9rem}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:18px;margin:0 0 14px;box-shadow:var(--shadow)}
+/* 169 comfort for every phone and region */
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+:focus-visible{outline:3px solid var(--stamp,#4a1388);outline-offset:2px}
+button,select,textarea,input:not([type=checkbox]):not([type=radio]){min-height:44px}
+input,select,textarea{font-size:max(16px,1em)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+@media (prefers-contrast:more){a{text-decoration:underline}button,input,select,textarea{border-width:2px}}
+/* one look for every field: same rounded corners, padding and border everywhere */
+input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]):not([type=color]):not([type=button]):not([type=submit]):not([type=reset]):not([type=image]):not([type=hidden]),select,textarea{box-sizing:border-box;width:100%;max-width:100%;padding:11px 13px;font:inherit;font-size:1rem;background-color:var(--card,var(--paper,#fff));color:var(--ink,inherit);border:1px solid var(--line,#999);border-radius:13px;margin-top:4px}
+select{padding-right:36px}
+input[type=search]{-webkit-appearance:none;appearance:none}
+input[type=search]::-webkit-search-cancel-button{-webkit-appearance:none}
+
+label{display:block;font-weight:600;margin:12px 0 4px}
+.opt{display:flex;gap:10px;align-items:center;border:1px solid var(--line);border-radius:14px;padding:12px;margin:6px 0;background:var(--card);cursor:pointer}
+.opt input{width:20px;height:20px;flex:none;min-height:0}
+.opt b{flex:1}.opt span{color:var(--mute);font-size:.9rem}
+.go{width:100%;margin-top:16px;font:700 1.05rem system-ui,sans-serif;border-radius:14px;padding:14px;border:0;background:var(--stamp);color:var(--paper);cursor:pointer}
+.go[disabled]{opacity:.6}
+.err{color:var(--bad);font-weight:600;margin:10px 0 0}
+.code{font:600 .95rem ui-monospace,Menlo,Consolas,monospace;word-break:break-all;background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:12px;margin:8px 0;user-select:all;text-align:left}
+.sec{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:12px 0;font-size:.9rem}
+.hide{display:none}
+
+.o h3{margin:0 0 4px;font-size:1rem}.tag{display:inline-block;border-radius:99px;padding:2px 10px;font-weight:700;font-size:.8rem;border:1px solid var(--line)}
+.tag.paid{background:var(--bad);color:#fff;border-color:var(--bad)}.tag.issued{background:var(--ok);color:#fff;border-color:var(--ok)}
+.row2{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}.row2 button,.row2 a{flex:1;min-width:120px;text-align:center;text-decoration:none;font:600 .95rem system-ui,sans-serif;border-radius:12px;padding:11px;border:1px solid var(--stamp);background:var(--card);color:var(--stamp);cursor:pointer}
+textarea{min-height:80px}
+</style>
+</head>
+<body>
+<main>
+<header><b>Orders</b></header>
+<div class="card" id="login">
+<p class="m">Enter your admin key. It stays in this browser tab only.</p>
+<input id="key" type="password" autocomplete="off" placeholder="Admin key">
+<button class="go" id="go" type="button">Open</button>
+<p class="err" id="err" role="alert"></p>
+</div>
+<div id="list" class="hide"></div>
+</main>
+<script>
+(function(){
+var API="https://visa-pay.goldengatesbuea.workers.dev",K="";
+var $=function(i){return document.getElementById(i)};
+try{K=sessionStorage.getItem("vgk")||""}catch(e){}
+function call(path,body){return fetch(API+path,body?{method:"POST",headers:{"content-type":"application/json","x-key":K},body:JSON.stringify(body)}:{headers:{"x-key":K}}).then(function(r){return r.json().then(function(j){j._s=r.status;return j})})}
+function mk(tag,txt,cls){var e=document.createElement(tag);if(txt!==undefined)e.textContent=txt;if(cls)e.className=cls;return e}
+function fmtD(ts){try{return new Date(ts).toLocaleString()}catch(e){return ""}}
+function load(){
+call("/admin/orders").then(function(r){
+if(r._s===401){try{sessionStorage.removeItem("vgk")}catch(e){}$("err").textContent="Wrong key.";$("login").classList.remove("hide");$("list").classList.add("hide");return}
+if(!r.orders){$("err").textContent="Error.";return}
+$("login").classList.add("hide");$("list").classList.remove("hide");draw(r)
+}).catch(function(){$("err").textContent="No connection."})}
+function draw(r){
+var box=$("list");box.textContent="";
+var top=mk("div",undefined,"card");
+var n=r.orders.filter(function(o){return o.status==="paid"}).length;
+top.appendChild(mk("h2",n?n+" paid, waiting for your code":"Nothing waiting"));
+top.appendChild(mk("p",r.auto?"Automatic mode is ON: codes are made for you.":"Manual mode: make each code in your private generator, then paste it here.","m"));
+var rf=mk("button","Refresh","btns2");rf.type="button";rf.className="go";rf.addEventListener("click",load);top.appendChild(rf);box.appendChild(top);
+r.orders.sort(function(a,b){var pa=a.status==="paid"?0:1,pb=b.status==="paid"?0:1;return pa-pb||b.ts-a.ts});
+r.orders.forEach(function(o){
+if(o.status==="pending"&&Date.now()-o.ts>6*3600e3)return;
+var c=mk("div",undefined,"card o");
+var h=mk("h3",o.id.slice(-8).toUpperCase()+"  ");var tg=mk("span",o.status,"tag "+o.status);h.appendChild(tg);c.appendChild(h);
+c.appendChild(mk("p",o.plan+" ("+(o.days===65535?"lifetime":o.days+" days")+") - "+o.amount+" "+o.cur+" by "+o.method+" - "+fmtD(o.ts),"m"));
+c.appendChild(mk("p","Phone code: "+o.device.slice(0,3)+"-"+o.device.slice(3)));
+c.appendChild(mk("p",[o.name,o.email,o.wa?"WhatsApp "+o.wa:""].filter(Boolean).join(" - "),"m"));
+if(o.note)c.appendChild(mk("p","Note: "+o.note,"err"));
+var row=mk("div",undefined,"row2");
+if(o.status==="paid"){
+var cp=mk("button","Copy phone code");cp.type="button";cp.addEventListener("click",function(){try{navigator.clipboard.writeText(o.device)}catch(e){}cp.textContent="Copied"});row.appendChild(cp);
+c.appendChild(row);
+c.appendChild(mk("p","Days to put in the code: "+(o.days===65535?"lifetime (65535)":o.days),"m"));
+var ta=document.createElement("textarea");ta.placeholder="Paste the code here";ta.spellcheck=false;c.appendChild(ta);
+var go=mk("button","Save code and send");go.type="button";go.className="go";var msg=mk("p",undefined,"err");
+go.addEventListener("click",function(){
+msg.textContent="";go.disabled=true;
+call("/admin/issue",{id:o.id,code:ta.value}).then(function(x){go.disabled=false;
+if(x.ok){msg.textContent=x.emailed?"Saved and emailed.":"Saved. No email sent: send it by WhatsApp.";load();return}
+var m={code_fmt:"That is not a code.",code_sig:"This code was not signed by your key.",code_dev:"This code is for a different phone code.",code_days:"The number of days in this code does not match the plan.",code_unit:"This code is in hours or minutes; use days."};
+msg.textContent=m[x.error]||("Error: "+x.error)}).catch(function(){go.disabled=false;msg.textContent="No connection."})});
+c.appendChild(go);c.appendChild(msg)}
+if(o.status==="issued"||o.status==="paid"){
+var w=mk("a",o.status==="issued"?"Send by WhatsApp":"WhatsApp customer");w.rel="noopener";w.target="_blank";
+var num=(o.wa||"").replace(/\D/g,"");
+var tx=o.status==="issued"?(o.lang==="fr"?"Bonjour, voici votre code d’activation Global Visa :\n\n"+o.code:"Hello, here is your Global Visa activation code:\n\n"+o.code):(o.lang==="fr"?"Bonjour, nous avons bien reçu votre paiement. Votre code arrive.":"Hello, we received your payment. Your code is coming.");
+w.href="https://wa.me/"+num+"?text="+encodeURIComponent(tx);
+if(o.status==="issued"){row.appendChild(w);c.appendChild(row)}else row.appendChild(w)}
+if(o.status!=="refunded"&&o.status!=="pending"){var rb=mk("button","Mark refunded");rb.type="button";rb.addEventListener("click",function(){if(confirm("Mark this order as refunded? Refund the money yourself first."))call("/admin/mark",{id:o.id,status:"refunded"}).then(load)});var r2=mk("div",undefined,"row2");r2.appendChild(rb);c.appendChild(r2)}
+box.appendChild(c)})}
+$("go").addEventListener("click",function(){K=$("key").value.trim();try{sessionStorage.setItem("vgk",K)}catch(e){}$("err").textContent="";load()});
+if(K)load();
+})();
+</script>
+</body>
+</html>

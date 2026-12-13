@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://visa-pay.goldengatesbuea.workers.dev; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#4a1388">
+<title>Buy or renew - Global Visa</title>
+<link rel="icon" href="icon-192.png">
+<style>
+/* reading text: straight edges on both sides */
+p,li,dd{text-align:justify;text-justify:inter-word;hyphens:auto;-webkit-hyphens:auto;overflow-wrap:break-word;hyphenate-limit-chars:5 2 2}
+details.card,.dcard,.card{container-type:inline-size}
+@container (max-width:330px){p,li,dd{text-align:left;text-justify:auto}}
+.nj{text-align:left!important}
+td p,th p,td li,th li,button p,button li,label p,label li,#lock p,#lock li,.arrow,.tiles p,.row p,.row li,.cl p,.cl li,.licpc,.dtab p{text-align:inherit;hyphens:manual;-webkit-hyphens:manual}
+
+:root{--paper:#ece3fa;--ink:#10042a;--mute:#3f3260;--line:#9d88cc;--stamp:#4a1388;--ok:#1a7f3c;--card:#fff;--bad:#c4421f;--shadow:0 1px 2px rgba(16,4,42,.06),0 8px 24px -10px rgba(16,4,42,.18)}
+@media (prefers-color-scheme:dark){:root{--paper:#150336;--ink:#ffffff;--mute:#d6c9f0;--line:#7a55c2;--stamp:#ffd21e;--ok:#5fdc8b;--card:#2e0f68;--bad:#ff8f66;color-scheme:dark}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:560px;margin:0 auto;padding:18px 16px 48px}
+header{display:flex;align-items:center;gap:10px;margin-bottom:16px}
+header b{font-size:1.15rem;flex:1}
+#lang{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:8px 14px;font:600 .9rem system-ui,sans-serif;cursor:pointer}
+h1{font-size:1.7rem;line-height:1.15;margin:0 0 6px}
+h2{font-size:1.05rem;margin:0 0 10px}
+.m{color:var(--mute);font-size:.9rem}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:18px;margin:0 0 14px;box-shadow:var(--shadow)}
+/* 169 comfort for every phone and region */
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+:focus-visible{outline:3px solid var(--stamp,#4a1388);outline-offset:2px}
+button,select,textarea,input:not([type=checkbox]):not([type=radio]){min-height:44px}
+input,select,textarea{font-size:max(16px,1em)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+@media (prefers-contrast:more){a{text-decoration:underline}button,input,select,textarea{border-width:2px}}
+/* one look for every field: same rounded corners, padding and border everywhere */
+input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]):not([type=color]):not([type=button]):not([type=submit]):not([type=reset]):not([type=image]):not([type=hidden]),select,textarea{box-sizing:border-box;width:100%;max-width:100%;padding:11px 13px;font:inherit;font-size:1rem;background-color:var(--card,var(--paper,#fff));color:var(--ink,inherit);border:1px solid var(--line,#999);border-radius:13px;margin-top:4px}
+select{padding-right:36px}
+input[type=search]{-webkit-appearance:none;appearance:none}
+input[type=search]::-webkit-search-cancel-button{-webkit-appearance:none}
+
+label{display:block;font-weight:600;margin:12px 0 4px}
+.opt{display:flex;gap:10px;align-items:center;border:1px solid var(--line);border-radius:14px;padding:12px;margin:6px 0;background:var(--card);cursor:pointer}
+.opt input{width:20px;height:20px;flex:none;min-height:0}
+.opt b{flex:1}.opt span{color:var(--mute);font-size:.9rem}
+.go{width:100%;margin-top:16px;font:700 1.05rem system-ui,sans-serif;border-radius:14px;padding:14px;border:0;background:var(--stamp);color:var(--paper);cursor:pointer}
+.go[disabled]{opacity:.6}
+.err{color:var(--bad);font-weight:600;margin:10px 0 0}
+.code{font:600 .95rem ui-monospace,Menlo,Consolas,monospace;word-break:break-all;background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:12px;margin:8px 0;user-select:all;text-align:left}
+.sec{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:12px 0;font-size:.9rem}
+.hide{display:none}
+</style>
+</head>
+<body>
+<main>
+<header><b>Global Visa</b><button id="lang" type="button">Français</button></header>
+<h1 id="h1"></h1>
+<p class="m" id="intro"></p>
+<div class="card" id="form">
+<label for="dev" id="ldev"></label><input id="dev" type="text" maxlength="8" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="ABC-123">
+<p class="m" id="devh"></p>
+<label id="lplan"></label><div id="plans"></div>
+<label id="lmeth"></label><div id="meths"></div>
+<div id="momo"><label for="ph" id="lph"></label><input id="ph" type="tel" inputmode="numeric" autocomplete="tel" placeholder="6XX XXX XXX"><p class="m" id="phh"></p></div>
+<label for="nm" id="lnm"></label><input id="nm" type="text" maxlength="80" autocomplete="name">
+<label for="em" id="lem"></label><input id="em" type="email" maxlength="200" autocomplete="email">
+<label for="wa" id="lwa"></label><input id="wa" type="tel" inputmode="numeric" maxlength="20" autocomplete="tel">
+<p class="m" id="conh"></p>
+<div class="sec" id="terms"></div>
+<button class="go" id="pay" type="button"></button>
+<p class="err" id="err" role="alert"></p>
+</div>
+<div class="card hide" id="wait"><h2 id="wt"></h2><p id="wx"></p><p class="m" id="wu"></p><p class="m" id="wn"></p></div>
+<div class="card hide" id="done"><h2 id="dt"></h2><p id="dx"></p><div class="code" id="codebox"></div><button class="go" id="cp" type="button"></button><p class="m" id="dh"></p></div>
+<p class="m"><a id="foot" href="https://wa.me/237651279347" rel="noopener"></a></p>
+</main>
+<script>
+(function(){
+var API="https://visa-pay.goldengatesbuea.workers.dev";
+var L="en";try{L=localStorage.getItem("vg-lang")||((navigator.language||"en").slice(0,2)==="fr"?"fr":"en")}catch(e){}
+if(L!=="fr")L="en";
+var Q=new URLSearchParams(location.search),PL=[],ST={momo:false,paypal:false},cur=null,timer=0,busy=false;
+var $=function(i){return document.getElementById(i)};
+var X={
+h1:["Buy or renew your licence","Acheter ou renouveler votre licence"],
+intro:["Pay, then get your activation code. It works only on the phone whose phone code you enter below.","Payez, puis recevez votre code d’activation. Il ne fonctionne que sur le téléphone dont vous saisissez le code ci-dessous."],
+ldev:["Phone code (shown in the app, More, Licence)","Code du téléphone (affiché dans l’application, Plus, Licence)"],
+devh:["6 letters and numbers, for example ABC-123.","6 lettres et chiffres, par exemple ABC-123."],
+lplan:["Plan","Formule"],lmeth:["Pay with","Payer avec"],
+lph:["Mobile money number (MTN or Orange)","Numéro Mobile Money (MTN ou Orange)"],
+phh:["You will get a request on this phone to confirm with your PIN. Never share your PIN with anyone.","Vous recevrez une demande sur ce téléphone pour confirmer avec votre code secret. Ne donnez jamais votre code secret."],
+lnm:["Name (optional)","Nom (facultatif)"],lem:["Email (we send your code here)","Email (nous y envoyons votre code)"],lwa:["WhatsApp number (if no email)","Numéro WhatsApp (si pas d’email)"],
+conh:["Give an email or a WhatsApp number, so we can reach you if something goes wrong.","Donnez un email ou un numéro WhatsApp pour que nous puissions vous joindre en cas de problème."],
+terms:["Digital licence code: delivered after payment is confirmed, usually within a few hours, sometimes sooner. Keep your order link. If you do not receive your code, contact us on WhatsApp with your order number.","Code de licence numérique : livré après confirmation du paiement, en général en quelques heures, parfois plus tôt. Gardez le lien de votre commande. Sans code, contactez-nous sur WhatsApp avec votre numéro de commande."],
+pay:["Pay now","Payer maintenant"],
+wt:["Waiting for your payment","En attente de votre paiement"],
+wx:["Confirm the payment on your phone with your PIN. This page updates by itself.","Confirmez le paiement sur votre téléphone avec votre code secret. Cette page se met à jour toute seule."],
+wn:["Order number: ","Numéro de commande : "],
+dt:["Your activation code","Votre code d’activation"],
+dx:["In the app: More, then Licence. Paste this code and press Activate.","Dans l’application : Plus, puis Licence. Collez ce code et appuyez sur Activer."],
+cp:["Copy the code","Copier le code"],copied:["Copied","Copié"],
+dh:["Keep this page link: your code stays here.","Gardez le lien de cette page : votre code y reste."],
+foot:["Questions? Write to us on WhatsApp.","Une question ? Écrivez-nous sur WhatsApp."]
+};
+var E={device:["The phone code must be 6 letters and numbers.","Le code du téléphone doit avoir 6 lettres et chiffres."],phone:["Enter a Cameroon MTN or Orange number, like 677 123 456.","Saisissez un numéro MTN ou Orange du Cameroun, par exemple 677 123 456."],email:["That email does not look right.","Cet email semble incorrect."],contact:["Enter an email or a WhatsApp number.","Saisissez un email ou un numéro WhatsApp."],rate:["Too many tries. Please wait a little.","Trop d’essais. Patientez un peu."],unavailable:["This payment method is not available now.","Ce moyen de paiement n’est pas disponible pour le moment."],net:["No connection. Try again.","Pas de connexion. Réessayez."],failed:["The payment did not go through. You were not charged. You can try again.","Le paiement n’a pas abouti. Vous n’avez pas été débité. Vous pouvez réessayer."],refunded:["This order was refunded.","Cette commande a été remboursée."],other:["Something went wrong. Try again in a moment.","Un problème est survenu. Réessayez dans un instant."]};
+function t(k){var a=X[k];return a?a[L==="fr"?1:0]:k}
+function er(k){var a=E[k]||E.other;return a[L==="fr"?1:0]}
+function fmt(n,c){try{return new Intl.NumberFormat(L==="fr"?"fr-FR":"en-US",{style:"currency",currency:c,maximumFractionDigits:c==="XAF"?0:2}).format(n)}catch(e){return n+" "+c}}
+function paint(){
+document.documentElement.lang=L;$("lang").textContent=L==="fr"?"English":"Français";
+["h1","intro","ldev","devh","lplan","lmeth","lph","phh","lnm","lem","lwa","conh","terms","pay","wt","wx","dt","dx","cp","dh","foot"].forEach(function(k){$(k).textContent=t(k)});
+if(cur)$("wn").textContent=t("wn")+cur.slice(-8).toUpperCase();
+drawPlans()}
+var selPlan="",selMeth="";
+function drawPlans(){
+var pb=$("plans");pb.textContent="";
+PL.forEach(function(p){
+var m=selMeth||(ST.momo?"momo":"paypal"),price=m==="paypal"?p.usd:p.xaf;
+var lb=document.createElement("label");lb.className="opt";
+var r=document.createElement("input");r.type="radio";r.name="plan";r.value=p.id;r.checked=selPlan===p.id;r.disabled=!(price>0);
+r.addEventListener("change",function(){selPlan=p.id});
+var b=document.createElement("b");b.textContent=L==="fr"?p.fr:p.en;
+var s=document.createElement("span");s.textContent=price>0?fmt(price,m==="paypal"?"USD":"XAF"):"-";
+lb.appendChild(r);lb.appendChild(b);lb.appendChild(s);pb.appendChild(lb)});
+var mb=$("meths");mb.textContent="";
+[["momo","MTN / Orange Money"],["paypal","PayPal"]].forEach(function(a){
+if(!ST[a[0]])return;
+var lb=document.createElement("label");lb.className="opt";
+var r=document.createElement("input");r.type="radio";r.name="meth";r.value=a[0];r.checked=(selMeth||(ST.momo?"momo":"paypal"))===a[0];
+r.addEventListener("change",function(){selMeth=a[0];$("momo").classList.toggle("hide",a[0]!=="momo");drawPlans()});
+var b=document.createElement("b");b.textContent=a[1];lb.appendChild(r);lb.appendChild(b);mb.appendChild(lb)});
+$("momo").classList.toggle("hide",(selMeth||(ST.momo?"momo":"paypal"))!=="momo")}
+function api(path,body){
+var o=body?{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(body)}:{};
+return fetch(API+path,o).then(function(r){return r.json().then(function(j){j._s=r.status;return j})})}
+function show(w){["form","wait","done"].forEach(function(i){$(i).classList.toggle("hide",i!==w)})}
+function view(o){
+cur=o.id;try{localStorage.setItem("vgbuy-o",o.id)}catch(e){}
+$("wn").textContent=t("wn")+o.id.slice(-8).toUpperCase();
+if(o.status==="issued"&&o.code){show("done");$("codebox").textContent=o.code;clearTimeout(timer);return}
+if(o.status==="failed"){show("form");$("err").textContent=er("failed");clearTimeout(timer);try{localStorage.removeItem("vgbuy-o")}catch(e){}return}
+if(o.status==="refunded"){show("form");$("err").textContent=er("refunded");clearTimeout(timer);return}
+show("wait");
+if(o.status==="paid"){$("wt").textContent=L==="fr"?"Paiement reçu":"Payment received";$("wx").textContent=L==="fr"?"Merci ! Votre code est en préparation. Cette page se met à jour toute seule ; vous pouvez la fermer et revenir avec le même lien.":"Thank you! Your code is being prepared. This page updates by itself; you can close it and come back with the same link."}
+else{$("wt").textContent=t("wt");$("wx").textContent=t("wx")}
+$("wu").textContent=o.ussd?(L==="fr"?"Si rien n’apparaît, composez ":"If nothing appears, dial ")+o.ussd:"";
+clearTimeout(timer);timer=setTimeout(poll,o.status==="paid"?15000:4000)}
+function poll(){
+if(!cur)return;
+api("/order/"+cur).then(function(o){if(o.error==="none"){try{localStorage.removeItem("vgbuy-o")}catch(e){}cur=null;show("form");return}view(o)}).catch(function(){clearTimeout(timer);timer=setTimeout(poll,8000)})}
+function digits(s){return String(s||"").replace(/\D/g,"")}
+$("pay").addEventListener("click",function(){
+if(busy)return;$("err").textContent="";
+var dev=$("dev").value.toUpperCase().replace(/[^A-Z0-9]/g,"");
+var meth=selMeth||(ST.momo?"momo":"paypal");
+if(dev.length!==6){$("err").textContent=er("device");return}
+if(!selPlan){$("err").textContent=L==="fr"?"Choisissez une formule.":"Choose a plan.";return}
+var em=$("em").value.trim(),wa=digits($("wa").value);
+if(!em&&wa.length<8){$("err").textContent=er("contact");return}
+busy=true;$("pay").disabled=true;
+api("/buy",{plan:selPlan,method:meth,device:dev,phone:$("ph").value,name:$("nm").value,email:em,wa:wa,lang:L}).then(function(o){
+busy=false;$("pay").disabled=false;
+if(o.error){$("err").textContent=er(o.error);return}
+if(o.approve){try{localStorage.setItem("vgbuy-o",o.id)}catch(e){}location.href=o.approve;return}
+view(o)}).catch(function(){busy=false;$("pay").disabled=false;$("err").textContent=er("net")})});
+$("cp").addEventListener("click",function(){var b=this,v=$("codebox").textContent;try{navigator.clipboard.writeText(v).then(function(){b.textContent=t("copied");setTimeout(function(){b.textContent=t("cp")},1800)})}catch(e){var r=document.createRange();r.selectNodeContents($("codebox"));var s=getSelection();s.removeAllRanges();s.addRange(r)}});
+$("lang").addEventListener("click",function(){L=L==="fr"?"en":"fr";try{localStorage.setItem("vg-lang",L)}catch(e){}paint()});
+var d0=(Q.get("d")||"").toUpperCase().replace(/[^A-Z0-9]/g,"").slice(0,6);if(d0)$("dev").value=d0.slice(0,3)+"-"+d0.slice(3);
+paint();
+api("/plans").then(function(r){PL=r.plans||[];ST.momo=!!r.momo;ST.paypal=!!r.paypal;if(PL.length&&!PL.some(function(p){return p.id===selPlan}))selPlan="";paint();
+if(!PL.length||(!ST.momo&&!ST.paypal)){$("pay").disabled=true;$("err").textContent=L==="fr"?"La vente en ligne n’est pas encore ouverte. Contactez-nous sur WhatsApp.":"Online sales are not open yet. Please contact us on WhatsApp."}
+var oid=Q.get("o")||"";if(!oid){try{oid=localStorage.getItem("vgbuy-o")||""}catch(e){}}
+if(oid&&/^[a-z0-9]{12,40}$/.test(oid)){
+if(Q.get("token")&&!Q.get("cancel")){show("wait");api("/paypal/capture",{id:oid,token:Q.get("token")}).then(function(o){history.replaceState(null,"","buy.html?o="+oid);if(o.error)throw 0;view(o)}).catch(function(){cur=oid;poll()})}
+else{cur=oid;poll()}}
+}).catch(function(){$("err").textContent=er("net")});
+})();
+</script>
+<script src="fit.js"></script>
+</body>
+</html>
