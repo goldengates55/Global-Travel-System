@@ -72,7 +72,7 @@ window.TV.diffDom=function(fr){
   function inp(id,type,ph){var i=document.createElement("input");i.id=id;i.type=type;if(type!=="date"){i.maxLength=60;i.autocomplete="off";i.placeholder=ph||""}box.appendChild(i);return i}
   var h=document.createElement("h3");h.textContent=fr?"Décalage horaire entre deux aéroports":"Time difference between two airports";box.appendChild(h);
   var d0=new Date(),dk=d0.getFullYear()+"-"+("0"+(d0.getMonth()+1)).slice(-2)+"-"+("0"+d0.getDate()).slice(-2);
-  lb(fr?"De (ville ou code)":"From (city or code)","tvd-a");var a=inp("tvd-a","search",fr?"ex. DLA":"e.g. DLA");
+  lb(fr?"De (ville ou code)":"From (city or code)","tvd-a");var a=inp("tvd-a","search",fr?"ex. DLA":"e.g. DLA");try{var hm0=localStorage.getItem("vg-home");if(hm0)a.value=hm0}catch(e){}
   lb(fr?"Vers (ville ou code)":"To (city or code)","tvd-b");var b=inp("tvd-b","search",fr?"ex. Paris":"e.g. Paris");
   lb(fr?"Date du voyage":"Travel date","tvd-d");var d=inp("tvd-d","date");d.value=dk;
   var out=document.createElement("p");out.className="m";out.setAttribute("role","status");out.setAttribute("aria-live","polite");box.appendChild(out);
