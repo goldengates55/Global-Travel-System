@@ -73,7 +73,7 @@ label{display:block;font-weight:600;margin:12px 0 4px}
 <button class="go" id="pay" type="button"></button>
 <p class="err" id="err" role="alert"></p>
 </div>
-<div class="card hide" id="wait"><h2 id="wt"></h2><p id="wx"></p><p class="m" id="wu"></p><p class="m" id="wn"></p></div>
+<div class="card hide" id="wait"><h2 id="wt"></h2><p id="wx"></p><p class="m" id="wu"></p><p class="m" id="wn"></p><button class="go" id="wgo" type="button"></button><button class="go" id="wnew" type="button" style="background:transparent;color:var(--stamp);border:1px solid var(--stamp)"></button></div>
 <div class="card hide" id="done"><h2 id="dt"></h2><p id="dx"></p><div class="code" id="codebox"></div><button class="go" id="cp" type="button"></button><p class="m" id="dh"></p></div>
 <p class="m"><a id="foot" href="https://wa.me/237651279347" rel="noopener"></a></p>
 </main>
@@ -94,7 +94,7 @@ phh:["You will go to a secure payment page where you choose MTN or Orange Money 
 lnm:["Name (optional)","Nom (facultatif)"],lem:["Email (we send your code here)","Email (nous y envoyons votre code)"],lwa:["WhatsApp number (if no email)","Numéro WhatsApp (si pas d’email)"],
 conh:["Give an email or a WhatsApp number, so we can reach you if something goes wrong.","Donnez un email ou un numéro WhatsApp pour que nous puissions vous joindre en cas de problème."],
 terms:["Digital licence code: delivered after payment is confirmed, usually within a few hours, sometimes sooner. Keep your order link. If you do not receive your code, contact us on WhatsApp with your order number.","Code de licence numérique : livré après confirmation du paiement, en général en quelques heures, parfois plus tôt. Gardez le lien de votre commande. Sans code, contactez-nous sur WhatsApp avec votre numéro de commande."],
-pay:["Pay now","Payer maintenant"],
+pay:["Pay now","Payer maintenant"],wgo:["Go to the payment page","Aller à la page de paiement"],wnew:["Start over","Recommencer"],
 wt:["Waiting for your payment","En attente de votre paiement"],
 wx:["If you have paid, this page updates by itself. If you were not taken to the payment page, start again.","Si vous avez payé, cette page se met à jour toute seule. Si vous n’avez pas été conduit à la page de paiement, recommencez."],
 wn:["Order number: ","Numéro de commande : "],
@@ -110,7 +110,7 @@ function er(k){var a=E[k]||E.other;return a[L==="fr"?1:0]}
 function fmt(n,c){try{return new Intl.NumberFormat(L==="fr"?"fr-FR":"en-US",{style:"currency",currency:c,maximumFractionDigits:c==="XAF"?0:2}).format(n)}catch(e){return n+" "+c}}
 function paint(){
 document.documentElement.lang=L;$("lang").textContent=L==="fr"?"English":"Français";
-["h1","intro","ldev","devh","lplan","lmeth","phh","lnm","lem","lwa","conh","terms","pay","wt","wx","dt","dx","cp","dh","foot"].forEach(function(k){$(k).textContent=t(k)});
+["h1","intro","ldev","devh","lplan","lmeth","phh","lnm","lem","lwa","conh","terms","pay","wt","wx","wgo","wnew","dt","dx","cp","dh","foot"].forEach(function(k){$(k).textContent=t(k)});
 if(cur)$("wn").textContent=t("wn")+cur.slice(-8).toUpperCase();
 drawPlans()}
 var selPlan="",selMeth="";
@@ -142,13 +142,17 @@ if(o.status==="issued"&&o.code){show("done");$("codebox").textContent=o.code;cle
 if(o.status==="failed"){show("form");$("err").textContent=er("failed");clearTimeout(timer);try{localStorage.removeItem("vgbuy-o")}catch(e){}return}
 if(o.status==="refunded"){show("form");$("err").textContent=er("refunded");clearTimeout(timer);return}
 show("wait");
+$("wgo").style.display=(o.status==="pending"&&o.link)?"":"none";$("wgo").onclick=function(){if(o.link)location.href=o.link};
+$("wnew").style.display=o.status==="paid"?"none":"";
 if(o.status==="paid"){$("wt").textContent=L==="fr"?"Paiement reçu":"Payment received";$("wx").textContent=L==="fr"?"Merci ! Votre code est en préparation. Cette page se met à jour toute seule ; vous pouvez la fermer et revenir avec le même lien.":"Thank you! Your code is being prepared. This page updates by itself; you can close it and come back with the same link."}
 else{$("wt").textContent=t("wt");$("wx").textContent=t("wx")}
 $("wu").textContent=o.ussd?(L==="fr"?"Si rien n’apparaît, composez ":"If nothing appears, dial ")+o.ussd:"";
 clearTimeout(timer);timer=setTimeout(poll,o.status==="paid"?15000:4000)}
+function reset(){clearTimeout(timer);cur=null;try{localStorage.removeItem("vgbuy-o")}catch(e){}history.replaceState(null,"","buy.html");show("form");$("err").textContent=""}
+$("wnew").addEventListener("click",reset);
 function poll(){
 if(!cur)return;
-api("/order/"+cur).then(function(o){if(o.error==="none"){try{localStorage.removeItem("vgbuy-o")}catch(e){}cur=null;show("form");return}view(o)}).catch(function(){clearTimeout(timer);timer=setTimeout(poll,8000)})}
+api("/order/"+cur).then(function(o){if(o.status==="pending"&&o.ts&&Date.now()-o.ts>18e5){reset();return}if(o.error==="none"){try{localStorage.removeItem("vgbuy-o")}catch(e){}cur=null;show("form");return}view(o)}).catch(function(){clearTimeout(timer);timer=setTimeout(poll,8000)})}
 function digits(s){return String(s||"").replace(/\D/g,"")}
 $("pay").addEventListener("click",function(){
 if(busy)return;$("err").textContent="";
