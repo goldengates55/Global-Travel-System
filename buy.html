@@ -64,7 +64,7 @@ label{display:block;font-weight:600;margin:12px 0 4px}
 <p class="m" id="devh"></p>
 <label id="lplan"></label><div id="plans"></div>
 <label id="lmeth"></label><div id="meths"></div>
-<div id="momo"><label for="ph" id="lph"></label><input id="ph" type="tel" inputmode="numeric" autocomplete="tel" placeholder="6XX XXX XXX"><p class="m" id="phh"></p></div>
+<p class="m" id="phh"></p>
 <label for="nm" id="lnm"></label><input id="nm" type="text" maxlength="80" autocomplete="name">
 <label for="em" id="lem"></label><input id="em" type="email" maxlength="200" autocomplete="email">
 <label for="wa" id="lwa"></label><input id="wa" type="tel" inputmode="numeric" maxlength="20" autocomplete="tel">
@@ -90,14 +90,13 @@ intro:["Pay, then get your activation code. It works only on the phone whose pho
 ldev:["Phone code (shown in the app, More, Licence)","Code du téléphone (affiché dans l’application, Plus, Licence)"],
 devh:["6 letters and numbers, for example ABC-123.","6 lettres et chiffres, par exemple ABC-123."],
 lplan:["Plan","Formule"],lmeth:["Pay with","Payer avec"],
-lph:["Mobile money number (MTN or Orange)","Numéro Mobile Money (MTN ou Orange)"],
-phh:["You will get a request on this phone to confirm with your PIN. Never share your PIN with anyone.","Vous recevrez une demande sur ce téléphone pour confirmer avec votre code secret. Ne donnez jamais votre code secret."],
+phh:["You will go to a secure payment page where you choose MTN or Orange Money and confirm with your PIN. Never share your PIN with anyone. You come back here afterwards.","Vous irez sur une page de paiement sécurisée où vous choisissez MTN ou Orange Money et confirmez avec votre code secret. Ne donnez jamais votre code secret. Vous revenez ici ensuite."],
 lnm:["Name (optional)","Nom (facultatif)"],lem:["Email (we send your code here)","Email (nous y envoyons votre code)"],lwa:["WhatsApp number (if no email)","Numéro WhatsApp (si pas d’email)"],
 conh:["Give an email or a WhatsApp number, so we can reach you if something goes wrong.","Donnez un email ou un numéro WhatsApp pour que nous puissions vous joindre en cas de problème."],
 terms:["Digital licence code: delivered after payment is confirmed, usually within a few hours, sometimes sooner. Keep your order link. If you do not receive your code, contact us on WhatsApp with your order number.","Code de licence numérique : livré après confirmation du paiement, en général en quelques heures, parfois plus tôt. Gardez le lien de votre commande. Sans code, contactez-nous sur WhatsApp avec votre numéro de commande."],
 pay:["Pay now","Payer maintenant"],
 wt:["Waiting for your payment","En attente de votre paiement"],
-wx:["Confirm the payment on your phone with your PIN. This page updates by itself.","Confirmez le paiement sur votre téléphone avec votre code secret. Cette page se met à jour toute seule."],
+wx:["If you have paid, this page updates by itself. If you were not taken to the payment page, start again.","Si vous avez payé, cette page se met à jour toute seule. Si vous n’avez pas été conduit à la page de paiement, recommencez."],
 wn:["Order number: ","Numéro de commande : "],
 dt:["Your activation code","Votre code d’activation"],
 dx:["In the app: More, then Licence. Paste this code and press Activate.","Dans l’application : Plus, puis Licence. Collez ce code et appuyez sur Activer."],
@@ -105,13 +104,13 @@ cp:["Copy the code","Copier le code"],copied:["Copied","Copié"],
 dh:["Keep this page link: your code stays here.","Gardez le lien de cette page : votre code y reste."],
 foot:["Questions? Write to us on WhatsApp.","Une question ? Écrivez-nous sur WhatsApp."]
 };
-var E={device:["The phone code must be 6 letters and numbers.","Le code du téléphone doit avoir 6 lettres et chiffres."],phone:["Enter a Cameroon MTN or Orange number, like 677 123 456.","Saisissez un numéro MTN ou Orange du Cameroun, par exemple 677 123 456."],email:["That email does not look right.","Cet email semble incorrect."],contact:["Enter an email or a WhatsApp number.","Saisissez un email ou un numéro WhatsApp."],rate:["Too many tries. Please wait a little.","Trop d’essais. Patientez un peu."],unavailable:["This payment method is not available now.","Ce moyen de paiement n’est pas disponible pour le moment."],net:["No connection. Try again.","Pas de connexion. Réessayez."],failed:["The payment did not go through. You were not charged. You can try again.","Le paiement n’a pas abouti. Vous n’avez pas été débité. Vous pouvez réessayer."],refunded:["This order was refunded.","Cette commande a été remboursée."],other:["Something went wrong. Try again in a moment.","Un problème est survenu. Réessayez dans un instant."]};
+var E={device:["The phone code must be 6 letters and numbers.","Le code du téléphone doit avoir 6 lettres et chiffres."],email:["That email does not look right.","Cet email semble incorrect."],contact:["Enter an email or a WhatsApp number.","Saisissez un email ou un numéro WhatsApp."],rate:["Too many tries. Please wait a little.","Trop d’essais. Patientez un peu."],unavailable:["This payment method is not available now.","Ce moyen de paiement n’est pas disponible pour le moment."],net:["No connection. Try again.","Pas de connexion. Réessayez."],failed:["The payment did not go through. You were not charged. You can try again.","Le paiement n’a pas abouti. Vous n’avez pas été débité. Vous pouvez réessayer."],refunded:["This order was refunded.","Cette commande a été remboursée."],other:["Something went wrong. Try again in a moment.","Un problème est survenu. Réessayez dans un instant."]};
 function t(k){var a=X[k];return a?a[L==="fr"?1:0]:k}
 function er(k){var a=E[k]||E.other;return a[L==="fr"?1:0]}
 function fmt(n,c){try{return new Intl.NumberFormat(L==="fr"?"fr-FR":"en-US",{style:"currency",currency:c,maximumFractionDigits:c==="XAF"?0:2}).format(n)}catch(e){return n+" "+c}}
 function paint(){
 document.documentElement.lang=L;$("lang").textContent=L==="fr"?"English":"Français";
-["h1","intro","ldev","devh","lplan","lmeth","lph","phh","lnm","lem","lwa","conh","terms","pay","wt","wx","dt","dx","cp","dh","foot"].forEach(function(k){$(k).textContent=t(k)});
+["h1","intro","ldev","devh","lplan","lmeth","phh","lnm","lem","lwa","conh","terms","pay","wt","wx","dt","dx","cp","dh","foot"].forEach(function(k){$(k).textContent=t(k)});
 if(cur)$("wn").textContent=t("wn")+cur.slice(-8).toUpperCase();
 drawPlans()}
 var selPlan="",selMeth="";
@@ -130,9 +129,8 @@ var mb=$("meths");mb.textContent="";
 if(!ST[a[0]])return;
 var lb=document.createElement("label");lb.className="opt";
 var r=document.createElement("input");r.type="radio";r.name="meth";r.value=a[0];r.checked=(selMeth||(ST.momo?"momo":"paypal"))===a[0];
-r.addEventListener("change",function(){selMeth=a[0];$("momo").classList.toggle("hide",a[0]!=="momo");drawPlans()});
-var b=document.createElement("b");b.textContent=a[1];lb.appendChild(r);lb.appendChild(b);mb.appendChild(lb)});
-$("momo").classList.toggle("hide",(selMeth||(ST.momo?"momo":"paypal"))!=="momo")}
+r.addEventListener("change",function(){selMeth=a[0];drawPlans()});
+var b=document.createElement("b");b.textContent=a[1];lb.appendChild(r);lb.appendChild(b);mb.appendChild(lb)});}
 function api(path,body){
 var o=body?{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(body)}:{};
 return fetch(API+path,o).then(function(r){return r.json().then(function(j){j._s=r.status;return j})})}
@@ -161,7 +159,7 @@ if(!selPlan){$("err").textContent=L==="fr"?"Choisissez une formule.":"Choose a p
 var em=$("em").value.trim(),wa=digits($("wa").value);
 if(!em&&wa.length<8){$("err").textContent=er("contact");return}
 busy=true;$("pay").disabled=true;
-api("/buy",{plan:selPlan,method:meth,device:dev,phone:$("ph").value,name:$("nm").value,email:em,wa:wa,lang:L}).then(function(o){
+api("/buy",{plan:selPlan,method:meth,device:dev,name:$("nm").value,email:em,wa:wa,lang:L}).then(function(o){
 busy=false;$("pay").disabled=false;
 if(o.error){$("err").textContent=er(o.error);return}
 if(o.approve){try{localStorage.setItem("vgbuy-o",o.id)}catch(e){}location.href=o.approve;return}
