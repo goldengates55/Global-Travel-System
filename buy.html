@@ -136,10 +136,11 @@ var o=body?{method:"POST",headers:{"content-type":"application/json"},body:JSON.
 return fetch(API+path,o).then(function(r){return r.json().then(function(j){j._s=r.status;return j})})}
 function show(w){["form","wait","done"].forEach(function(i){$(i).classList.toggle("hide",i!==w)})}
 function view(o){
-if(fromApp&&(o.status==="issued"||o.status==="failed"||o.status==="refunded")){fromApp=false;reset();return}
+var seen="";try{seen=localStorage.getItem("vgbuy-seen")||""}catch(e){}
+if(fromApp&&(o.status==="failed"||o.status==="refunded"||(o.status==="issued"&&seen===o.id))){fromApp=false;reset();return}
 cur=o.id;try{localStorage.setItem("vgbuy-o",o.id)}catch(e){}
 $("wn").textContent=t("wn")+o.id.slice(-8).toUpperCase();
-if(o.status==="issued"&&o.code){show("done");$("codebox").textContent=o.code;clearTimeout(timer);return}
+if(o.status==="issued"&&o.code){try{localStorage.setItem("vgbuy-seen",o.id)}catch(e){}show("done");$("codebox").textContent=o.code;clearTimeout(timer);return}
 if(o.status==="failed"){show("form");$("err").textContent=er("failed");clearTimeout(timer);try{localStorage.removeItem("vgbuy-o")}catch(e){}return}
 if(o.status==="refunded"){show("form");$("err").textContent=er("refunded");clearTimeout(timer);return}
 show("wait");
