@@ -74,7 +74,7 @@ label{display:block;font-weight:600;margin:12px 0 4px}
 <p class="err" id="err" role="alert"></p>
 </div>
 <div class="card hide" id="wait"><h2 id="wt"></h2><p id="wx"></p><p class="m" id="wu"></p><p class="m" id="wn"></p><button class="go" id="wgo" type="button"></button><button class="go" id="wnew" type="button" style="background:transparent;color:var(--stamp);border:1px solid var(--stamp)"></button></div>
-<div class="card hide" id="done"><h2 id="dt"></h2><p id="dx"></p><div class="code" id="codebox"></div><button class="go" id="cp" type="button"></button><p class="m" id="dh"></p></div>
+<div class="card hide" id="done"><h2 id="dt"></h2><p id="dx"></p><div class="code" id="codebox"></div><button class="go" id="cp" type="button"></button><p class="m" id="dh"></p><button class="go" id="dnew" type="button" style="background:transparent;color:var(--stamp);border:1px solid var(--stamp)"></button></div>
 <p class="m"><a id="foot" href="https://wa.me/237651279347" rel="noopener"></a></p>
 </main>
 <script>
@@ -82,7 +82,7 @@ label{display:block;font-weight:600;margin:12px 0 4px}
 var API="https://visa-pay.goldengatesbuea.workers.dev";
 var L="en";try{L=localStorage.getItem("vg-lang")||((navigator.language||"en").slice(0,2)==="fr"?"fr":"en")}catch(e){}
 if(L!=="fr")L="en";
-var Q=new URLSearchParams(location.search),PL=[],ST={momo:false,paypal:false},cur=null,timer=0,busy=false;
+var Q=new URLSearchParams(location.search),fromApp=!!Q.get("d")&&!Q.get("o")&&!Q.get("token"),PL=[],ST={momo:false,paypal:false},cur=null,timer=0,busy=false;
 var $=function(i){return document.getElementById(i)};
 var X={
 h1:["Buy or renew your licence","Acheter ou renouveler votre licence"],
@@ -94,7 +94,7 @@ phh:["You will go to a secure payment page where you choose MTN or Orange Money 
 lnm:["Name (optional)","Nom (facultatif)"],lem:["Email (we send your code here)","Email (nous y envoyons votre code)"],lwa:["WhatsApp number (if no email)","Numéro WhatsApp (si pas d’email)"],
 conh:["Give an email or a WhatsApp number, so we can reach you if something goes wrong.","Donnez un email ou un numéro WhatsApp pour que nous puissions vous joindre en cas de problème."],
 terms:["Digital licence code: delivered after payment is confirmed, usually within a few hours, sometimes sooner. Keep your order link. If you do not receive your code, contact us on WhatsApp with your order number.","Code de licence numérique : livré après confirmation du paiement, en général en quelques heures, parfois plus tôt. Gardez le lien de votre commande. Sans code, contactez-nous sur WhatsApp avec votre numéro de commande."],
-pay:["Pay now","Payer maintenant"],wgo:["Go to the payment page","Aller à la page de paiement"],wnew:["Start over","Recommencer"],
+pay:["Pay now","Payer maintenant"],wgo:["Go to the payment page","Aller à la page de paiement"],wnew:["Start over","Recommencer"],dnew:["Buy another licence","Acheter une autre licence"],
 wt:["Waiting for your payment","En attente de votre paiement"],
 wx:["If you have paid, this page updates by itself. If you were not taken to the payment page, start again.","Si vous avez payé, cette page se met à jour toute seule. Si vous n’avez pas été conduit à la page de paiement, recommencez."],
 wn:["Order number: ","Numéro de commande : "],
@@ -110,7 +110,7 @@ function er(k){var a=E[k]||E.other;return a[L==="fr"?1:0]}
 function fmt(n,c){try{return new Intl.NumberFormat(L==="fr"?"fr-FR":"en-US",{style:"currency",currency:c,maximumFractionDigits:c==="XAF"?0:2}).format(n)}catch(e){return n+" "+c}}
 function paint(){
 document.documentElement.lang=L;$("lang").textContent=L==="fr"?"English":"Français";
-["h1","intro","ldev","devh","lplan","lmeth","phh","lnm","lem","lwa","conh","terms","pay","wt","wx","wgo","wnew","dt","dx","cp","dh","foot"].forEach(function(k){$(k).textContent=t(k)});
+["h1","intro","ldev","devh","lplan","lmeth","phh","lnm","lem","lwa","conh","terms","pay","wt","wx","wgo","wnew","dnew","dt","dx","cp","dh","foot"].forEach(function(k){$(k).textContent=t(k)});
 if(cur)$("wn").textContent=t("wn")+cur.slice(-8).toUpperCase();
 drawPlans()}
 var selPlan="",selMeth="";
@@ -136,6 +136,7 @@ var o=body?{method:"POST",headers:{"content-type":"application/json"},body:JSON.
 return fetch(API+path,o).then(function(r){return r.json().then(function(j){j._s=r.status;return j})})}
 function show(w){["form","wait","done"].forEach(function(i){$(i).classList.toggle("hide",i!==w)})}
 function view(o){
+if(fromApp&&(o.status==="issued"||o.status==="failed"||o.status==="refunded")){fromApp=false;reset();return}
 cur=o.id;try{localStorage.setItem("vgbuy-o",o.id)}catch(e){}
 $("wn").textContent=t("wn")+o.id.slice(-8).toUpperCase();
 if(o.status==="issued"&&o.code){show("done");$("codebox").textContent=o.code;clearTimeout(timer);return}
@@ -149,7 +150,7 @@ else{$("wt").textContent=t("wt");$("wx").textContent=t("wx")}
 $("wu").textContent=o.ussd?(L==="fr"?"Si rien n’apparaît, composez ":"If nothing appears, dial ")+o.ussd:"";
 clearTimeout(timer);timer=setTimeout(poll,o.status==="paid"?15000:4000)}
 function reset(){clearTimeout(timer);cur=null;try{localStorage.removeItem("vgbuy-o")}catch(e){}history.replaceState(null,"","buy.html");show("form");$("err").textContent=""}
-$("wnew").addEventListener("click",reset);
+$("wnew").addEventListener("click",reset);$("dnew").addEventListener("click",reset);
 function poll(){
 if(!cur)return;
 api("/order/"+cur).then(function(o){if(o.status==="pending"&&o.ts&&Date.now()-o.ts>18e5){reset();return}if(o.error==="none"){try{localStorage.removeItem("vgbuy-o")}catch(e){}cur=null;show("form");return}view(o)}).catch(function(){clearTimeout(timer);timer=setTimeout(poll,8000)})}
@@ -162,7 +163,7 @@ if(dev.length!==6){$("err").textContent=er("device");return}
 if(!selPlan){$("err").textContent=L==="fr"?"Choisissez une formule.":"Choose a plan.";return}
 var em=$("em").value.trim(),wa=digits($("wa").value);
 if(!em&&wa.length<8){$("err").textContent=er("contact");return}
-busy=true;$("pay").disabled=true;
+fromApp=false;busy=true;$("pay").disabled=true;
 api("/buy",{plan:selPlan,method:meth,device:dev,name:$("nm").value,email:em,wa:wa,lang:L}).then(function(o){
 busy=false;$("pay").disabled=false;
 if(o.error){$("err").textContent=er(o.error);return}
