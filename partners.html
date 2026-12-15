@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#4a1388">
+<title>Partners - Global Visa</title>
+<link rel="icon" href="icon-192.png">
+<style>
+/* reading text: straight edges on both sides */
+p,li,dd{text-align:justify;text-justify:inter-word;hyphens:auto;-webkit-hyphens:auto;overflow-wrap:break-word;hyphenate-limit-chars:5 2 2}
+details.card,.dcard,.card{container-type:inline-size}
+@container (max-width:330px){p,li,dd{text-align:left;text-justify:auto}}
+.nj{text-align:left!important}
+td p,th p,td li,th li,button p,button li,label p,label li,#lock p,#lock li,.arrow,.tiles p,.row p,.row li,.cl p,.cl li,.licpc,.dtab p{text-align:inherit;hyphens:manual;-webkit-hyphens:manual}
+
+:root{--paper:#ece3fa;--ink:#10042a;--mute:#3f3260;--line:#9d88cc;--stamp:#4a1388;--card:#fff;--shadow:0 1px 2px rgba(16,4,42,.06),0 8px 24px -10px rgba(16,4,42,.18)}
+@media (prefers-color-scheme:dark){:root{--paper:#150336;--ink:#fff;--mute:#d6c9f0;--line:#7a55c2;--stamp:#ffd21e;--card:#2e0f68;color-scheme:dark}}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:600px;margin:0 auto;padding:18px 16px 48px}header{display:flex;align-items:center;gap:10px;margin-bottom:16px}header b{flex:1;font-size:1.15rem}
+button,.btn{font:600 1rem system-ui,sans-serif;border-radius:14px;padding:13px 16px;border:1px solid var(--stamp);background:var(--card);color:var(--stamp);cursor:pointer;text-decoration:none;display:inline-block}
+.btn.pri{background:var(--stamp);color:var(--paper);margin-top:14px}#lang{border-radius:999px;padding:8px 14px;font-size:.9rem;border-color:var(--line);color:var(--ink)}
+h1{font-size:1.55rem;line-height:1.2;margin:0 0 6px;color:var(--stamp)}.m{color:var(--mute);font-size:.92rem}
+details{background:var(--card);border:1px solid var(--line);border-radius:16px;margin:0 0 10px;box-shadow:var(--shadow)}
+summary{cursor:pointer;padding:14px 16px;font-weight:700;list-style:none}summary::-webkit-details-marker{display:none}
+summary::after{content:"+";float:right;color:var(--stamp);font-size:1.3rem;line-height:1}details[open] summary::after{content:"\2212"}
+details p{margin:0;padding:0 16px 16px}h2{font-size:1.05rem;margin:18px 0 8px}
+/* 169 comfort for every phone and region */
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+:focus-visible{outline:3px solid var(--stamp,#4a1388);outline-offset:2px}
+button,select,textarea,input:not([type=checkbox]):not([type=radio]){min-height:44px}
+input,select,textarea{font-size:max(16px,1em)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+@media (prefers-contrast:more){a{text-decoration:underline}button,input,select,textarea{border-width:2px}}
+/* one look for every field: same rounded corners, padding and border everywhere */
+input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]):not([type=color]):not([type=button]):not([type=submit]):not([type=reset]):not([type=image]):not([type=hidden]),select,textarea{box-sizing:border-box;width:100%;max-width:100%;padding:11px 13px;font:inherit;font-size:1rem;background-color:var(--card,var(--paper,#fff));color:var(--ink,inherit);border:1px solid var(--line,#999);border-radius:13px;margin-top:4px}
+select{padding-right:36px}
+input[type=search]{-webkit-appearance:none;appearance:none}
+input[type=search]::-webkit-search-cancel-button{-webkit-appearance:none}
+
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px;margin:0 0 12px;box-shadow:var(--shadow)}
+.card h3{margin:0 0 4px;font-size:1.05rem}.chips{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+.chip{border:1px solid var(--line);border-radius:999px;padding:2px 10px;font-size:.82rem;color:var(--mute)}
+.ver{color:#1a7f3c;font-weight:700}@media (prefers-color-scheme:dark){.ver{color:#7be0a0}}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.row a{padding:10px 14px;font-size:.95rem}
+.warn{border-left:4px solid var(--stamp);padding:8px 12px;background:var(--card);border-radius:8px;margin:0 0 14px}
+label{display:block;margin:10px 0 2px;font-weight:600;font-size:.92rem}
+.filters{display:grid;grid-template-columns:1fr;gap:8px;margin:12px 0}
+@media (min-width:480px){.filters{grid-template-columns:1fr 1fr 1fr}}
+</style>
+</head>
+<body>
+<main>
+<header><b id="ttl">Partners</b><button id="lang" type="button">Français</button></header>
+<div id="app"></div>
+</main>
+<script>
+(function(){
+var L=/^fr/i.test(navigator.language||"")?"fr":"en";
+try{var q=new URLSearchParams(location.search).get("lg");if(q==="fr"||q==="en")L=q}catch(e){}
+function T(a,b){return L==="fr"?b:a}
+var TYPES=[["lawyer","Immigration lawyer","Avocat en immigration"],["consultant","Licensed immigration consultant","Consultant en immigration agréé"],["translator","Translator","Traducteur"],["notary","Notary or document legalisation","Notaire ou légalisation de documents"],["insurer","Travel insurance","Assurance voyage"],["tickets","Flight and booking agency","Agence de billets et réservations"],["transport","Airport pickup and transport","Accueil à l’aéroport et transport"],["hotel","Hotel, guide or tour","Hôtel, guide ou circuit"],["medical","Medical exam centre","Centre d’examen médical"],["photo","Passport photo studio","Studio photo d’identité"],["other","Other","Autre"]];
+var DEST=[["schengen","Schengen area","Espace Schengen"],["uk","United Kingdom","Royaume-Uni"],["usa","United States","États-Unis"],["canada","Canada","Canada"],["australia","Australia","Australie"],["china","China","Chine"],["india","India","Inde"],["uae","United Arab Emirates","Émirats arabes unis"],["turkey","Türkiye (Turkey)","Turquie"],["other","Other","Autre"]];
+var LANGS=[["en","English","Anglais"],["fr","French","Français"],["ar","Arabic","Arabe"],["es","Spanish","Espagnol"],["pt","Portuguese","Portugais"],["zh","Chinese","Chinois"],["hi","Hindi","Hindi"],["de","German","Allemand"],["other","Other","Autre"]];
+var REG=["lawyer","consultant"];
+function lab(a,k){for(var i=0;i<a.length;i++)if(a[i][0]===k)return L==="fr"?a[i][2]:a[i][1];return k}
+function s(v,n){return String(v==null?"":v).slice(0,n).trim()}
+function https(u){u=s(u,300);return /^https:\/\/[^\s<>"']+$/i.test(u)?u:""}
+function clean(d){var out=[];((d&&Array.isArray(d.items))?d.items:[]).slice(0,300).forEach(function(x){x=x||{};
+  var t=TYPES.some(function(y){return y[0]===x.t})?x.t:"";if(!t)return;var r=x.reg&&typeof x.reg==="object"?{b:s(x.reg.b,80),no:s(x.reg.no,40),u:https(x.reg.u)}:{b:"",no:"",u:""};
+  var ver=/^\d{4}-\d{2}-\d{2}$/.test(s(x.ver,10))?x.ver:"";
+  if(REG.indexOf(t)>=0&&!(r.b&&r.no&&r.u&&ver))return; /* regulated: shown only with a checked registration */
+  var n=s(x.n,80);if(!n)return;
+  out.push({id:s(x.id,20),n:n,t:t,c:(Array.isArray(x.c)?x.c:[]).filter(function(k){return DEST.some(function(y){return y[0]===k})}).slice(0,10),lg:(Array.isArray(x.lg)?x.lg:[]).filter(function(k){return LANGS.some(function(y){return y[0]===k})}).slice(0,9),loc:s(x.loc,80),wa:s(x.wa,30).replace(/[^\d+]/g,""),web:https(x.web),reg:r,ver:ver,en:s(x.en,300),fr:s(x.fr,300)})});return out}
+var A=document.getElementById("app"),items=[],apply={wa:"",email:""};
+function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
+function sel(opts,all){var e=el("select");var o=el("option","",all);o.value="";e.appendChild(o);opts.forEach(function(x){var p=el("option","",L==="fr"?x[2]:x[1]);p.value=x[0];e.appendChild(p)});return e}
+function draw(){A.textContent="";document.getElementById("lang").textContent=L==="fr"?"English":"Français";document.getElementById("ttl").textContent=T("Partners","Partenaires");document.documentElement.lang=L;
+  A.appendChild(el("h1","",T("Trusted partners","Partenaires de confiance")));
+  A.appendChild(el("p","m",T("Professionals and services our agents work with, listed by Global Visa. Each entry was checked by us on the date shown. A listing is not a guarantee of any result.","Des professionnels et services avec lesquels nos agents travaillent, listés par Global Visa. Chaque fiche a été vérifiée par nous à la date indiquée. Une fiche ne garantit aucun résultat.")));
+  var w=el("div","warn");w.appendChild(el("p","m",T("Only a licensed lawyer or regulated consultant may give you legal advice about immigration. Travel agents may not. Always check a lawyer’s or consultant’s registration on the official register using the link on the card, and never pay anyone who promises a visa.","Seul un avocat autorisé ou un consultant réglementé peut vous donner un avis juridique en immigration. Les agents de voyage ne le peuvent pas. Vérifiez toujours l’inscription d’un avocat ou d’un consultant sur le registre officiel grâce au lien de la fiche, et ne payez jamais quelqu’un qui promet un visa.")));A.appendChild(w);
+  var fl=el("div","filters"),st=sel(TYPES,T("All kinds","Tous les types")),sd=sel(DEST,T("All destinations","Toutes les destinations")),sl=sel(LANGS,T("Any language","Toute langue"));[st,sd,sl].forEach(function(e){fl.appendChild(e);e.addEventListener("change",list)});A.appendChild(fl);
+  var box=el("div");A.appendChild(box);
+  function list(){box.textContent="";var n=0;items.forEach(function(x){if(st.value&&x.t!==st.value)return;if(sd.value&&x.c.length&&x.c.indexOf(sd.value)<0)return;if(sl.value&&x.lg.length&&x.lg.indexOf(sl.value)<0)return;n++;
+    var c=el("div","card");c.appendChild(el("h3","",x.n));var ch=el("div","chips");ch.appendChild(el("span","chip",lab(TYPES,x.t)));if(x.loc)ch.appendChild(el("span","chip",x.loc));x.c.forEach(function(k){ch.appendChild(el("span","chip",lab(DEST,k)))});x.lg.forEach(function(k){ch.appendChild(el("span","chip",lab(LANGS,k)))});c.appendChild(ch);
+    var d=L==="fr"?(x.fr||x.en):(x.en||x.fr);if(d)c.appendChild(el("p","",d));
+    if(x.reg.no)c.appendChild(el("p","m",T("Registered with ","Inscrit auprès de ")+x.reg.b+" · "+x.reg.no));
+    if(x.ver)c.appendChild(el("p","m ver",T("Checked by us on ","Vérifié par nous le ")+x.ver));
+    var r=el("div","row");var wn=x.wa.replace(/\D/g,"");if(wn.length>5){var a=el("a","btn",T("WhatsApp","WhatsApp"));a.href="https://wa.me/"+wn;a.target="_blank";a.rel="noopener noreferrer";r.appendChild(a)}
+    if(x.web){var b=el("a","btn",T("Website","Site web"));b.href=x.web;b.target="_blank";b.rel="noopener noreferrer";r.appendChild(b)}
+    if(x.reg.u){var g=el("a","btn",T("Check the official register","Vérifier le registre officiel"));g.href=x.reg.u;g.target="_blank";g.rel="noopener noreferrer";r.appendChild(g)}
+    c.appendChild(r);box.appendChild(c)});
+    if(!n)box.appendChild(el("p","m",items.length?T("No partner matches these filters.","Aucun partenaire ne correspond à ces filtres."):T("No partners are listed yet. Check back soon.","Aucun partenaire n’est listé pour le moment. Revenez bientôt.")))}
+  list();
+  /* application */
+  A.appendChild(el("h2","",T("Are you a professional? Ask to be listed","Vous êtes un professionnel ? Demandez à être listé")));
+  A.appendChild(el("p","m",T("Fill in the details, then send them to us. We check every application ourselves, and for lawyers and consultants we check the official register before anything is published. Listing is not automatic and we may decline.","Remplissez les informations puis envoyez-les-nous. Nous vérifions nous-mêmes chaque demande et, pour les avocats et consultants, le registre officiel avant toute publication. L’inscription n’est pas automatique et nous pouvons refuser.")));
+  var F={};[["n",T("Name of the person or business","Nom de la personne ou de l’entreprise"),80],["t",T("Kind of service","Type de service")],["c",T("Countries you help with","Pays pour lesquels vous aidez"),120],["loc",T("Where you are based","Votre lieu d’activité"),80],["wa",T("WhatsApp number","Numéro WhatsApp"),30],["web",T("Website (https)","Site web (https)"),200],["b",T("Regulator or bar (lawyers, consultants)","Ordre ou autorité (avocats, consultants)"),80],["no",T("Registration or licence number","Numéro d’inscription ou de licence"),40],["u",T("Link to your entry on the official register","Lien vers votre fiche sur le registre officiel"),200],["m",T("What you offer, in a sentence","Ce que vous proposez, en une phrase"),300]].forEach(function(k){var l=el("label","",k[1]),i;if(k[0]==="t"){i=sel(TYPES,"")}else{i=el("input");i.type="text";i.maxLength=k[2]}l.appendChild(i);F[k[0]]=i;A.appendChild(l)});
+  var ms=el("p","m");ms.setAttribute("role","status");
+  function txt(){var v=function(k){return F[k].value.trim()};return T("Hello, I would like to be listed as a partner on Global Visa.\nName: ","Bonjour, je souhaite être listé comme partenaire sur Global Visa.\nNom : ")+v("n")+"\n"+T("Service: ","Service : ")+lab(TYPES,F.t.value)+"\n"+T("Countries: ","Pays : ")+v("c")+"\n"+T("Based in: ","Basé à : ")+v("loc")+"\nWhatsApp: "+v("wa")+"\nWeb: "+v("web")+"\n"+T("Regulator: ","Autorité : ")+v("b")+"\n"+T("Registration no.: ","N° d’inscription : ")+v("no")+"\n"+T("Register link: ","Lien du registre : ")+v("u")+"\n"+T("About: ","À propos : ")+v("m")}
+  function ok(){if(!F.n.value.trim()||!F.wa.value.trim()){ms.textContent=T("Please fill in your name and WhatsApp number.","Indiquez au moins votre nom et votre numéro WhatsApp.");return false}if(REG.indexOf(F.t.value)>=0&&!(F.b.value.trim()&&F.no.value.trim()&&F.u.value.trim())){ms.textContent=T("Lawyers and consultants must give the regulator, the registration number and the register link.","Les avocats et consultants doivent indiquer l’autorité, le numéro d’inscription et le lien du registre.");return false}ms.textContent="";return true}
+  var r=el("div","row"),wn=(apply.wa||"").replace(/\D/g,""),em=/^[^\s@<>"']+@[^\s@<>"']+\.[^\s@<>"']+$/.test(apply.email||"")?apply.email:"";
+  if(wn.length>5){var a=el("a","btn pri",T("Send on WhatsApp","Envoyer sur WhatsApp"));a.href="#";a.addEventListener("click",function(e){e.preventDefault();if(ok())window.open("https://wa.me/"+wn+"?text="+encodeURIComponent(txt()),"_blank","noopener")});r.appendChild(a)}
+  if(em){var b=el("a","btn",T("Send by email","Envoyer par email"));b.href="#";b.addEventListener("click",function(e){e.preventDefault();if(ok())location.href="mailto:"+em+"?subject="+encodeURIComponent(T("Partner listing request","Demande d’inscription partenaire"))+"&body="+encodeURIComponent(txt())});r.appendChild(b)}
+  if(!r.childNodes.length)A.appendChild(el("p","m",T("Applications are not open yet.","Les demandes ne sont pas encore ouvertes.")));else A.appendChild(r);
+  A.appendChild(ms);
+  A.appendChild(el("p","m",T("Your details are only sent when you tap a send button, and only to the address above. This page stores nothing.","Vos informations ne sont envoyées que lorsque vous touchez un bouton d’envoi, et seulement à l’adresse ci-dessus. Cette page ne conserve rien.")))}
+document.getElementById("lang").addEventListener("click",function(){L=L==="fr"?"en":"fr";draw()});
+draw();
+fetch("partners.json",{cache:"no-cache",credentials:"omit",referrerPolicy:"no-referrer"}).then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(d){items=clean(d);apply=d&&d.apply&&typeof d.apply==="object"?{wa:s(d.apply.wa,30),email:s(d.apply.email,100)}:apply;draw()}).catch(function(){});
+})();
+</script>
+</body>
+</html>
