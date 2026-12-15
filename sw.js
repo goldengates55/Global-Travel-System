@@ -1,5 +1,5 @@
 /* Global Visa service worker: keeps the app working offline. Change VERSION on every update. */
-var VERSION = "visaguide-234";
+var VERSION = "visaguide-236";
 var FILES = ["./", "./index.html", "./intake.html", "./status.html", "./buy.html", "./practice.html", "./try.html", "./feedback.html", "./faq.html", "./poll.html", "./quiz.html", "./live.js", "./fit.js", "./store.js", "./daily.js", "./travel.js", "./travel.html", "./news.html", "./book.html", "./reviews.html", "./partners.html", "./privacy.html", "./fonts/bricolage-700.woff", "./fonts/instrument-400.woff", "./fonts/instrument-700.woff", "./agency.html", "./manifest.webmanifest", "./icon-192.png", "./icon-512.png", "./icon-maskable-512.png", "./training-en.pdf", "./training-fr.pdf"];
 self.addEventListener("install", function (e) {
   e.waitUntil(caches.open(VERSION).then(function (c) {
@@ -15,8 +15,8 @@ self.addEventListener("push", function (e) {
     return pushId(sub.endpoint).then(function (id) { return fetch(PUSHURL + "/pull?e=" + id).then(function (r) { return r.json(); }); });
   }).catch(function () { return null; }).then(function (j) {
     var body = j && j.b ? j.b : "You have a reminder. Open Global Visa. / Vous avez un rappel. Ouvrez Global Visa.";
-    var kind = j && j.k === "c" ? "c" : j && j.k === "g" ? "g" : "";
-    return self.registration.showNotification(kind === "c" ? "Visa appointment" : kind === "g" ? String(j.a || "News from your agency").slice(0, 40) : "Global Visa", { data: { k: kind }, body: body, icon: "./icon-192.png", badge: "./icon-192.png", tag: "vg-" + Date.now(), vibrate: [300, 150, 300, 150, 300], requireInteraction: true, silent: false });
+    var kind = j && j.k === "c" ? "c" : j && j.k === "g" ? "g" : j && j.k === "p" ? "p" : "";
+    return self.registration.showNotification(kind === "p" ? "Partner application" : kind === "c" ? "Visa appointment" : kind === "g" ? String(j.a || "News from your agency").slice(0, 40) : "Global Visa", { data: { k: kind }, body: body, icon: "./icon-192.png", badge: "./icon-192.png", tag: "vg-" + Date.now(), vibrate: [300, 150, 300, 150, 300], requireInteraction: true, silent: false });
   }));
 });
 self.addEventListener("notificationclick", function (e) {
