@@ -66,6 +66,7 @@ input[type=search]::-webkit-search-cancel-button{-webkit-appearance:none}
 <p class="m" id="foot"></p>
 </main>
 <script src="live.js"></script>
+<script src="chat.js"></script>
 <script src="daily.js"></script>
 <script>
 (function(){
@@ -141,6 +142,11 @@ function render(){
     if(w1){var a1=el("a",T("Contact your agent on WhatsApp","Contacter votre agent sur WhatsApp"));a1.href="https://wa.me/"+w1;a1.target="_blank";a1.rel="noopener";r.appendChild(a1)}
     if(em1){var a2=el("a",T("Email","E-mail"));a2.href="mailto:"+em1;r.appendChild(a2)}
     app.appendChild(r)})();
+  if(window.CH&&CH.okTh(D.ch)){(function(){document.documentElement.lang=L;var dt=el("details",undefined,"card");dt.id="chat";var sm=el("summary",T("Message your agent","Écrire à votre agent"));sm.style.cssText="cursor:pointer;font-weight:700";dt.appendChild(sm);
+    var pn=null;function go(){if(pn)return;pn=CH.panel({th:D.ch,side:"c",notify:true,onEnable:function(){try{localStorage.setItem("vg-st-last",location.hash)}catch(e){}}});dt.appendChild(pn.el);pn.start()}
+    dt.addEventListener("toggle",function(){if(dt.open)go()});app.appendChild(dt);
+    CH.stat([D.ch.i]).then(function(t){var n=t&&t[D.ch.i]?t[D.ch.i].n:0;if(n>CH.seenGet(D.ch.i)){sm.textContent=T("Message your agent (new message)","Écrire à votre agent (nouveau message)");dt.open=true}});
+    CH.reg(D.ch,"c")})()}
   if(Array.isArray(D.nt)){var nt=pick([D.nt[0]||"",D.nt[1]||""]);if(nt){var nb=el("section",undefined,"card");nb.style.cssText="border-left:6px solid var(--accent,#c0392b);margin-bottom:12px";nb.appendChild(el("h2",T("Notice","Avis")));nb.appendChild(el("p",String(nt).slice(0,200)));app.appendChild(nb)}}
   app.appendChild(el("p",pick(D.dst)+" · "+pick(D.ty),"m"));
   if(window.DY){

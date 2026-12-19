@@ -57,12 +57,13 @@ label{display:block;margin:10px 0 2px;font-weight:600;font-size:.92rem}
 <header><b id="ttl">Partners</b><button id="lang" type="button">Français</button></header>
 <div id="app"></div>
 </main>
+<script src="chat.js"></script>
 <script>
 (function(){
 var L=/^fr/i.test(navigator.language||"")?"fr":"en";
 try{var q=new URLSearchParams(location.search).get("lg");if(q==="fr"||q==="en")L=q}catch(e){}
 function T(a,b){return L==="fr"?b:a}
-var TYPES=[["lawyer","Immigration lawyer","Avocat en immigration"],["consultant","Licensed immigration consultant","Consultant en immigration agréé"],["translator","Translator","Traducteur"],["notary","Notary or document legalisation","Notaire ou légalisation de documents"],["insurer","Travel insurance","Assurance voyage"],["tickets","Flight and booking agency","Agence de billets et réservations"],["transport","Airport pickup and transport","Accueil à l’aéroport et transport"],["hotel","Hotel, guide or tour","Hôtel, guide ou circuit"],["medical","Medical exam centre","Centre d’examen médical"],["study","Study or work abroad consultant","Consultant études ou travail à l’étranger"],["photo","Passport photo studio","Studio photo d’identité"],["other","Other","Autre"]];
+var TYPES=[["lawyer","Immigration lawyer","Avocat en immigration"],["consultant","Licensed immigration consultant","Consultant en immigration agréé"],["translator","Translator","Traducteur"],["notary","Notary or document legalisation","Notaire ou légalisation de documents"],["insurer","Travel insurance","Assurance voyage"],["tickets","Flight and booking agency","Agence de billets et réservations"],["transport","Airport pickup and transport","Accueil à l’aéroport et transport"],["hotel","Hotel, guide or tour","Hôtel, guide ou circuit"],["medical","Medical exam centre","Centre d’examen médical"],["study","Study or work abroad consultant","Consultant études ou travail à l’étranger"],["photo","Passport photo studio","Studio photo d’identité"],["forex","Money exchange or transfer","Change ou transfert d’argent"],["employer","Employer or recruiter","Employeur ou recruteur"],["other","Other","Autre"]];
 var DEST=[["schengen","Schengen area","Espace Schengen"],["uk","United Kingdom","Royaume-Uni"],["usa","United States","États-Unis"],["canada","Canada","Canada"],["australia","Australia","Australie"],["china","China","Chine"],["india","India","Inde"],["uae","United Arab Emirates","Émirats arabes unis"],["turkey","Türkiye (Turkey)","Turquie"],["other","Other","Autre"]];
 var LANGS=[["en","English","Anglais"],["fr","French","Français"],["ar","Arabic","Arabe"],["es","Spanish","Espagnol"],["pt","Portuguese","Portugais"],["zh","Chinese","Chinois"],["hi","Hindi","Hindi"],["de","German","Allemand"],["other","Other","Autre"]];
 var REG=["lawyer","consultant"];
@@ -74,7 +75,8 @@ function clean(d){var out=[];((d&&Array.isArray(d.items))?d.items:[]).slice(0,30
   var ver=/^\d{4}-\d{2}-\d{2}$/.test(s(x.ver,10))?x.ver:"";
   if(REG.indexOf(t)>=0&&!(r.b&&r.no&&r.u&&ver))return; /* regulated: shown only with a checked registration */
   var n=s(x.n,80);if(!n)return;
-  out.push({id:s(x.id,20),n:n,t:t,c:(Array.isArray(x.c)?x.c:[]).filter(function(k){return DEST.some(function(y){return y[0]===k})}).slice(0,10),lg:(Array.isArray(x.lg)?x.lg:[]).filter(function(k){return LANGS.some(function(y){return y[0]===k})}).slice(0,9),loc:s(x.loc,80),wa:s(x.wa,30).replace(/[^\d+]/g,""),web:https(x.web),reg:r,ver:ver,en:s(x.en,300),fr:s(x.fr,300)})});return out}
+  out.push({id:s(x.id,20),n:n,t:t,c:(Array.isArray(x.c)?x.c:[]).filter(function(k){return DEST.some(function(y){return y[0]===k})}).slice(0,10),lg:(Array.isArray(x.lg)?x.lg:[]).filter(function(k){return LANGS.some(function(y){return y[0]===k})}).slice(0,9),loc:s(x.loc,80),wa:s(x.wa,30).replace(/[^\d+]/g,""),web:https(x.web),reg:r,ver:ver,cb:cbp(x.cb),en:s(x.en,300),fr:s(x.fr,300)})});return out}
+function cbp(v){v=String(v||"");var m=/^([a-z0-9]{16,24})\.([A-Za-z0-9_-]{80,100})$/.exec(v);return m?{i:m[1],pk:m[2]}:null}
 var A=document.getElementById("app"),items=[],apply={wa:"",email:""},own="",ac=null,mine=false,formOnly=false,ibid="",IBURL="https://visa-push.goldengatesbuea.workers.dev";
 try{var hh=location.hash.replace(/^#p=/,"").replace(/-/g,"+").replace(/_/g,"/");if(hh){while(hh.length%4)hh+="=";var o=JSON.parse(decodeURIComponent(escape(atob(hh))));if(o&&o.v===1&&Array.isArray(o.items)){mine=true;if(o.lg==="fr")L="fr";if(o.f===1)formOnly=true;if(/^[a-z0-9]{16,24}$/.test(String(o.ib||"")))ibid=o.ib;items=clean(o);var g=o.ag||{};own=s(g.n,80);if(g.ac&&typeof g.ac==="object"&&["open","date","closed"].indexOf(g.ac.s)>=0)ac={s:g.ac.s,d:/^\d{4}-\d{2}-\d{2}$/.test(s(g.ac.d,10))?g.ac.d:""};apply={wa:s(g.wa,30),email:s(g.em,100)}}}}catch(e){}
 function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
@@ -94,6 +96,7 @@ function draw(){A.textContent="";document.getElementById("lang").textContent=L==
     if(x.reg.no)c.appendChild(el("p","m",T("Registered with ","Inscrit auprès de ")+x.reg.b+" · "+x.reg.no));
     if(x.ver)c.appendChild(el("p","m ver",(mine?T("Checked by "+(own||"the agency")+" on ","Vérifié par "+(own||"l’agence")+" le "):T("Checked by us on ","Vérifié par nous le "))+x.ver));
     var r=el("div","row");var wn=x.wa.replace(/\D/g,"");if(wn.length>5){var a=el("a","btn",T("WhatsApp","WhatsApp"));a.href="https://wa.me/"+wn;a.target="_blank";a.rel="noopener noreferrer";r.appendChild(a)}
+    if(x.cb&&window.CH){var mb=el("button","btn",T("Message in the app","Écrire dans l’application"));mb.type="button";var mw=null;mb.addEventListener("click",function(){if(!mw){mw=CH.startForm({i:x.cb.i,pk:x.cb.pk,n:x.n});c.appendChild(mw)}else{mw.style.display=mw.style.display==="none"?"":"none"}});r.appendChild(mb)}
     if(x.web){var b=el("a","btn",T("Website","Site web"));b.href=x.web;b.target="_blank";b.rel="noopener noreferrer";r.appendChild(b)}
     if(x.reg.u){var g=el("a","btn",T("Check the official register","Vérifier le registre officiel"));g.href=x.reg.u;g.target="_blank";g.rel="noopener noreferrer";r.appendChild(g)}
     c.appendChild(r);box.appendChild(c)});

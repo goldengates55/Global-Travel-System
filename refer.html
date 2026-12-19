@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://visa-push.goldengatesbuea.workers.dev; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
@@ -57,6 +57,7 @@ label{display:block;margin:10px 0 2px;font-weight:600;font-size:.92rem}
 <header><b id="ttl">Client referral</b><button id="lang" type="button">Français</button></header>
 <div id="app"></div>
 </main>
+<script src="chat.js"></script>
 <script>
 (function(){
 var L=/^fr/i.test(navigator.language||"")?"fr":"en";
@@ -65,6 +66,7 @@ function s(v,n){return String(v==null?"":v).slice(0,n).trim()}
 function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
 var KL={lawyer:["Immigration lawyer","Avocat en immigration"],consultant:["Immigration consultant","Consultant en immigration"],translator:["Translator","Traducteur"],notary:["Notary or legalisation","Notaire ou légalisation"],insurer:["Travel insurance","Assurance voyage"],tickets:["Flights and bookings","Billets et réservations"],transport:["Airport pickup and transport","Accueil à l’aéroport et transport"],hotel:["Hotel, guide or tour","Hôtel, guide ou circuit"],medical:["Medical exam","Examen médical"],study:["Study or work abroad","Études ou travail à l’étranger"],photo:["Passport photo","Photo d’identité"],other:["Other","Autre"]};
 var D=null;
+try{if(location.hash.length<5){var rl0=localStorage.getItem("vg-rf-last");if(rl0&&/^#r=[A-Za-z0-9_-]+$/.test(rl0))history.replaceState(null,"",location.pathname+location.search+rl0)}}catch(e){}
 try{var hh=location.hash.replace(/^#r=/,"").replace(/-/g,"+").replace(/_/g,"/");if(hh){while(hh.length%4)hh+="=";var o=JSON.parse(decodeURIComponent(escape(atob(hh))));if(o&&o.v===1&&typeof o==="object"){D=o;if(o.lg==="fr")L="fr"}}}catch(e){D=null}
 try{var q=new URLSearchParams(location.search).get("lg");if(q==="fr"||q==="en")L=q}catch(e){}
 function two(a){return Array.isArray(a)?s(a[L==="fr"?1:0]||a[0],80):""}
@@ -88,6 +90,11 @@ function draw(){var A=document.getElementById("app");A.textContent="";document.d
   if(fw.length>5){r.appendChild(btn(T("Tell "+from+": I can take it","Dire à "+from+" : je prends le dossier"),"https://wa.me/"+fw+"?text="+encodeURIComponent(T("Hello, I received your referral for "+s(cl.n,40)+". I can take it and will contact the client.","Bonjour, j’ai reçu votre recommandation pour "+s(cl.n,40)+". Je prends le dossier et je contacte le client."))));
     r.appendChild(btn(T("Tell "+from+": I cannot take it","Dire à "+from+" : je ne peux pas"),"https://wa.me/"+fw+"?text="+encodeURIComponent(T("Hello, thank you for the referral for "+s(cl.n,40)+". Sorry, I cannot take it.","Bonjour, merci pour la recommandation de "+s(cl.n,40)+". Désolé, je ne peux pas prendre le dossier."))))}
   A.appendChild(r);
+  if(window.CH&&CH.okTh(D.ch)){var dt=el("details","card");dt.id="chat";var sm=el("summary",T("Message "+from,"Écrire à "+from));sm.style.cssText="cursor:pointer;font-weight:700";dt.appendChild(sm);
+    var pn=null;function go(){if(pn)return;pn=CH.panel({th:D.ch,side:"c",kind:"p",notify:true,onEnable:function(){try{localStorage.setItem("vg-rf-last",location.hash)}catch(e){}}});dt.appendChild(pn.el);pn.start()}
+    dt.addEventListener("toggle",function(){if(dt.open)go()});A.appendChild(dt);
+    CH.stat([D.ch.i]).then(function(t){var n=t&&t[D.ch.i]?t[D.ch.i].n:0;if(n>CH.seenGet(D.ch.i)){sm.textContent=T("Message "+from+" (new message)","Écrire à "+from+" (nouveau message)");dt.open=true}});
+    CH.reg(D.ch,"c","p")}
   A.appendChild(el("p","m",T("The details are inside this link only. Nothing is stored on a server. Do not forward the link.","Les informations sont dans ce lien seulement. Rien n’est conservé sur un serveur. Ne transférez pas le lien.")))}
 document.getElementById("lang").addEventListener("click",function(){L=L==="fr"?"en":"fr";draw()});
 draw();

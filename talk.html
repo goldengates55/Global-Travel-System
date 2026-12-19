@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://visa-push.goldengatesbuea.workers.dev; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#4a1388">
+<title>Your conversation - Global Visa</title>
+<link rel="icon" href="icon-192.png">
+<style>
+/* reading text: straight edges on both sides */
+p,li,dd{text-align:justify;text-justify:inter-word;hyphens:auto;-webkit-hyphens:auto;overflow-wrap:break-word;hyphenate-limit-chars:5 2 2}
+details.card,.dcard,.card{container-type:inline-size}
+@container (max-width:330px){p,li,dd{text-align:left;text-justify:auto}}
+.nj{text-align:left!important}
+td p,th p,td li,th li,button p,button li,label p,label li,#lock p,#lock li,.arrow,.tiles p,.row p,.row li,.cl p,.cl li,.licpc,.dtab p{text-align:inherit;hyphens:manual;-webkit-hyphens:manual}
+
+:root{--paper:#ece3fa;--ink:#10042a;--mute:#3f3260;--line:#9d88cc;--stamp:#4a1388;--card:#fff;--shadow:0 1px 2px rgba(16,4,42,.06),0 8px 24px -10px rgba(16,4,42,.18)}
+@media (prefers-color-scheme:dark){:root{--paper:#150336;--ink:#fff;--mute:#d6c9f0;--line:#7a55c2;--stamp:#ffd21e;--card:#2e0f68;color-scheme:dark}}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:600px;margin:0 auto;padding:18px 16px 48px}header{display:flex;align-items:center;gap:10px;margin-bottom:16px}header b{flex:1;font-size:1.15rem}
+button,.btn{font:600 1rem system-ui,sans-serif;border-radius:14px;padding:13px 16px;border:1px solid var(--stamp);background:var(--card);color:var(--stamp);cursor:pointer;text-decoration:none;display:inline-block}
+.btn.pri{background:var(--stamp);color:var(--paper);margin-top:14px}#lang{border-radius:999px;padding:8px 14px;font-size:.9rem;border-color:var(--line);color:var(--ink)}
+h1{font-size:1.55rem;line-height:1.2;margin:0 0 6px;color:var(--stamp)}.m{color:var(--mute);font-size:.92rem}
+details{background:var(--card);border:1px solid var(--line);border-radius:16px;margin:0 0 10px;box-shadow:var(--shadow)}
+summary{cursor:pointer;padding:14px 16px;font-weight:700;list-style:none}summary::-webkit-details-marker{display:none}
+summary::after{content:"+";float:right;color:var(--stamp);font-size:1.3rem;line-height:1}details[open] summary::after{content:"\2212"}
+details p{margin:0;padding:0 16px 16px}h2{font-size:1.05rem;margin:18px 0 8px}
+/* 169 comfort for every phone and region */
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+:focus-visible{outline:3px solid var(--stamp,#4a1388);outline-offset:2px}
+button,select,textarea,input:not([type=checkbox]):not([type=radio]){min-height:44px}
+input,select,textarea{font-size:max(16px,1em)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+@media (prefers-contrast:more){a{text-decoration:underline}button,input,select,textarea{border-width:2px}}
+/* one look for every field: same rounded corners, padding and border everywhere */
+input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]):not([type=color]):not([type=button]):not([type=submit]):not([type=reset]):not([type=image]):not([type=hidden]),select,textarea{box-sizing:border-box;width:100%;max-width:100%;padding:11px 13px;font:inherit;font-size:1rem;background-color:var(--card,var(--paper,#fff));color:var(--ink,inherit);border:1px solid var(--line,#999);border-radius:13px;margin-top:4px}
+select{padding-right:36px}
+input[type=search]{-webkit-appearance:none;appearance:none}
+input[type=search]::-webkit-search-cancel-button{-webkit-appearance:none}
+
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px;margin:0 0 12px;box-shadow:var(--shadow)}
+.card h3{margin:0 0 4px;font-size:1.05rem}.chips{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+.chip{border:1px solid var(--line);border-radius:999px;padding:2px 10px;font-size:.82rem;color:var(--mute)}
+.ver{color:#1a7f3c;font-weight:700}@media (prefers-color-scheme:dark){.ver{color:#7be0a0}}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.row a{padding:10px 14px;font-size:.95rem}
+.warn{border-left:4px solid var(--stamp);padding:8px 12px;background:var(--card);border-radius:8px;margin:0 0 14px}
+label{display:block;margin:10px 0 2px;font-weight:600;font-size:.92rem}
+.filters{display:grid;grid-template-columns:1fr;gap:8px;margin:12px 0}
+@media (min-width:480px){.filters{grid-template-columns:1fr 1fr 1fr}}
+</style>
+</head>
+<body>
+<main>
+<header><b id="ttl">Your conversation</b><button id="lang" type="button">Français</button></header>
+<div id="app"></div>
+</main>
+<script src="chat.js"></script>
+<script>
+(function(){
+var L=/^fr/i.test(navigator.language||"")?"fr":"en";
+function T(a,b){return L==="fr"?b:a}
+function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
+try{var q=new URLSearchParams(location.search).get("lg");if(q==="fr"||q==="en")L=q}catch(e){}
+var TH=null;
+try{TH=CH.talkParse(location.hash);if(!TH&&location.hash.length<5){var tt=CH.ttGet();if(tt.length===1){TH=tt[0]}}}catch(e){TH=null}
+function draw(){var A=document.getElementById("app");A.textContent="";document.documentElement.lang=L;document.getElementById("lang").textContent=L==="fr"?"English":"Français";
+  if(TH){CH.ttSave(TH,TH.n||"");
+    A.appendChild(el("h1","",T("Conversation with ","Conversation avec ")+(TH.n||T("the provider","le prestataire"))));
+    A.appendChild(el("p","m",T("Keep this page: bookmark it or add it to your home screen. Anyone who has this link can read this conversation, so do not share it.","Gardez cette page : mettez-la en favori ou sur votre écran d’accueil. Toute personne qui a ce lien peut lire cette conversation, ne le partagez pas.")));
+    var pn=CH.panel({th:TH,side:"c",kind:"t",notify:true,onEnable:function(){try{localStorage.setItem("vg-tt-last",location.hash)}catch(e){}}});A.appendChild(pn.el);pn.start();return}
+  var tt=CH.ttGet();
+  A.appendChild(el("h1","",T("Your conversations","Vos conversations")));
+  if(!tt.length){A.appendChild(el("p","m",T("You have no conversation on this phone yet. Find a provider in the directory and press Message.","Vous n’avez pas encore de conversation sur ce téléphone. Trouvez un prestataire dans l’annuaire et appuyez sur Écrire.")));return}
+  tt.forEach(function(x){var c=el("div","card");c.appendChild(el("p","",x.n||T("Provider","Prestataire")));var a=el("a","btn pri",T("Open","Ouvrir"));a.href="talk.html#t="+btoa(unescape(encodeURIComponent(JSON.stringify({i:x.i,k:x.k,n:x.n})))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");c.appendChild(a);A.appendChild(c)})}
+document.getElementById("lang").addEventListener("click",function(){L=L==="fr"?"en":"fr";draw()});
+window.addEventListener("hashchange",function(){location.reload()});
+draw();
+})();
+</script>
+</body>
+</html>

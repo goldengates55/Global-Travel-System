@@ -54,6 +54,7 @@ input[type=search]::-webkit-search-cancel-button{-webkit-appearance:none}
 <div id="app"></div>
 </main>
 <script src="live.js"></script>
+<script src="chat.js"></script>
 <script src="daily.js"></script>
 <script>
 (function(){
@@ -90,8 +91,9 @@ function render(){
   if(!D||!LVC){app.appendChild(el("h1",T("This link is not valid","Ce lien n’est pas valide")));return}
   var ag=D.ag||{},name=String(ag.b||"Global Visa").slice(0,80);document.getElementById("biz").textContent=name;document.title=name;
   app.appendChild(el("h1",name));
-  var KL={tickets:["Travel agency","Agence de voyage"],tour:["Tours, hotel or guide","Circuits, hôtel ou guide"],transport:["Airport pickup and transport","Accueil à l’aéroport et transport"],translator:["Translator or interpreter","Traducteur ou interprète"],notary:["Notary or legalisation","Notaire ou légalisation"],insurer:["Travel insurance","Assurance voyage"],study:["Study or work abroad consultant","Consultant études ou travail à l’étranger"],other:["Travel service","Service de voyage"]};
+  var KL={tickets:["Travel agency","Agence de voyage"],tour:["Tours, hotel or guide","Circuits, hôtel ou guide"],transport:["Airport pickup and transport","Accueil à l’aéroport et transport"],translator:["Translator or interpreter","Traducteur ou interprète"],notary:["Notary or legalisation","Notaire ou légalisation"],insurer:["Travel insurance","Assurance voyage"],hotel:["Hotel or guesthouse","Hôtel ou maison d’hôtes"],medical:["Medical exam centre or clinic","Centre d’examen médical ou clinique"],forex:["Money exchange or transfer","Change ou transfert d’argent"],employer:["Employer or recruiter","Employeur ou recruteur"],study:["Study or work abroad consultant","Consultant études ou travail à l’étranger"],other:["Travel service","Service de voyage"]};
   if(AP&&AP.k&&Object.prototype.hasOwnProperty.call(KL,AP.k))app.appendChild(el("p",KL[AP.k][L==="fr"?1:0],"m"));
+  if(AP&&window.CH&&CH.okIb(AP.ib)){var mc=el("details",undefined,"card");var ms=el("summary",T("Message us in the app","Écrivez-nous dans l’application"));ms.style.cssText="cursor:pointer;font-weight:700";mc.appendChild(ms);var mf=null;mc.addEventListener("toggle",function(){if(mc.open&&!mf){mf=CH.startForm({i:AP.ib.i,pk:AP.ib.pk,n:name});mc.appendChild(mf)}});app.appendChild(mc)}
   if(AP===null){app.appendChild(el("p",T("Loading…","Chargement…"),"m"));return}
   if(Array.isArray(AP.nt)){var nt=two(AP.nt);if(nt){var nb=el("section",undefined,"card");nb.style.cssText="border-left:6px solid var(--accent,#c0392b);margin-bottom:12px";nb.appendChild(el("h2",T("Notice","Avis")));nb.appendChild(el("p",String(nt).slice(0,200)));app.appendChild(nb)}}
   var tg=two(AP.t);if(tg)app.appendChild(el("p",String(tg).slice(0,120)));
