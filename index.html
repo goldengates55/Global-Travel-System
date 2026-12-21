@@ -1589,7 +1589,7 @@ function licleft(exp){
   var d=Math.ceil(rem/864e5);
   return d===1?T.d1:T.dn.replace("{n}",d);
 }
-var APPN="266";
+var APPN="268";
 /* tells your worker this phone's code, licence kind, end date and app version, so you can see the time left. Only when a licence exists and the phone is online. */
 function licreport(force){
   if(STORE||!navigator.onLine||typeof PUSHURL==="undefined")return;
@@ -2309,6 +2309,8 @@ function crmPlaces(box){
 
 /* ---------- what's new: a banner for updates; add a line to NEWS and raise the service worker VERSION ---------- */
 var NEWS=[
+ {id:"2026-12-14z",en:"New: an Activity log in Settings. It lists when client files were opened, scans viewed, files exported or shared, and data copied or deleted on this phone, with the staff member\u2019s name when one is signed in.",fr:"Nouveau : un Journal d\u2019activité dans Réglages. Il liste quand des dossiers clients ont été ouverts, des scans consultés, des fichiers exportés ou partagés, et des données copiées ou supprimées sur ce téléphone, avec le nom du membre du personnel connecté."},
+ {id:"2026-12-14y",en:"One central Backup page in Settings: save a protected backup, restore, check a file, the online copies and Move to a new phone are all there. The other backup buttons now open that page.",fr:"Une seule page Sauvegarde dans Réglages : sauvegarde protégée, restauration, vérification d’un fichier, copies en ligne et passage à un nouveau téléphone y sont réunis. Les autres boutons de sauvegarde ouvrent cette page."},
  {id:"2026-12-14x",en:"New: the seller can now send an activation code straight to a customer\u2019s app from the private generator. The app picks it up by itself within minutes and applies it, with no copying and pasting.",fr:"Nouveau : le vendeur peut maintenant envoyer un code d\u2019activation directement dans l\u2019application du client depuis le g\u00e9n\u00e9rateur priv\u00e9. L\u2019application le r\u00e9cup\u00e8re toute seule en quelques minutes et l\u2019applique, sans copier-coller."},
  {id:"2026-12-14w",en:"New: licence codes can now take time off, set the time left or end a licence, and the app tells your service how much time a licence has left (only the phone code, licence type, end date and app number).",fr:"Nouveau : les codes de licence peuvent retirer du temps, fixer le temps restant ou terminer une licence, et l’application indique à votre service le temps restant d’une licence (seulement le code du téléphone, le type de licence, la date de fin et le numéro de l’application)."},
  {id:"2026-12-14v",en:"New: Studio, Set up my provider page. A five-step guide for hotels, drivers, clinics and other providers: type, details, ready texts, traveller messages and publishing.",fr:"Nouveau : Studio, Configurer ma page de prestataire. Un guide en cinq étapes pour hôtels, chauffeurs, cliniques et autres prestataires : type, coordonnées, textes prêts, messages des voyageurs et publication."},
@@ -2598,6 +2600,10 @@ function shqr(){
 
 /* ---------- user manual and privacy page (English and French) ---------- */
 var MAN=[
+ [["Activity log","Journal d’activité"],[
+  ["ul",[["More, Settings, Activity log lists when client files were opened, scans viewed, files exported or shared, and client data copied or deleted. A signed-in staff member is named. The log stays on this phone (last 500 entries), is not part of backups, and the owner can clear it.","Plus, Réglages, Journal d’activité liste quand des dossiers ont été ouverts, des scans consultés, des fichiers exportés ou partagés, et des données client copiées ou supprimées. Un membre du personnel connecté est nommé. Le journal reste sur ce téléphone (500 dernières entrées), ne fait pas partie des sauvegardes, et le propriétaire peut l’effacer."]]]]],
+ [["Backup (one page in Settings)","Sauvegarde (une seule page dans Réglages)"],[
+  ["ul",[["Open More, Settings, Backup. This is the only place for backups: Save a backup (with an optional passphrase), Restore a backup, Check a backup file, Global Visa Cloud, Cloud backup (Firebase) and Move to a new phone.","Ouvrez Plus, Réglages, Sauvegarde. C’est le seul endroit pour les sauvegardes : Enregistrer une sauvegarde (avec phrase secrète facultative), Restaurer une sauvegarde, Vérifier une sauvegarde, Global Visa Cloud, Sauvegarde cloud (Firebase) et Passer à un nouveau téléphone."],["The Backup buttons in Studio, Clients, My data and My file only open this page. The page shows the date of your last backup.","Les boutons Sauvegarde dans Studio, Clients, Mes données et Mon dossier ouvrent seulement cette page. La page indique la date de votre dernière sauvegarde."]]]]],
  [["Install and open the app","Installer et ouvrir l’application"],[
   ["ol",[["Open the app link in Chrome (Android) or Safari (iPhone).","Ouvrez le lien de l’application dans Chrome (Android) ou Safari (iPhone)."],["Android: tap the menu, then Install app. iPhone: tap Share, then Add to Home Screen.","Android : touchez le menu, puis Installer l’application. iPhone : touchez Partager, puis Sur l’écran d’accueil."],["Open it once while online. After that it works without internet.","Ouvrez-la une première fois en ligne. Ensuite elle fonctionne sans internet."]]],
   ["p",["To give the app to someone else, use More, then Share the app. It shows a QR code and a ready-made message.","Pour donner l’application à quelqu’un, utilisez Plus, puis Partager l’application. Vous y trouverez un code QR et un message prêt à envoyer."]]]],
@@ -3537,7 +3543,13 @@ itn();
 
 
 /* ---------- saving files: in the installed app the phone's share sheet is the reliable way out ---------- */
-function saveFile(name,blob){
+function alogAll(){try{var a=JSON.parse(localStorage.getItem("vg-alog")||"[]");return Array.isArray(a)?a:[]}catch(e){return []}}
+function alog(k,id,n){try{var a=alogAll(),l=a[a.length-1],now=Date.now(),sn="";try{sn=staffOn()?String(staffGet().n).slice(0,30):""}catch(e){}
+  id=String(id||"").slice(0,40);
+  if(l&&l.k===k&&l.r===id&&l.s===sn&&now-l.t<6e5&&k!=="export")return;
+  a.push({t:now,k:k,r:id,s:sn,n:String(n||"").slice(0,60)});if(a.length>500)a=a.slice(a.length-500);
+  localStorage.setItem("vg-alog",JSON.stringify(a))}catch(e){}}
+function saveFile(name,blob){alog("export",CV&&CV.mode==="detail"?CV.id:"",name);
   function fallback(){var a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();document.body.removeChild(a);setTimeout(function(){URL.revokeObjectURL(a.href)},1500)}
   if(STAND&&navigator.share&&window.File){
     var f=null;try{f=new File([blob],name,{type:blob.type})}catch(e){}
@@ -4569,7 +4581,7 @@ function crmRender(){
   var box=document.getElementById("crm");if(!box)return;
   box.innerHTML="";
   if(pmOn()){var cs=document.getElementById("clients");if(cs)Array.prototype.forEach.call(cs.children,function(e){if(e.id!=="crm"&&e.tagName!=="INPUT")e.style.display="none"})}
-  if(CV.mode==="detail"&&CV.id)recPush(CV.id);
+  if(CV.mode==="detail"&&CV.id){recPush(CV.id);alog("open",CV.id)}
   if(pmOn()&&CV.mode==="list")return crmMe(box);
   if(CV.mode==="form")return crmForm(box);
   if(CV.mode==="report")return crmReport(box);
@@ -4577,6 +4589,7 @@ function crmRender(){
   if(CV.mode==="import")return crmImport(box);
   if(CV.mode==="team")return crmTeam(box);
   if(CV.mode==="backup")return crmBackupUI(box);
+  if(CV.mode==="alog")return crmALog(box);
   if(CV.mode==="csv")return crmCsv(box);
   if(CV.mode==="owed")return crmOwed(box);
   if(CV.mode==="exp")return crmExpenses(box);
@@ -5083,7 +5096,7 @@ function crmStudio(box){
   var miss=[];if(!AG.biz)miss.push(T("business name","nom de l’entreprise"));if(!AG.name)miss.push(T("your name","votre nom"));if(!AG.ad)miss.push(T("address","adresse"));if(!AG.wa)miss.push("WhatsApp");if(!AG.em)miss.push("e-mail");if(!lgpdf())miss.push("logo");
   e.appendChild(mk("p","m"+(miss.length?" late":""),miss.length?T("Missing in your agency profile: ","Manque dans le profil de l’agence : ")+miss.join(", "):T("Your agency profile is complete.","Le profil de votre agence est complet.")));
   e.appendChild(mk("p","m",T("Prices in your price list: ","Prix dans votre liste : ")+PRICES.length+T(". Receipts, agreements and appointment sheets use your profile and logo.",". Les reçus, contrats et fiches de rendez-vous utilisent votre profil et votre logo.")));
-  tiles(e,[[T("Price list","Liste de prix"),go("prices")],[T("Agency settings","Paramètres de l’agence"),function(){location.hash="settings"}],[T("Backup","Sauvegarde"),go("backup")]].concat([[T("Personal mode (my own visa)","Mode personnel (mon visa)"),function(){pmSet(true)}]]).concat([[T("Buyer guide","Guide acheteur"),go("bg")],[T("Code sales","Ventes de codes"),go("csl")],[T("QR poster","Affiche QR"),go("qrp")],[T("Updates to followers","Messages aux abonnés"),go("bc")],[T("Phone test checklist","Liste de test sur téléphone"),go("ptc")],[T("Cloud backup","Sauvegarde cloud"),go("cloud")],[T("Global Visa Cloud (beta)","Global Visa Cloud (bêta)"),go("gvc")],[T("Data retention","Conservation des données"),go("dret")],[T("Data health","Contrôle des données"),go("health")],[T("Move to a new phone","Passer à un nouveau téléphone"),go("move")]]));
+  tiles(e,[[T("Price list","Liste de prix"),go("prices")],[T("Agency settings","Paramètres de l’agence"),function(){location.hash="settings"}],[T("Backup (in Settings)","Sauvegarde (dans Réglages)"),go("backup")]].concat([[T("Personal mode (my own visa)","Mode personnel (mon visa)"),function(){pmSet(true)}]]).concat([[T("Buyer guide","Guide acheteur"),go("bg")],[T("Code sales","Ventes de codes"),go("csl")],[T("QR poster","Affiche QR"),go("qrp")],[T("Updates to followers","Messages aux abonnés"),go("bc")],[T("Phone test checklist","Liste de test sur téléphone"),go("ptc")],[T("Data retention","Conservation des données"),go("dret")],[T("Data health","Contrôle des données"),go("health")]]));
   /* setup, collapsed */
   var det=document.createElement("details");det.className="dcard";var sm=document.createElement("summary");sm.textContent=T("Agency setup and access","Réglages de l’agence et accès");det.appendChild(sm);
   var inner=document.createElement("div");det.appendChild(inner);profCard(inner);briefCard(inner);voCard(inner);staffCard(inner);inner.appendChild(cbtn(T("Quick tour","Visite rapide"),go("tour")));
@@ -5325,7 +5338,7 @@ function toolsui(){
     var nl=0,nb2=0,lb3=0,ch3=0;try{nl=CL.length;nb2=bkAll().length;lb3=+localStorage.getItem("vg-clients-backup")||0;ch3=+localStorage.getItem("vg-changes")||0}catch(e){}
     mdp((fr?"Sur ce téléphone : ":"On this phone: ")+(pmOn()?(fr?"votre dossier de visa personnel, vos listes et vos réglages.":"your personal visa file, lists and settings."):(fr?nl+" client"+(nl>1?"s":"")+", "+nb2+" réservation"+(nb2>1?"s":"")+", dépenses, tarifs et réglages de l’agence.":nl+" client"+(nl===1?"":"s")+", "+nb2+" booking"+(nb2===1?"":"s")+", expenses, prices and agency settings.")));
     mdp(lb3?(fr?"Dernière sauvegarde : ":"Last backup: ")+cdate(dkey(new Date(lb3)))+" ("+Math.floor((Date.now()-lb3)/864e5)+(fr?" jours). ":" days ago). ")+(ch3?(fr?ch3+" modification"+(ch3>1?"s":"")+" depuis.":ch3+" change"+(ch3===1?"":"s")+" since."):""):(fr?"Vous n’avez pas encore enregistré de sauvegarde.":"You have not saved a backup yet."),lb3&&Math.floor((Date.now()-lb3)/864e5)<14?"":"late");
-    var mr=el("div",undefined,"row");mr.appendChild(btn(fr?"Enregistrer une sauvegarde":"Save a backup",function(){CV.mode="backup";location.hash="clients";try{crmRender()}catch(e){}}));md.appendChild(mr);
+    var mr=el("div",undefined,"row");mr.appendChild(btn(fr?"Ouvrir la sauvegarde":"Open Backup",function(){CV.mode="backup";location.hash="clients";try{crmRender()}catch(e){}}));md.appendChild(mr);
     mdp(fr?"Une sauvegarde contient tout ce que l’application garde sur vos clients, vos réservations et vos réglages. Protégez-la avec une phrase secrète.":"A backup holds everything the app keeps about your clients, bookings and settings. Protect it with a passphrase.","m");
     var dz=el("details","dcard");dz.appendChild(el("summary",fr?"Effacer tout sur ce téléphone":"Erase everything on this phone"));
     dz.appendChild(el("p",fr?"Cela supprime définitivement les clients, les dossiers, les scans, les notes vocales, les réservations, les dépenses, les modèles et tous les réglages de CE téléphone. Votre licence reste activée. Cela ne peut pas être annulé.":"This permanently deletes the clients, files, scans, voice notes, bookings, expenses, templates and all settings on THIS phone. Your licence stays active. It cannot be undone.","m"));
@@ -5405,6 +5418,7 @@ function toolsui(){
      ["phonelock","Phone lock","Verrouillage du téléphone","PIN, fingerprint or face, and lock delays.","Code PIN, empreinte ou visage, et délais de verrouillage.","pin lock wipe erase wrong attempts fingerprint face biometric password security verrou empreinte visage code securite"],
      ["notif","Notifications","Notifications","Reminders for appointments, dates and clients, and the hour they arrive.","Rappels pour les rendez-vous, les dates et les clients, et l’heure à laquelle ils arrivent.","notification reminder alert push time hour quiet night morning rappel alerte heure silence nuit matin"],
      ["backup","Backup","Sauvegarde","Save or restore your data, and the cloud backup.","Enregistrer ou restaurer vos données, et la sauvegarde cloud.","backup restore export cloud save sauvegarde restaurer donnees",function(){CV.mode="backup";location.hash="clients";try{crmRender()}catch(e){}}],
+     ["alog","Activity log","Journal d’activité","Who opened, exported or shared client files and scans on this phone.","Qui a ouvert, exporté ou partagé des dossiers clients et des scans sur ce téléphone.","activity log audit history access who opened viewed exported shared staff journal activite historique acces audit",function(){CV.mode="alog";CV.alMore=false;location.hash="clients";try{crmRender()}catch(e){}}],
      ["mydata","My data","Mes données","What is kept on this phone, your last backup, and erasing everything.","Ce qui est gardé sur ce téléphone, votre dernière sauvegarde, et tout effacer.","my data erase delete wipe everything reset backup export remove mes donnees effacer supprimer tout reinitialiser sauvegarde"],
      ["storage","Storage","Espace utilisé","Space used by scans, voice notes and photos, and automatic clean-up.","Espace pris par les scans, les notes vocales et les photos, et nettoyage automatique.","storage space memory scans voice photos delete clean free auto delete old stockage espace memoire supprimer nettoyer liberer"],
      ["agdef","Agency defaults","Valeurs par défaut de l’agence","Message language, signature, logo on PDFs and traveller-pack sections.","Langue des messages, signature, logo sur les PDF et sections du programme voyageur.","defaults message language signature logo pdf guide sections pack valeurs par defaut langue signature logo sections",null,"agency"],
@@ -7325,14 +7339,14 @@ function meTies(box,me){
     ss.addEventListener("change",sv);ni.addEventListener("change",sv);c.appendChild(d)});
   c.appendChild(sm);up();c.appendChild(mk("p","m",T("General guidance. Proof that looks fake or borrowed can sink an application: use only your own real papers.","Conseil général. Une preuve qui semble fausse ou empruntée peut ruiner une demande : n’utilisez que vos propres vrais papiers.")));box.appendChild(c)}
 function meSafe(box,me){
-  var c=mk("div","dcard");c.appendChild(mk("h4","",T("Keep my file safe","Garder mon dossier en sécurité")));
+  var c=mk("div","dcard");c.setAttribute("data-go","backup");c.appendChild(mk("h4","",T("Keep my file safe","Garder mon dossier en sécurité")));
   c.appendChild(mk("p","m",T("My file lives only on this phone. If the phone is lost, broken or cleared, the file is gone unless you saved a backup. A backup also holds your other files and, if you use the agency side, your clients.","Mon dossier vit seulement sur ce téléphone. Si le téléphone est perdu, cassé ou effacé, le dossier disparaît sauf si vous avez fait une sauvegarde. Une sauvegarde contient aussi vos autres dossiers et, si vous utilisez le côté agence, vos clients.")));
   var b=bkState(),p=mk("p","");p.setAttribute("role","status");
   p.textContent=b.lb?T("Last backup: "+cdate(dkey(new Date(b.lb)))+" ("+b.days+" day"+(b.days===1?"":"s")+" ago) · "+b.chg+" change"+(b.chg===1?"":"s")+" since.","Dernière sauvegarde : "+cdate(dkey(new Date(b.lb)))+" (il y a "+b.days+" jour"+(b.days===1?"":"s")+") · "+b.chg+" modification"+(b.chg===1?"":"s")+" depuis."):T("You have not saved a backup yet.","Vous n’avez pas encore enregistré de sauvegarde.");
   c.appendChild(p);
   var soon=dok(me.trip)&&dleft(me.trip)>=0&&dleft(me.trip)<=7&&(!b.lb||b.chg>0);
   if(soon)c.appendChild(mk("p","","⚠ "+T("Your trip is within 7 days. Save a backup now and keep the file somewhere other than this phone.","Votre voyage est dans moins de 7 jours. Enregistrez une sauvegarde maintenant et gardez le fichier ailleurs que sur ce téléphone.")));
-  var r=mk("div","row");r.appendChild(cbtn(T("Save a backup now","Enregistrer une sauvegarde maintenant"),function(){CV.mode="backup";crmRender();window.scrollTo(0,0)}));
+  var r=mk("div","row");r.appendChild(cbtn(T("Open Backup","Ouvrir la sauvegarde"),function(){CV.mode="backup";crmRender();window.scrollTo(0,0)}));
   if(b.stale)r.appendChild(cbtn(T("Remind me in 3 days","Me le rappeler dans 3 jours"),function(){try{localStorage.setItem("vg-backup-snooze",String(Date.now()+3*864e5))}catch(e){}crmRender()}));
   c.appendChild(r);c.appendChild(mk("p","m",T("Send the backup file to yourself by email or keep it on another device. Protect it with a passphrase and never share it. The app cannot back up by itself.","Envoyez le fichier de sauvegarde par email à vous-même ou gardez-le sur un autre appareil. Protégez-le avec une phrase secrète et ne le partagez jamais. L’application ne peut pas sauvegarder seule.")));box.appendChild(c)}
 function meUpload(box,me){
@@ -8283,9 +8297,7 @@ function crmMe(box){
     sc.appendChild(cbtn(T("Open the scam check","Ouvrir le contrôle anti-arnaque"),function(){window.open(new URL("try.html#scam",location.href).href,"_blank","noopener")}));if(!STORE)box.appendChild(sc);
     var nt=mk("div","dcard");nt.appendChild(mk("h4","",T("My notes","Mes notes")));var ta=mk("textarea");ta.rows=4;ta.maxLength=500;ta.value=me.nt;ta.addEventListener("change",function(){var m=meGet();m.nt=ta.value;meSave(m)});nt.appendChild(ta);box.appendChild(nt);
     box.appendChild(cbtn(T("Delete this file","Supprimer ce dossier"),function(){if(!confirm(T("Delete this file from this phone?","Supprimer ce dossier de ce téléphone ?")))return;try{var ex=mexGet();if(ex.length){var nx=ex.shift();meSave(nx);mexSave(ex)}else localStorage.removeItem("vg-me")}catch(e){}crmRender()},"act danger"))}
-  var bkc=mk("div","dcard");bkc.setAttribute("data-go","backup");bkc.appendChild(mk("h4","",T("Back up my file","Sauvegarder mon dossier")));var lb=0;try{lb=+localStorage.getItem("vg-clients-backup")||0}catch(e){}
-  bkc.appendChild(mk("p","m",lb?T("Last backup: ","Dernière sauvegarde : ")+cdate(dkey(new Date(lb)))+". "+T("Save a new one after big changes.","Faites-en une nouvelle après de gros changements."):T("You have not saved a backup yet. Your file lives only on this phone: if you lose it or clear the app data, the file is lost.","Vous n’avez pas encore sauvegardé. Votre dossier vit uniquement sur ce téléphone : si vous le perdez ou effacez les données de l’application, il est perdu.")));
-  bkc.appendChild(cbtn(T("Back up my file","Sauvegarder mon dossier"),function(){crmBackup()}));box.appendChild(bkc);
+
   var fc=mk("div","dcard");fc.appendChild(mk("h4","",T("Invite a friend","Inviter un ami")));var fcd=licphone().slice(0,3)+"-"+licphone().slice(3);
   fc.appendChild(mk("p","m",T("Your friend code is "+fcd+". When a friend asks for the full app through your link, the code goes in their WhatsApp message. The agency can then thank you. The app cannot track or pay rewards by itself.","Votre code ami est "+fcd+". Quand un ami demande l’application complète via votre lien, le code est ajouté à son message WhatsApp. L’agence peut alors vous remercier. L’application ne peut pas suivre ni payer de récompenses seule.")));
   fc.appendChild(cbtn(T("Share my friend link","Partager mon lien ami"),function(){window.open("https://wa.me/?text="+encodeURIComponent(T("Free daily visa tips, myths and tools: ","Conseils visa gratuits chaque jour, mythes et outils : ")+meFriendLink()),"_blank","noopener")}));if(!STORE)box.appendChild(fc);
@@ -8860,7 +8872,7 @@ function gvcAuto(){clearTimeout(GVC_T);GVC_T=0;if(GVC_RUN||!gvcTok()||gvcLs("vg-
 document.addEventListener("visibilitychange",function(){if(document.visibilityState==="hidden"&&GVC_T)gvcAuto()});
 function gvcErr(j){if(j.status===401)return T("Wrong or expired code, or you are signed out.","Code incorrect ou expiré, ou vous êtes déconnecté.");if(j.status===429)return T("Too many tries. Wait an hour.","Trop d’essais. Attendez une heure.");if(j.status===413)return T("Too much data to upload.","Trop de données à envoyer.");return T("Could not reach the cloud. Check your connection and try again.","Impossible de joindre le cloud. Vérifiez votre connexion et réessayez.")}
 function crmGvc(box){
-  box.appendChild(cbtn("← Studio",function(){CV.mode="studio";crmRender()}));
+  box.appendChild(cbtn("← "+T("Backup","Sauvegarde"),function(){CV.mode="backup";crmRender()}));
   box.appendChild(mk("h3","",T("Global Visa Cloud (beta)","Global Visa Cloud (bêta)")));
   box.appendChild(mk("p","m",T("Sign in with your email to keep a backup copy of your clients and agency settings online, and to restore them on a new phone. This is a test version. Keep making your usual backups too.","Connectez-vous avec votre e-mail pour garder une copie de vos clients et réglages d’agence en ligne, et les restaurer sur un nouveau téléphone. Ceci est une version de test. Continuez vos sauvegardes habituelles.")));
   box.appendChild(mk("p","m",T("With the app lock and encryption switched on, your client data is uploaded encrypted. Without it, the server can read what you upload, unless you turn on Backup encryption after signing in. Your clients’ details are your responsibility: tell them you keep a cloud copy.","Avec le verrouillage et le chiffrement activés, vos données clients sont envoyées chiffrées. Sans cela, le serveur peut lire ce que vous envoyez, sauf si vous activez le chiffrement des sauvegardes après connexion. Les informations de vos clients sont sous votre responsabilité : dites-leur que vous gardez une copie cloud.")));
@@ -9050,7 +9062,7 @@ function crmActions(box,items){
   var def=["studio","qadd","search","cal","add","today"],fav=(favGet()||def).filter(function(id){return items.some(function(i){return i.id===id})});
   var byId={};items.forEach(function(i){byId[i.id]=i});
   var top=mk("div","row tiles");fav.forEach(function(id){top.appendChild(cbtn(byId[id].t,byId[id].f))});box.appendChild(top);
-  var groups=[["g1",T("Clients and daily work","Clients et travail du jour"),["studio","qadd","search","cal","add","today","wait"]],["g2",T("Backup and spreadsheets","Sauvegarde et tableurs"),["bkup","bkres","bkchk","csvx","csvi","intake"]],["g3",T("Money","Argent"),["dash","report","owed","exp","prices"]],["g4",T("Team and growth","Équipe et croissance"),["team","staff","src"]]];
+  var groups=[["g1",T("Clients and daily work","Clients et travail du jour"),["studio","qadd","search","cal","add","today","wait"]],["g2",T("Backup and spreadsheets","Sauvegarde et tableurs"),["bkup","csvx","csvi","intake"]],["g3",T("Money","Argent"),["dash","report","owed","exp","prices"]],["g4",T("Team and growth","Équipe et croissance"),["team","staff","src"]]];
   var open=grpOpen();
   groups.forEach(function(g){var its=g[2].filter(function(id){return byId[id]&&fav.indexOf(id)<0});if(!its.length)return;
     var d=mk("details");d.className="grp";d.open=open.indexOf("all")>=0||open.indexOf(g[0])>=0;d.style.margin="8px 0";
@@ -9082,8 +9094,23 @@ function bkSummary(box,o){
   rows.push(T("Nothing was changed on this phone.","Rien n’a été modifié sur ce téléphone."));
   rows.forEach(function(r){box.appendChild(mk("p","",r))});
 }
+function crmALog(box){
+  box.appendChild(cbtn("← "+T("Settings","Réglages"),function(){CV.mode="list";location.hash="hub";try{crmRender()}catch(e){}}));
+  box.appendChild(mk("h2","",T("Activity log","Journal d’activité")));
+  box.appendChild(mk("p","m",T("A list of when client files were opened, scans were viewed, files were exported or shared, and data was copied or deleted on this phone. When a staff member is signed in, their name is shown. It is kept only on this phone (last 500 entries) and is not part of backups. Someone with full access to the phone could clear it, so it is a help, not proof.","La liste des moments où des dossiers clients ont été ouverts, des scans consultés, des fichiers exportés ou partagés, et des données copiées ou supprimées sur ce téléphone. Quand un membre du personnel est connecté, son nom apparaît. Elle reste seulement sur ce téléphone (500 dernières entrées) et ne fait pas partie des sauvegardes. Une personne ayant un accès complet au téléphone peut l’effacer : c’est une aide, pas une preuve.")));
+  var a=alogAll().slice().reverse(),KL={open:["Opened client file","Dossier client ouvert"],scan:["Viewed a scan","Scan consulté"],export:["Exported or shared a file","Fichier exporté ou partagé"],copy:["Copied client data","Données client copiées"],delete:["Deleted a client","Client supprimé"]};
+  if(!a.length){box.appendChild(mk("p","m",T("Nothing recorded yet.","Rien d’enregistré pour l’instant.")));return}
+  var lim=CV.alMore?500:100;
+  a.slice(0,lim).forEach(function(x){var d=new Date(x.t),c=x.r?findC(x.r):null,kl=KL[x.k]||[x.k,x.k];
+    var w=mk("div","dcard");
+    w.appendChild(mk("p","",T(kl[0],kl[1])+(x.k==="export"&&x.n?": "+x.n:"")+(x.k==="scan"&&x.n?": "+x.n:"")));
+    w.appendChild(mk("p","m",cdate(dkey(d))+" "+("0"+d.getHours()).slice(-2)+":"+("0"+d.getMinutes()).slice(-2)+(x.r?" · "+(c?(c.name||T("Client","Client")):T("(file no longer on this phone)","(dossier absent de ce téléphone)")):"")+" · "+(x.s?T("by ","par ")+x.s:T("owner","propriétaire"))));
+    box.appendChild(w)});
+  if(a.length>100&&!CV.alMore)box.appendChild(cbtn(T("Show all "+a.length,"Tout afficher ("+a.length+")"),function(){CV.alMore=true;crmRender()}));
+  if(!staffOn())box.appendChild(cbtn(T("Clear the log","Effacer le journal"),function(){if(confirm(T("Clear the activity log on this phone?","Effacer le journal d’activité de ce téléphone ?"))){try{localStorage.removeItem("vg-alog")}catch(e){}CV.alMore=false;crmRender()}},"act danger"));
+}
 function crmBkChk(box){
-  box.appendChild(cbtn("← "+T("Clients","Clients"),function(){CV.mode="list";crmRender()}));
+  box.appendChild(cbtn("← "+T("Backup","Sauvegarde"),function(){CV.mode="backup";crmRender()}));
   box.appendChild(mk("h3","",T("Check a backup file","Vérifier un fichier de sauvegarde")));
   box.appendChild(mk("p","m",T("Choose a backup file you saved. The app reads it and tells you whether it is complete and how it compares with this phone. It does not restore anything and changes nothing. If it is protected, you will be asked for the passphrase.","Choisissez un fichier de sauvegarde enregistré. L’application le lit et vous dit s’il est complet et comment il se compare à ce téléphone. Elle ne restaure rien et ne modifie rien. S’il est protégé, la phrase secrète vous sera demandée.")));
   var out=mk("div"),fi=mk("input");fi.type="file";fi.accept=".json,application/json";fi.style.display="none";
@@ -9995,7 +10022,7 @@ function interviewPdf(c,lang){
 }
 function moveCounts(){var r=0;CL.forEach(function(c){r+=(c.pays||[]).length});return [[T("Clients","Clients"),CL.length],[T("Receipts and invoices","Reçus et factures"),r],[T("Expenses","Dépenses"),(typeof EX!=="undefined"?EX.length:0)],[T("Price list lines","Lignes de la liste de prix"),PRICES.length],[T("Original documents held","Originaux gardés"),heldCount()],[T("Tags in use","Étiquettes utilisées"),tagAll().length]]}
 function crmMove(box){
-  box.appendChild(cbtn("← Studio",function(){CV.mode="studio";crmRender()}));
+  box.appendChild(cbtn("← "+T("Backup","Sauvegarde"),function(){CV.mode="backup";crmRender()}));
   box.appendChild(mk("h3","",T("Move to a new phone","Passer à un nouveau téléphone")));
   box.appendChild(mk("p","m",T("Four steps. Do not erase the old phone until step 3 says everything is there.","Quatre étapes. N’effacez pas l’ancien téléphone avant que l’étape 3 confirme que tout est là.")));
   var d1=mk("div","dcard");d1.appendChild(mk("h4","",T("1. Old phone: save a backup","1. Ancien téléphone : enregistrer une sauvegarde")));box.appendChild(d1);
@@ -10003,7 +10030,7 @@ function crmMove(box){
   d1.appendChild(mk("p","m",T("Write these numbers down. Protect the backup with a passphrase, then send the file to yourself (WhatsApp, email or a cloud drive).","Notez ces chiffres. Protégez la sauvegarde avec une phrase secrète, puis envoyez-vous le fichier (WhatsApp, e-mail ou espace cloud).")));
   d1.appendChild(cbtn(T("Save a protected backup","Enregistrer une sauvegarde protégée"),crmBackup));
   var d2=mk("div","dcard");d2.appendChild(mk("h4","",T("2. New phone: open the app and restore","2. Nouveau téléphone : ouvrir l’application et restaurer")));box.appendChild(d2);
-  d2.appendChild(mk("p","m",T("Open this address on the new phone, install the app, then in Clients tap Restore backup and choose the file.","Ouvrez cette adresse sur le nouveau téléphone, installez l’application, puis dans Clients touchez Restaurer une sauvegarde et choisissez le fichier.")));
+  d2.appendChild(mk("p","m",T("Open this address on the new phone, install the app, then open More, Settings, Backup, tap Restore a backup and choose the file.","Ouvrez cette adresse sur le nouveau téléphone, installez l’application, puis dans Clients touchez Restaurer une sauvegarde et choisissez le fichier.")));
   var u=location.origin+location.pathname.replace(/[^\/]*$/,"");d2.appendChild(mk("p","m",u));
   d2.appendChild(cbtn(T("Copy the address","Copier l’adresse"),function(){try{navigator.clipboard.writeText(u);alert(T("Copied.","Copié."))}catch(e){}}));
   d2.appendChild(cbtn(T("Restore a backup (on the new phone)","Restaurer une sauvegarde (sur le nouveau téléphone)"),function(){document.getElementById("crmfile").click()}));
@@ -10270,7 +10297,7 @@ function cmpAlerts(c,r){
 /* data requests log */
 function drAll(){try{var a=JSON.parse(localStorage.getItem("vg-dr")||"[]");return Array.isArray(a)?a:[]}catch(e){return []}}
 function drClean(a){return (Array.isArray(a)?a:[]).filter(function(x){return x&&dok(x.d)&&(x.k==="copy"||x.k==="delete")}).slice(-500).map(function(x){return {d:x.d,k:x.k,r:typeof x.r==="string"?x.r.slice(0,40):""}})}
-function drLog(k,id){var a=drAll();a.push({d:dkey(new Date()),k:k,r:String(id||"").slice(0,40)});try{localStorage.setItem("vg-dr",JSON.stringify(drClean(a)));localStorage.setItem("vg-changes",String((+localStorage.getItem("vg-changes")||0)+1))}catch(e){}}
+function drLog(k,id){alog(k==="delete"?"delete":"copy",id);var a=drAll();a.push({d:dkey(new Date()),k:k,r:String(id||"").slice(0,40)});try{localStorage.setItem("vg-dr",JSON.stringify(drClean(a)));localStorage.setItem("vg-changes",String((+localStorage.getItem("vg-changes")||0)+1))}catch(e){}}
 /* data copy */
 function dcObj(c){
   var o=JSON.parse(JSON.stringify(c));(o.pays||[]).forEach(function(p){delete p.ag});
@@ -12179,7 +12206,7 @@ function cloudRestore(say){
 }
 function cloudAgo(t){if(!t)return T("never","jamais");var d=Math.floor((Date.now()-t)/86400000);return d<=0?T("today","aujourd’hui"):T(d+" day"+(d===1?"":"s")+" ago","il y a "+d+" jour"+(d===1?"":"s"))}
 function crmCloud(box){
-  box.appendChild(cbtn("← Studio",function(){CV.mode="studio";crmRender()}));
+  box.appendChild(cbtn("← "+T("Backup","Sauvegarde"),function(){CV.mode="backup";crmRender()}));
   box.appendChild(mk("h3","",T("Cloud backup (Firebase)","Sauvegarde dans le cloud (Firebase)")));
   box.appendChild(mk("p","m",T("Keep an encrypted copy of your agency data in your own Firebase project, and restore it on another phone. Your data is scrambled with your passphrase on the phone before it is sent, so the cloud only holds unreadable text. This is a backup, not live sharing: the last upload wins.","Gardez une copie chiffrée des données de votre agence dans votre propre projet Firebase, et restaurez-la sur un autre téléphone. Vos données sont brouillées avec votre phrase secrète sur le téléphone avant l’envoi : le cloud ne contient que du texte illisible. C’est une sauvegarde, pas un partage en direct : le dernier envoi l’emporte.")));
   var msg=mk("p","m","");msg.setAttribute("role","status");msg.id="cloudmsg";
@@ -12409,9 +12436,7 @@ function crmList(box){
    {id:"add",t:T("+ Add client","+ Ajouter un client"),f:function(){CV.mode="form";CV.id=null;crmRender();window.scrollTo(0,0)}},
    {id:"today",t:T("Today’s messages","Messages du jour")+(tn?" ("+tn+")":""),f:function(){CV.mode="today";crmRender()}},
    {id:"wait",t:T("Waiting for the client","En attente du client"),f:function(){CV.mode="wait";crmRender()},o:1},
-   {id:"bkup",t:T("Save backup","Enregistrer une sauvegarde"),f:crmBackup,o:1},
-   {id:"bkres",t:T("Restore backup","Restaurer une sauvegarde"),f:function(){document.getElementById("crmfile").click()},o:1},
-   {id:"bkchk",t:T("Check a backup file","Vérifier une sauvegarde"),f:function(){CV.mode="bkchk";crmRender()},o:1},
+   {id:"bkup",t:T("Backup","Sauvegarde"),f:crmBackup,o:1},
    {id:"csvx",t:T("Export spreadsheet","Exporter en tableur"),f:ccsv,o:1},
    {id:"csvi",t:T("Import spreadsheet","Importer un tableur"),f:function(){CV.csv=null;CV.mode="csv";crmRender()},o:1},
    {id:"intake",t:T("Client intake","Fiche client"),f:function(){CV.mode="import";crmRender()},o:1},
@@ -12789,6 +12814,7 @@ function scanPdf(a){
 }
 var SURLS=[];
 function sview(r){
+  alog("scan",CV&&CV.mode==="detail"?CV.id:"",r&&r.label);
   var ov=mk("div","sov"),im=mk("img"),u=URL.createObjectURL(r.blob);im.src=u;im.alt=r.label;
   var bt=cbtn(T("Close","Fermer"),function(){document.body.removeChild(ov);URL.revokeObjectURL(u)});
   ov.setAttribute("role","dialog");ov.setAttribute("aria-label",r.label);ov.appendChild(bt);ov.appendChild(im);document.body.appendChild(ov);bt.focus();
@@ -12978,8 +13004,13 @@ function crmBackupObj(){return {app:"visa-guide-clients",version:1,exported:new 
 function crmBackupDone(){try{localStorage.setItem("vg-clients-backup",String(Date.now()));localStorage.setItem("vg-changes","0");localStorage.removeItem("vg-backup-snooze")}catch(e){}}
 function crmBackup(){CV.mode="backup";crmRender();window.scrollTo(0,0)}
 function crmBackupUI(box){
-  box.appendChild(cbtn("← "+T("Clients","Clients"),function(){CV.mode="list";crmRender()}));
-  box.appendChild(mk("h3","",T("Save a backup","Enregistrer une sauvegarde")));
+  box.appendChild(cbtn("← "+T("Settings","Réglages"),function(){CV.mode="list";location.hash="hub";try{crmRender()}catch(e){}}));
+  box.appendChild(mk("h2","",T("Backup","Sauvegarde")));
+  box.appendChild(mk("p","m",T("Everything about backing up and restoring is on this page: save a file, restore one, check one, the online copies, and moving to a new phone.","Tout ce qui concerne la sauvegarde et la restauration est sur cette page : enregistrer un fichier, en restaurer un, en vérifier un, les copies en ligne et le passage à un nouveau téléphone.")));
+  var bs0=bkState(),st0=mk("p",bs0.stale?"late":"");st0.setAttribute("role","status");
+  st0.textContent=bs0.lb?T("Last backup: "+cdate(dkey(new Date(bs0.lb)))+" ("+bs0.days+" day"+(bs0.days===1?"":"s")+" ago) · "+bs0.chg+" change"+(bs0.chg===1?"":"s")+" since.","Dernière sauvegarde : "+cdate(dkey(new Date(bs0.lb)))+" (il y a "+bs0.days+" jour"+(bs0.days===1?"":"s")+") · "+bs0.chg+" modification"+(bs0.chg===1?"":"s")+" depuis."):T("You have not saved a backup yet.","Vous n’avez pas encore enregistré de sauvegarde.");
+  box.appendChild(st0);
+  box.appendChild(mk("h3","",T("1. Save a backup","1. Enregistrer une sauvegarde")));
   box.appendChild(mk("p","m",T("A backup is a file with your client list. Protect it with a passphrase so that nobody else can read it. If you forget the passphrase, the backup cannot be opened. Scans are not included.","Une sauvegarde est un fichier avec votre liste de clients. Protégez-la avec une phrase secrète pour que personne d’autre ne puisse la lire. Si vous oubliez la phrase secrète, la sauvegarde ne peut pas être ouverte. Les scans ne sont pas inclus.")));
   var msg=mk("p","m");msg.setAttribute("role","status");
   function plain(){
@@ -13004,6 +13035,17 @@ function crmBackupUI(box){
     var r3=mk("div","row");r3.appendChild(cbtn(T("Save backup","Enregistrer une sauvegarde"),plain));box.appendChild(r3);
   }
   box.appendChild(msg);
+  var rs=mk("div","dcard");rs.appendChild(mk("h4","",T("2. Restore or check a backup","2. Restaurer ou vérifier une sauvegarde")));
+  rs.appendChild(mk("p","m",T("Restore replaces the data on this phone with the backup file. Check only reads a file and tells you what is in it.","Restaurer remplace les données de ce téléphone par le fichier de sauvegarde. Vérifier lit seulement un fichier et vous dit ce qu’il contient.")));
+  var rr=mk("div","row");rr.appendChild(cbtn(T("Restore a backup","Restaurer une sauvegarde"),function(){document.getElementById("crmfile").click()}));
+  rr.appendChild(cbtn(T("Check a backup file","Vérifier une sauvegarde"),function(){CV.mode="bkchk";crmRender();window.scrollTo(0,0)}));rs.appendChild(rr);box.appendChild(rs);
+  var cl=mk("div","dcard");cl.appendChild(mk("h4","",T("3. Online copies (optional)","3. Copies en ligne (facultatif)")));
+  cl.appendChild(mk("p","m",T("An encrypted copy kept online, to restore on another phone. It does not replace a saved file.","Une copie chiffrée gardée en ligne, à restaurer sur un autre téléphone. Elle ne remplace pas un fichier enregistré.")));
+  var cr=mk("div","row");cr.appendChild(cbtn(T("Global Visa Cloud (beta)","Global Visa Cloud (bêta)"),function(){CV.mode="gvc";crmRender();window.scrollTo(0,0)}));
+  cr.appendChild(cbtn(T("Cloud backup (Firebase)","Sauvegarde dans le cloud (Firebase)"),function(){CV.mode="cloud";crmRender();window.scrollTo(0,0)}));cl.appendChild(cr);box.appendChild(cl);
+  var mv=mk("div","dcard");mv.appendChild(mk("h4","",T("4. Change phone","4. Changer de téléphone")));
+  mv.appendChild(mk("p","m",T("Step by step: save here, open the app on the new phone, restore, then check the numbers.","Pas à pas : enregistrez ici, ouvrez l’application sur le nouveau téléphone, restaurez, puis vérifiez les chiffres.")));
+  mv.appendChild(cbtn(T("Move to a new phone","Passer à un nouveau téléphone"),function(){CV.mode="move";crmRender();window.scrollTo(0,0)}));box.appendChild(mv);
 }
 function crmClean(c){
   function str(v,n){return typeof v==="string"?v.slice(0,n):""}
