@@ -1486,7 +1486,7 @@ var LICS={
   wam:"Hello, I want to activate Global Visa. My phone code is {c}.",ph:"Paste your activation code here",try:"Try the free visa corner first",go:"Activate",
   e_fmt:"That is not an activation code. Check that you pasted the whole code.",e_sig:"That code is not valid.",e_dev:"That code was made for another phone. Send us the phone code shown above.",
   e_err:"This browser cannot check codes. Open the app from its web address (https) and try again.",e_old:"That code has already ended.",e_same:"That code is already in use.",
-  e_short:"You already have a licence that lasts longer than that code.",ok:"Activated. Thank you!",
+  e_short:"You already have a licence that lasts longer than that code.",e_noacc:"This code changes a running licence, and this phone has none to change. Send us your phone code to get a new activation code.",ok:"Activated. Thank you!",
   h:"Licence",s_none:"Not activated.",s_ok:"Active until {d} ({n}).",s_life:"Active: lifetime.",s_exp:"Ended on {d}.",
   d1:"1 day left",dn:"{n} days left",d0:"less than 1 hour left",h1:"1 hour left",hn:"{n} hours left",bar:"Your licence ends soon: {n}. Open More, then Licence, to renew.",
   ren:"To renew, send us your phone code and paste the new activation code below.",nt:"The licence is checked on this phone. You do not need internet. It works only with the phone code shown above, so if you clear the app data on this phone the code changes and you will need a new activation code."},
@@ -1495,7 +1495,7 @@ var LICS={
   wam:"Bonjour, je veux activer Global Visa. Le code de mon téléphone est {c}.",ph:"Collez ici votre code d’activation",try:"Essayer d’abord le coin visa gratuit",go:"Activer",
   e_fmt:"Ce n’est pas un code d’activation. Vérifiez que vous avez collé le code en entier.",e_sig:"Ce code n’est pas valide.",e_dev:"Ce code a été fait pour un autre téléphone. Envoyez-nous le code du téléphone affiché ci-dessus.",
   e_err:"Ce navigateur ne peut pas vérifier les codes. Ouvrez l’application depuis son adresse web (https) et réessayez.",e_old:"Ce code est déjà terminé.",e_same:"Ce code est déjà utilisé.",
-  e_short:"Vous avez déjà une licence qui dure plus longtemps que ce code.",ok:"Activé. Merci !",
+  e_short:"Vous avez déjà une licence qui dure plus longtemps que ce code.",e_noacc:"Ce code modifie une licence en cours, et ce téléphone n’en a pas. Envoyez-nous le code de votre téléphone pour recevoir un nouveau code d’activation.",ok:"Activé. Merci !",
   h:"Licence",s_none:"Non activée.",s_ok:"Active jusqu’au {d} ({n}).",s_life:"Active : à vie.",s_exp:"Terminée le {d}.",
   d1:"1 jour restant",dn:"{n} jours restants",d0:"moins de 1 heure restante",h1:"1 heure restante",hn:"{n} heures restantes",bar:"Votre licence se termine bientôt : {n}. Ouvrez Plus, puis Licence, pour la renouveler.",
   ren:"Pour renouveler, envoyez-nous le code de votre téléphone et collez ci-dessous le nouveau code d’activation.",nt:"La licence est vérifiée sur ce téléphone. Vous n’avez pas besoin d’internet. Elle ne fonctionne qu’avec le code du téléphone affiché ci-dessus : si vous effacez les données de l’application sur ce téléphone, le code change et il faudra un nouveau code d’activation."}
@@ -1517,7 +1517,7 @@ function licparse(code){
   code=String(code||"").replace(/\s+/g,"");
   var u;
   try{u=licb64(code)}catch(e){return Promise.resolve({ok:false,r:"fmt"})}
-  if(!/^[A-Za-z0-9_-]+$/.test(code)||(u.length!==74&&u.length!==75))return Promise.resolve({ok:false,r:"fmt"});
+  if(!/^[A-Za-z0-9_-]+$/.test(code)||(u.length!==74&&u.length!==75&&u.length!==76))return Promise.resolve({ok:false,r:"fmt"});
   if(!(window.crypto&&crypto.subtle))return Promise.resolve({ok:false,r:"err"});
   var n=u.length-64,data=u.slice(0,n),sig=u.slice(n),dev="";
   for(var i=0;i<6;i++)dev+=String.fromCharCode(data[i]);
@@ -1526,6 +1526,7 @@ function licparse(code){
   }).then(function(ok){
     if(!ok)return {ok:false,r:"sig"};
     if(dev.toLowerCase()!==licphone().toLowerCase())return {ok:false,r:"dev"};
+    if(n===12){var an=(data[8]<<8)|data[9],au=data[10],ao=data[11];if(!(an>=1)||(au!==1&&au!==2&&au!==3)||(ao!==1&&ao!==2&&ao!==3)||(au===3&&an>3650))return {ok:false,r:"fmt"};return {ok:true,adj:true,n:an,unit:au,op:ao}}
     var unit=n===11?data[10]:0;
     if(n===11&&unit!==1&&unit!==2)return {ok:false,r:"fmt"};
     return {ok:true,day:(data[6]<<8)|data[7],days:(data[8]<<8)|data[9],unit:unit,life:(n===10&&((data[8]<<8)|data[9])===65535)};
@@ -1542,27 +1543,43 @@ function licverify(){
   if(!l||!l.c){LICST={s:"none"};licui();return Promise.resolve()}
   return licparse(l.c).then(function(p){
     if(!p.ok){LICST=p.r==="err"?{s:"err"}:{s:"bad"};licui();return}
-    var exp=licexp(p,+l.at||0),n=licnow();
+    var exp=l.a?(+l.x||0):licexp(p,+l.at||0),n=licnow();
     if(+l.x!==exp){l.x=exp;try{localStorage.setItem("vg-lic",JSON.stringify(l))}catch(e){}}
     LICST=(exp&&n>=exp)?{s:"expired",exp:exp}:{s:"ok",exp:exp,life:!exp};
     licui();
   });
 }
+/* codes that change a running licence: take time off, set the time left, or end it now. Each such code works once. */
+function licadj(p,code,old,msg,T,done){
+  var u=(old&&old.u)||[];
+  if(u.indexOf(code)>=0){msg.textContent=T.e_same;return}
+  var now=licnow(),ms=p.n*(p.unit===1?6e4:p.unit===2?36e5:864e5),run=(LICST.s==="ok"&&!LICST.life)?LICST.exp:0,x;
+  if(p.op===1){if(!run){msg.textContent=T.e_noacc;return}x=run-ms}
+  else if(p.op===2)x=now+ms;
+  else x=now;
+  if(x<now)x=now;
+  u=u.concat([code]).slice(-30);
+  try{localStorage.setItem("vg-lic",JSON.stringify({c:(old&&old.c&&p.op===1)?old.c:code,at:(old&&old.at)||Date.now(),x:x,a:1,u:u}))}catch(e){}
+  if(x<=now){LICST={s:"expired",exp:x};msg.textContent=T.s_exp.replace("{d}",licdate(x))}
+  else{LICST={s:"ok",exp:x,life:false};msg.textContent=T.ok;msg.className="licm okm";if(done)done()}
+  licui();licreport(true);
+}
 function licactivate(raw,msg,done){
   var T=lict();msg.className="licm";msg.textContent="";
-  licparse(raw).then(function(p){
+  return licparse(raw).then(function(p){
     if(!p.ok){msg.textContent=T["e_"+p.r]||T.e_fmt;return}
     var old=null;try{old=JSON.parse(localStorage.getItem("vg-lic")||"null")}catch(e){}
     var code=String(raw).replace(/\s+/g,"");
     if(old&&old.c===code){msg.textContent=T.e_same;return}
+    if(p.adj){licadj(p,code,old,msg,T,done);return}
     var at=Date.now(),exp=licexp(p,at),n=licnow();
     if(exp&&n>=exp){msg.textContent=T.e_old;return}
     if(LICST.s==="ok"&&(LICST.life||(exp&&LICST.exp>=exp))){msg.textContent=T.e_short;return}
-    try{localStorage.setItem("vg-lic",JSON.stringify({c:code,at:at,x:exp}))}catch(e){}
+    try{localStorage.setItem("vg-lic",JSON.stringify({c:code,at:at,x:exp,u:((old&&old.u)||[]).concat([code]).slice(-30)}))}catch(e){}
     LICST={s:"ok",exp:exp,life:!exp};
     msg.textContent=T.ok;msg.className="licm okm";
     if(done)done();
-    licui();
+    licui();licreport(true);
   });
 }
 function licdate(exp){return new Date(exp).toLocaleDateString(LOC(),{timeZone:"UTC",day:"numeric",month:"long",year:"numeric"})}
@@ -1572,13 +1589,26 @@ function licleft(exp){
   var d=Math.ceil(rem/864e5);
   return d===1?T.d1:T.dn.replace("{n}",d);
 }
+var APPN="266";
+/* tells your worker this phone's code, licence kind, end date and app version, so you can see the time left. Only when a licence exists and the phone is online. */
+function licreport(force){
+  if(STORE||!navigator.onLine||typeof PUSHURL==="undefined")return;
+  var l=null;try{l=JSON.parse(localStorage.getItem("vg-lic")||"null")}catch(e){}
+  if(!l||!l.c)return;
+  var k=LICST.s==="ok"?(LICST.life?"life":"paid"):LICST.s==="expired"?"expired":"";if(!k)return;
+  var e=k==="life"?0:(+LICST.exp||0),sig=k+"|"+e,last="",now=Date.now();
+  try{last=localStorage.getItem("vg-licrep")||""}catch(x){}
+  var q=last.split("|");
+  if(!force&&q[0]+"|"+q[1]===sig&&now-(+q[2]||0)<216e5)return;
+  try{fetch(PUSHURL+"/lic/rep",{method:"POST",headers:{"content-type":"text/plain"},body:JSON.stringify({d:licphone().toLowerCase(),k:k,e:e,v:"r"+APPN}),credentials:"omit",referrerPolicy:"no-referrer"}).then(function(r){return r.json()}).then(function(j){if(j&&j.ok)try{localStorage.setItem("vg-licrep",sig+"|"+now)}catch(x){}}).catch(function(){})}catch(x){}
+}
 var LICPULL=null,LICPT=0,LICPB=false,LICAPI="https://visa-pay.goldengatesbuea.workers.dev";
 var LICP={en:{pt:"Your activation code has arrived",pp:"Payment received",pn:"It was made for this phone. Tap Activate now to use it.",ppn:"Your code is being prepared. This screen updates by itself.",pa:"Activate now"},
  fr:{pt:"Votre code d’activation est arrivé",pp:"Paiement reçu",pn:"Il a été créé pour ce téléphone. Touchez Activer maintenant pour l’utiliser.",ppn:"Votre code est en préparation. Cet écran se met à jour tout seul.",pa:"Activer maintenant"}};
 function licpshow(){
   var T=LICP[L==="fr"?"fr":"en"],P=LICPULL,cur=null;
   try{cur=JSON.parse(localStorage.getItem("vg-lic")||"null")}catch(e){}
-  if(P&&P.s==="issued"&&cur&&cur.c===P.c)P=null;
+  if(P&&P.s==="issued"&&cur&&(cur.c===P.c||(cur.u&&cur.u.indexOf(P.c)>=0)))P=null;
   var xs=document.querySelectorAll(".lpull");
   for(var i=0;i<xs.length;i++){
     var x=xs[i];x.style.display=P?"block":"none";if(!P)continue;
@@ -1603,6 +1633,26 @@ function licpull(force){
     }
     LICPULL=o.status==="paid"?{id:id,s:"paid"}:null;
   }).catch(function(){}).then(function(){clearTimeout(tm);LICPB=false;licpshow()});
+}
+var LICQT=0,LICQB=false;
+/* codes the seller sent from the generator (Send to customer's app): asked for by phone code, each applied once, oldest first */
+function licqpull(force){
+  if(STORE||LICQB||!navigator.onLine||typeof PUSHURL==="undefined")return;
+  var now=Date.now();if(!force&&now-LICQT<(LICST.s==="ok"?600000:120000))return;
+  LICQT=now;LICQB=true;
+  var ctl=window.AbortController?new AbortController():null,tm=setTimeout(function(){if(ctl)ctl.abort()},10000);
+  fetch(PUSHURL+"/lic/get",{method:"POST",headers:{"content-type":"text/plain"},body:JSON.stringify({d:licphone().toLowerCase()}),credentials:"omit",referrerPolicy:"no-referrer",signal:ctl?ctl.signal:undefined}).then(function(r){return r.ok?r.json():null}).then(function(j){
+    if(!j||!j.ok||!Array.isArray(j.c))return;
+    var list=j.c.filter(function(c){return typeof c==="string"&&c.length<200}).slice(0,5),i=0;
+    function next(){
+      if(i>=list.length)return;
+      var c=String(list[i++]).replace(/\s+/g,""),cur=null;
+      try{cur=JSON.parse(localStorage.getItem("vg-lic")||"null")}catch(e){}
+      if(cur&&(cur.c===c||(cur.u&&cur.u.indexOf(c)>=0)))return next();
+      return licactivate(c,document.createElement("div"),null).then(next,next);
+    }
+    return next();
+  }).catch(function(){}).then(function(){clearTimeout(tm);LICQB=false});
 }
 function licform(box){
   var h=document.createElement("div");h.className="licf";
@@ -1679,11 +1729,14 @@ function licui(){
 }
 licverify();
 setInterval(licverify,60000);
-document.addEventListener("visibilitychange",function(){if(!document.hidden){licverify();licpull(true)}});
+document.addEventListener("visibilitychange",function(){if(!document.hidden){licverify();licpull(true);setTimeout(licreport,2500);setTimeout(function(){licqpull(true)},1500)}});
+setTimeout(licreport,6000);
+setTimeout(function(){licqpull(true)},7000);
 setInterval(function(){
   if(document.hidden)return;
   var sec=document.getElementById("licence");
   if(LICST.s!=="ok"||(sec&&sec.offsetParent))licpull(false);
+  licqpull(false);
 },20000);
 var AG={};try{AG=JSON.parse(localStorage.getItem("vg-agency")||"{}")||{}}catch(e){AG={}}
 var LG=null;try{LG=JSON.parse(localStorage.getItem("vg-logo")||"null")}catch(e){}
@@ -2256,6 +2309,8 @@ function crmPlaces(box){
 
 /* ---------- what's new: a banner for updates; add a line to NEWS and raise the service worker VERSION ---------- */
 var NEWS=[
+ {id:"2026-12-14x",en:"New: the seller can now send an activation code straight to a customer\u2019s app from the private generator. The app picks it up by itself within minutes and applies it, with no copying and pasting.",fr:"Nouveau : le vendeur peut maintenant envoyer un code d\u2019activation directement dans l\u2019application du client depuis le g\u00e9n\u00e9rateur priv\u00e9. L\u2019application le r\u00e9cup\u00e8re toute seule en quelques minutes et l\u2019applique, sans copier-coller."},
+ {id:"2026-12-14w",en:"New: licence codes can now take time off, set the time left or end a licence, and the app tells your service how much time a licence has left (only the phone code, licence type, end date and app number).",fr:"Nouveau : les codes de licence peuvent retirer du temps, fixer le temps restant ou terminer une licence, et l’application indique à votre service le temps restant d’une licence (seulement le code du téléphone, le type de licence, la date de fin et le numéro de l’application)."},
  {id:"2026-12-14v",en:"New: Studio, Set up my provider page. A five-step guide for hotels, drivers, clinics and other providers: type, details, ready texts, traveller messages and publishing.",fr:"Nouveau : Studio, Configurer ma page de prestataire. Un guide en cinq étapes pour hôtels, chauffeurs, cliniques et autres prestataires : type, coordonnées, textes prêts, messages des voyageurs et publication."},
  {id:"2026-12-14u",en:"New on the personal side: My messages with providers, so travellers find all their conversations in one place and see when someone has replied.",fr:"Nouveau côté personnel : Mes messages avec les prestataires, pour retrouver toutes ses conversations au même endroit et voir quand quelqu’un a répondu."},
  {id:"2026-12-14t",en:"New in each client: Sponsor abroad. Keep the sponsor’s details, tick their documents, ask for what is missing on WhatsApp and make a draft sponsor letter in PDF.",fr:"Nouveau dans chaque client : Garant à l’étranger. Gardez les coordonnées du garant, cochez ses documents, demandez ce qui manque sur WhatsApp et créez un brouillon de lettre de prise en charge en PDF."},
@@ -2595,6 +2650,7 @@ var MAN=[
  [["Updates to followers (Get updates)", "Messages aux abonnés (Recevoir les nouvelles)"], [["ul", [["In Studio, Updates to followers, switch on Show Get updates on my agency page, then share your agency link again. Visitors who open that page can tap Get updates and allow notifications on their phone.", "Dans Studio, Messages aux abonnés, activez Afficher Recevoir les nouvelles sur ma page d’agence, puis partagez de nouveau le lien de votre agence. Les visiteurs qui ouvrent cette page peuvent toucher Recevoir les nouvelles et autoriser les notifications sur leur téléphone."],["To send news: type up to 140 characters, tap Send to followers and confirm. The scam warning checks the text first. The phones show the message as a notification titled with your business name; tapping it opens your agency page. The same admin key as the short links is needed, and the updated Worker code must be pasted into Cloudflare.", "Pour envoyer une nouvelle : saisissez jusqu’à 140 caractères, touchez Envoyer aux abonnés et confirmez. L’alerte arnaque vérifie d’abord le texte. Les téléphones affichent le message en notification avec le nom de votre entreprise en titre ; en la touchant, la page de votre agence s’ouvre. La même clé d’administration que pour les liens courts est nécessaire, et le code mis à jour du Worker doit être collé dans Cloudflare."],["Check my followers shows how many phones follow you. A follower does not appear by name: only a phone’s notification address is kept.", "Voir mes abonnés montre combien de téléphones vous suivent. Un abonné n’apparaît pas par son nom : seule l’adresse de notification d’un téléphone est conservée."],["Honest limits: the free Cloudflare plan sends about 35 phones every 15 minutes, so a message to 300 followers takes about 2 hours and uses about 300 of the 1,000 free saved changes per day. One message every 10 minutes at most. Delivery is not guaranteed. A visitor who stops updates or turns off notifications is removed. This is built for the agency that owns the Worker: other agents would need their own Worker.", "Limites honnêtes : le plan gratuit de Cloudflare notifie environ 35 téléphones toutes les 15 minutes : un message à 300 abonnés prend donc environ 2 heures et utilise environ 300 des 1 000 modifications gratuites par jour. Un message toutes les 10 minutes au maximum. La livraison n’est pas garantie. Un visiteur qui arrête les nouvelles ou désactive les notifications est retiré. Ceci est conçu pour l’agence qui possède le Worker : les autres agents auraient besoin de leur propre Worker."]]]]],
  [["Storage and automatic clean-up", "Espace utilisé et nettoyage automatique"], [["ul", [["More, Storage shows how many scans, voice notes and expense photos are kept on this phone and about how much space they use. Auto-delete is Never by default. If you choose 30, 90 or 180 days, scans and voice notes of files that have been closed for that long are deleted once a day when the app opens. Clients and their details stay. A Clean up now button does the same for files closed 30 days or more. Deleting is permanent, so keep a backup of what you need.", "Plus, Espace utilisé indique combien de scans, de notes vocales et de photos de dépenses sont gardés sur ce téléphone et à peu près quelle place ils prennent. La suppression automatique est sur Jamais par défaut. Si vous choisissez 30, 90 ou 180 jours, les scans et les notes vocales des dossiers clôturés depuis ce temps sont supprimés une fois par jour à l’ouverture de l’application. Les clients et leurs informations restent. Le bouton Nettoyer maintenant fait de même pour les dossiers clôturés depuis 30 jours ou plus. La suppression est définitive : gardez une sauvegarde de ce dont vous avez besoin."]]]]],
  [["Select several files and the Pipeline", "Sélectionner plusieurs dossiers et le suivi"], [["ul", [["In Clients, tap Select several, then tap the files you want (or Select all shown after using the search and filters). You can then change the status of all of them, assign them to a person, set a follow-up date, or export them as a spreadsheet. The app asks you to confirm before changing anything, and each status change is written in the file’s history. Tap Done when you finish. This is hidden in view-only mode, and a staff phone cannot assign files to another person.", "Dans Clients, touchez Sélectionner plusieurs, puis touchez les dossiers voulus (ou Tout sélectionner après avoir utilisé la recherche et les filtres). Vous pouvez ensuite changer le statut de tous, les attribuer à une personne, fixer une date de relance ou les exporter en tableur. L’application demande une confirmation avant toute modification, et chaque changement de statut est inscrit dans l’historique du dossier. Touchez Terminé à la fin. Cette fonction est cachée en mode lecture seule, et un téléphone du personnel ne peut pas attribuer des dossiers à une autre personne."], ["Pipeline (in Clients) shows a table: how many files are at each stage and who handles them, with the number of overdue follow-ups and of open files not touched for 14 days. Tap a number to see those files. Spreadsheet import now accepts up to 2000 rows at a time.", "Suivi des dossiers (dans Clients) affiche un tableau : combien de dossiers à chaque étape et qui les traite, avec le nombre de relances en retard et de dossiers ouverts sans changement depuis 14 jours. Touchez un nombre pour voir ces dossiers. L’import de tableur accepte maintenant jusqu’à 2000 lignes à la fois."]]]]],
+[["Licence time left and changing a licence", "Temps de licence restant et modification d’une licence"], [["ul", [["Your activation codes can now do more than add time. In your private code generator you can take time off a running licence, set the time left, or end it now. Each such code works once, on the phone it was made for, and needs a licence that is running (set and end also work on an ended one).", "Vos codes d’activation peuvent désormais faire plus qu’ajouter du temps. Dans votre générateur de codes privé, vous pouvez retirer du temps à une licence en cours, fixer le temps restant ou la terminer tout de suite. Chaque code de ce type ne fonctionne qu’une fois, sur le téléphone pour lequel il a été fait, et demande une licence en cours (fixer et terminer marchent aussi sur une licence terminée)."], ["When a phone with a licence is open and online, the app tells your Cloudflare service its phone code, licence type, end date and app number. The generator shows this as the time running on each order. The generator can also send a code straight to the phone: the app checks for new codes every few minutes (every two minutes while locked, or when you open it) and applies them by itself. It is refreshed about every six hours or when the licence changes, so check Last seen. No names, clients or documents are sent.", "Quand un téléphone avec une licence est ouvert et en ligne, l’application indique à votre service Cloudflare son code de téléphone, le type de licence, la date de fin et le numéro de l’application. Le générateur l’affiche comme temps restant sur chaque commande. Le générateur peut aussi envoyer un code directement au téléphone : l’application cherche de nouveaux codes toutes les quelques minutes (toutes les deux minutes si elle est verrouillée, ou à l’ouverture) et les applique toute seule. Il est mis à jour environ toutes les six heures ou quand la licence change, donc regardez Dernière connexion. Aucun nom, client ni document n’est envoyé."]]]]],
  [["Buying or renewing online", "Acheter ou renouveler en ligne"], [["ul", [["On the Licence screen, Buy or renew online opens a page where you choose a plan and pay with MTN or Orange Money, or with PayPal. Your phone code is filled in for you. When the payment is confirmed you get a message, and your activation code appears on that page and is sent by email. It also shows up by itself on the Licence screen of the app on the same phone: press Activate now. You can also copy it and paste it in More, Licence, and press Activate. The app checks the code is genuine and made for this phone before it activates, and the code is never put in a web address. The code works only on the phone whose code you entered. If you do not get your code, write to us on WhatsApp with your order number. Never give your mobile money PIN to anyone.", "Sur l’écran Licence, Acheter ou renouveler en ligne ouvre une page où vous choisissez une formule et payez avec MTN ou Orange Money, ou avec PayPal. Le code de votre téléphone est déjà rempli. Quand le paiement est confirmé, vous recevez un message, et votre code d’activation apparaît sur cette page et vous est envoyé par email. Il apparaît aussi tout seul sur l’écran Licence de l’application, sur le même téléphone : appuyez sur Activer maintenant. Vous pouvez aussi le copier, le coller dans Plus, Licence, et appuyer sur Activer. L’application vérifie que le code est authentique et fait pour ce téléphone avant de l’activer, et le code n’est jamais mis dans une adresse web. Le code ne fonctionne que sur le téléphone dont vous avez saisi le code. Si vous ne recevez pas votre code, écrivez-nous sur WhatsApp avec votre numéro de commande. Ne donnez jamais votre code secret Mobile Money."]]]]],
  [["Flight problem and claim", "Problème de vol et réclamation"], [["ul", [["On a client’s flight booking, Flight problem and claim helps write to the airline when a flight is delayed or cancelled, a connection is missed because of the airline, boarding is denied, or a bag is damaged or lost. Choose what happened, then fill in the length of the delay, the reason the airline gave, the costs the traveller paid and what the traveller asks for. The message uses the flight number, route, date, booking reference and name from the booking.", "Sur la réservation de vol d’un client, Problème de vol et réclamation aide à écrire à la compagnie quand un vol est retardé ou annulé, qu’une correspondance est manquée à cause de la compagnie, qu’on refuse l’embarquement ou qu’un bagage est abîmé ou perdu. Choisissez ce qui s’est passé, puis indiquez la durée du retard, la raison donnée par la compagnie, les frais payés par le voyageur et ce qu’il demande. Le message reprend le numéro de vol, le trajet, la date, la référence de réservation et le nom de la réservation."],["Use Copy message, Open email draft, Send to client on WhatsApp, or a letter in English or French (PDF). The message asks for what the rules allow and for a written answer with a reference number. It never states an amount, because the rights depend on the route, the airline and the cause. Keep the boarding pass and the receipts, and write to the airline’s customer relations page or email.", "Utilisez Copier le message, Ouvrir un brouillon d’email, Envoyer au client sur WhatsApp, ou une lettre en anglais ou en français (PDF). Le message demande ce que les règles permettent et une réponse écrite avec un numéro de référence. Il n’indique jamais de montant, car les droits dépendent du trajet, de la compagnie et de la cause. Gardez la carte d’embarquement et les reçus, et écrivez à la page ou à l’adresse relations clients de la compagnie."]]]]],
  [["Travel facts card", "Fiche d’informations de voyage"], [["ul", [["On a client’s page, open Travel facts card (to show at immigration). Choose the purpose of the visit, write the host or contact, the address of the stay, the work or studies, who pays and the money carried, then tap Card in English (PDF) or Card in French (PDF). The one-page PDF also lists the flights, the return date, the length of stay and the stay bookings of that client, and a tick list of the documents to carry. It holds no passport number.", "Sur la page d’un client, ouvrez Fiche d’informations de voyage (à montrer à l’immigration). Choisissez le motif du voyage, écrivez la personne qui accueille ou le contact, l’adresse du logement, la profession ou les études, qui paie et l’argent emporté, puis touchez Fiche en anglais (PDF) ou Fiche en français (PDF). Le PDF d’une page indique aussi les vols, la date du retour, la durée du séjour et les réservations de logement de ce client, et une liste de documents à emporter. Il ne contient aucun numéro de passeport."],["Write only what is true and keep it the same as the documents. The card is a memory aid: it does not replace the documents, and the officer decides.", "N’écrivez que ce qui est vrai, identique aux documents. La fiche est un aide-mémoire : elle ne remplace pas les documents, et c’est l’agent qui décide."]]]]],
