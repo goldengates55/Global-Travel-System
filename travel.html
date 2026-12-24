@@ -55,6 +55,7 @@ input[type=search]::-webkit-search-cancel-button{-webkit-appearance:none}
 <div id="tdiff"></div>
 <div id="tarr"></div>
 <div id="tpack"></div>
+<div id="ttrip"></div>
 <h2 id="h2"></h2><p class="m" id="p2"></p>
 <label id="l2" for="pl"></label><input id="pl" type="text" autocomplete="off" maxlength="200">
 <div class="row" id="links"></div>
@@ -63,6 +64,7 @@ input[type=search]::-webkit-search-cancel-button{-webkit-appearance:none}
 <p class="m" id="fprov"></p>
 </main>
 <script src="travel.js"></script>
+<script src="trip.js"></script>
 <script>
 (function(){
 var L=/^#fr/.test(location.hash)?"fr":/^#en/.test(location.hash)?"en":(/^fr/i.test(navigator.language||"")?"fr":"en");
@@ -81,7 +83,7 @@ function results(){var fr=L==="fr",s=S[L],q=$("q").value,box=$("res");box.textCo
     var row=el("div",null,"row"),cb=el("button",s.copy);cb.type="button";cb.addEventListener("click",function(){var done=function(){cb.textContent=s.copied;setTimeout(function(){cb.textContent=s.copy},1500)};try{navigator.clipboard.writeText(a[0]).then(done,function(){})}catch(e){}});
     row.appendChild(cb);var q2=a[1]+" airport "+a[2];row.appendChild(lk(s.map,TV.map(q2)));row.appendChild(lk(s.dir,TV.dir(q2)));c.appendChild(row);box.appendChild(c)})}
 function links(){var s=S[L],v=$("pl").value.trim(),b=$("links");b.textContent="";if(!v)return;b.appendChild(lk(s.map,TV.map(v)));b.appendChild(lk(s.dir,TV.dir(v)));b.appendChild(lk(s.osm,TV.osm(v)))}
-function render(){var s=S[L];$("tdiff").textContent="";$("tdiff").appendChild(TV.diffDom(L==="fr"));$("tarr").textContent="";$("tarr").appendChild(TV.arrivedDom(L==="fr"));$("tpack").textContent="";$("tpack").appendChild(TV.packDom(L==="fr"));var fp=$("fprov");fp.textContent="";var fa=document.createElement("a");fa.href="partners.html?lg="+L;fa.textContent=L==="fr"?"Trouver un prestataire de confiance (traducteur, assurance, accueil, hôtel)":"Find a trusted provider (translator, insurance, pickup, hotel)";fp.appendChild(fa);document.documentElement.lang=L;document.title=s.t;$("ttl").textContent=s.t;$("h1").textContent=s.h1;$("intro").textContent=s.intro;$("l1").textContent=s.l1;$("h2").textContent=s.h2;$("p2").textContent=s.p2;$("l2").textContent=s.l2;$("note").textContent=s.note;$("h3").textContent=s.h3;var g=$("guide");g.textContent="";TV.guideDom(L==="fr").forEach(function(n){g.appendChild(n)});$("lang").textContent=s.lang;results();links()}
+function render(){var s=S[L];$("tdiff").textContent="";$("tdiff").appendChild(TV.diffDom(L==="fr"));$("tarr").textContent="";$("tarr").appendChild(TV.arrivedDom(L==="fr"));$("tpack").textContent="";$("tpack").appendChild(TV.packDom(L==="fr"));$("ttrip").textContent="";if(TV.tripDom)$("ttrip").appendChild(TV.tripDom(L==="fr"));var fp=$("fprov");fp.textContent="";var fa=document.createElement("a");fa.href="partners.html?lg="+L;fa.textContent=L==="fr"?"Trouver un prestataire de confiance (traducteur, assurance, accueil, hôtel)":"Find a trusted provider (translator, insurance, pickup, hotel)";fp.appendChild(fa);document.documentElement.lang=L;document.title=s.t;$("ttl").textContent=s.t;$("h1").textContent=s.h1;$("intro").textContent=s.intro;$("l1").textContent=s.l1;$("h2").textContent=s.h2;$("p2").textContent=s.p2;$("l2").textContent=s.l2;$("note").textContent=s.note;$("h3").textContent=s.h3;var g=$("guide");g.textContent="";TV.guideDom(L==="fr").forEach(function(n){g.appendChild(n)});$("lang").textContent=s.lang;results();links()}
 $("q").addEventListener("input",results);$("pl").addEventListener("input",links);$("lang").addEventListener("click",function(){L=L==="fr"?"en":"fr";render()});render();
 })();
 </script>
