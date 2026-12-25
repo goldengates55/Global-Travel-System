@@ -464,10 +464,71 @@ TV.brdDom=function(fr){
     b.appendChild(lst);copyBtn(b,fr,function(){return a.map(line).join("\n")});
     btn(b,fr?"Effacer le registre":"Clear the record",function(){a=[];try{localStorage.removeItem(K)}catch(e){}draw()});draw()})};
 
+/* 23. ticketing deadline vs visa */
+TV.tkCalc=function(o){function P(s){var m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(s||"");if(!m)return null;return Date.UTC(+m[1],+m[2]-1,+m[3])/864e5}
+  function D(n){return new Date(n*864e5).toISOString().slice(0,10)}
+  var ap=P(o.apply),tk=P(o.tick),dp=P(o.dep),pd=+o.days,bf=+o.buf||0;if(ap==null||pd!==pd||pd<0)return null;
+  var ready=ap+pd+bf,r={ready:D(ready),flags:[]};
+  if(tk!=null){r.latestTk=D(tk-pd-bf);if(ready>tk)r.flags.push("tick")}
+  if(dp!=null){r.latestDep=D(dp-pd-bf);if(ready>dp)r.flags.push("dep")}
+  if(tk==null&&dp==null)return null;return r};
+TV.tkDom=function(fr){
+  return card(fr,"Ticketing deadline vs visa approval","Date limite d’émission vs réponse du visa",function(b){
+    b.appendChild(E("p",fr?"Vérifiez que le visa sera prêt avant d’émettre les billets. Les délais sont ceux que vous saisissez (consulat ou centre de visas) ; ce sont des estimations, pas des garanties.":"Check the visa will be ready before the tickets must be issued. The processing time is the one you enter (consulate or visa centre); it is an estimate, not a promise.","m"));
+    var a=document.createElement("input");a.type="date";lab(b,fr?"Date de dépôt prévue":"Planned application date",a);
+    var d=num(b,fr?"Jours de traitement":"Processing days",15,0,365,1),f=num(b,fr?"Jours de marge (courrier, retards)":"Extra buffer days (post, delays)",5,0,60,1);
+    var t=document.createElement("input");t.type="date";lab(b,fr?"Date limite d’émission des billets":"Ticketing deadline",t);
+    var p=document.createElement("input");p.type="date";lab(b,fr?"Date de départ":"Departure date",p);
+    var o=out(b);btn(b,fr?"Vérifier":"Check",function(){var r=TV.tkCalc({apply:a.value,days:d.value,buf:f.value,tick:t.value,dep:p.value});
+      if(!r){put(o,[fr?"Indiquez la date de dépôt, les jours, et au moins une date limite ou de départ.":"Enter the application date, the days, and at least a ticketing or departure date."]);return}
+      var L=[["b",(fr?"Visa prêt vers le ":"Visa expected ready around ")+r.ready]];
+      if(r.flags.indexOf("tick")>=0)L.push("✗ "+(fr?"Le visa arrive après la date limite d’émission. Déposez au plus tard le "+r.latestTk+", ou demandez une prolongation de l’option.":"The visa arrives after the ticketing deadline. Apply by "+r.latestTk+" at the latest, or ask for the hold to be extended."));
+      else if(r.latestTk)L.push("✓ "+(fr?"Avant la date limite d’émission. Dernier dépôt possible : ":"Before the ticketing deadline. Latest application date: ")+r.latestTk);
+      if(r.flags.indexOf("dep")>=0)L.push("✗ "+(fr?"Le visa arrive après le départ. Déposez au plus tard le "+r.latestDep+".":"The visa arrives after departure. Apply by "+r.latestDep+" at the latest."));
+      else if(r.latestDep)L.push("✓ "+(fr?"Avant le départ. Dernier dépôt possible : ":"Before departure. Latest application date: ")+r.latestDep);
+      L.push(["m",fr?"Astuce : choisissez un tarif ou une option de billet remboursable ou modifiable si le visa n’est pas encore accordé. Rien n’est enregistré.":"Tip: choose a refundable or changeable fare or hold if the visa is not granted yet. Nothing is saved."]);put(o,L)})})};
+
+/* 24. group minimum-viable cutoff */
+TV.cutCalc=function(o){var bk=Math.floor(+o.booked),mn=Math.floor(+o.min),ok=Math.floor(+o.ok||0),no=Math.floor(+o.no||0);
+  if(!(bk>0)||!(mn>0)||mn>bk||ok<0||no<0||ok+no>bk)return null;
+  var pend=bk-ok-no,best=ok+pend,spare=best-mn,st;
+  if(ok>=mn)st="safe";else if(best<mn)st="lost";else st="risk";
+  return {pend:pend,best:best,spare:spare,st:st,need:Math.max(0,mn-ok)}};
+TV.cutDom=function(fr){
+  return card(fr,"Group minimum alert (visa results)","Alerte seuil minimum du groupe (visas)",function(b){
+    b.appendChild(E("p",fr?"Un groupe n’est viable qu’à partir d’un nombre minimum de voyageurs. Suivez combien de visas sont accordés, refusés ou en attente.":"A group is only viable above a minimum number of travellers. Track how many visas are approved, refused or still pending.","m"));
+    var bk=num(b,fr?"Voyageurs réservés":"Travellers booked",20,1,2000,1),mn=num(b,fr?"Minimum pour maintenir le départ":"Minimum to run the departure",15,1,2000,1),ok=num(b,fr?"Visas accordés":"Visas approved",10,0,2000,1),no=num(b,fr?"Visas refusés":"Visas refused",2,0,2000,1);
+    var o=out(b);btn(b,fr?"Calculer":"Calculate",function(){var r=TV.cutCalc({booked:bk.value,min:mn.value,ok:ok.value,no:no.value});
+      if(!r){put(o,[fr?"Vérifiez les nombres : le minimum ne peut pas dépasser les réservations, et accordés + refusés non plus.":"Check the numbers: the minimum cannot exceed the bookings, and neither can approved plus refused."]);return}
+      var L=[];
+      if(r.st==="safe")L.push(["b",(fr?"✓ Seuil atteint : ":"✓ Minimum reached: ")+(fr?"le départ est viable.":"the departure is viable.")]);
+      else if(r.st==="lost")L.push(["b",fr?"✗ Seuil hors d’atteinte : même si tous les dossiers en attente sont accordés, il manquera "+(mn-r.best)+" personne(s).":"✗ Minimum out of reach: even if every pending visa is approved you are "+(mn-r.best)+" short."]);
+      else L.push(["b",fr?"⚠ À risque : il faut encore "+r.need+" visa(s) accordé(s) sur "+r.pend+" en attente. Vous pouvez en perdre au plus "+r.spare+".":"⚠ At risk: you still need "+r.need+" more approval(s) out of "+r.pend+" pending. You can afford to lose "+r.spare+" at most."]);
+      L.push((fr?"En attente : ":"Pending: ")+r.pend+" · "+(fr?"Maximum possible : ":"Best case: ")+r.best);
+      L.push(["m",fr?"Vérifiez aussi la date limite d’annulation sans frais auprès de vos fournisseurs. Rien n’est enregistré.":"Also check the free-cancellation date with your suppliers. Nothing is saved."]);put(o,L)})})};
+
+/* 25. Schengen insurance check */
+TV.insCalc=function(o){var m=+o.med,iss=[];
+  if(!(m>=0)||m!==m)return null;
+  if(m<30000)iss.push("med");
+  if(!o.rep)iss.push("rep");if(!o.emg)iss.push("emg");if(!o.all)iss.push("all");if(!o.whole)iss.push("whole");
+  return {issues:iss}};
+TV.insDom=function(fr){
+  return card(fr,"Schengen travel insurance check","Contrôle de l’assurance voyage Schengen",function(b){
+    b.appendChild(E("p",fr?"Pour un visa Schengen, l’assurance doit généralement couvrir au moins 30 000 € de frais médicaux, le rapatriement et les soins d’urgence, dans tous les pays Schengen et pour tout le séjour. Lisez votre contrat et comparez.":"For a Schengen visa the insurance generally needs at least €30,000 of medical cover, repatriation and emergency care, valid in all Schengen states and for the whole stay. Read the policy and compare.","m"));
+    var m=num(b,fr?"Couverture médicale (en euros)":"Medical cover (in euros)",30000,0,10000000,1000);
+    var rp=chk(b,fr?"Rapatriement pour raison médicale (et décès)":"Repatriation for medical reasons (and death)",false),em=chk(b,fr?"Soins d’urgence à l’hôpital":"Emergency hospital treatment",false),al=chk(b,fr?"Valable dans tous les pays Schengen":"Valid in all Schengen states",false),wh=chk(b,fr?"Couvre toutes les dates du séjour, y compris jour d’arrivée et de départ":"Covers every date of the stay, arrival and departure days included",false);
+    var o=out(b);btn(b,fr?"Vérifier":"Check",function(){var r=TV.insCalc({med:m.value,rep:rp.checked,emg:em.checked,all:al.checked,whole:wh.checked});
+      if(!r){put(o,[fr?"Indiquez le montant de couverture.":"Enter the cover amount."]);return}
+      var tx={med:fr?"couverture médicale inférieure à 30 000 €":"medical cover below €30,000",rep:fr?"rapatriement non confirmé":"repatriation not confirmed",emg:fr?"soins d’urgence non confirmés":"emergency treatment not confirmed",all:fr?"validité Schengen non confirmée":"Schengen-wide validity not confirmed",whole:fr?"dates du séjour non couvertes ou non confirmées":"stay dates not covered or not confirmed"};
+      var L=[["b",r.issues.length?(fr?r.issues.length+" point(s) à régler :":r.issues.length+" point(s) to fix:"):(fr?"✓ Ces points semblent conformes.":"✓ These points look in order.")]];
+      r.issues.forEach(function(k){L.push("✗ "+tx[k])});
+      L.push(["m",fr?"Règle courante écrite de mémoire : le consulat décide et peut demander plus. Rien n’est enregistré.":"Common rule, written from general knowledge: the consulate decides and may ask for more. Nothing is saved."]);put(o,L)})})};
+
 /* all tools together */
 TV.tripDom=function(fr){
   var w=E("div");w.className="tvtrip";var h=E("h3",fr?"Outils de voyage":"Trip tools");w.appendChild(h);
-  [TV.connDom,TV.jetDom,TV.claimDom,TV.railDom,TV.lugDom,TV.bagDom,TV.credDom,TV.authDom,TV.expDom,TV.fxDom,TV.saveDom,TV.dayDom,TV.roomDom,TV.vehDom,TV.readyDom,TV.grpDom,TV.airDom,TV.papDom,TV.casDom,TV.chdDom,TV.brdDom,TV.readDom].forEach(function(f){try{w.appendChild(f(fr))}catch(e){}});
+  [TV.connDom,TV.jetDom,TV.claimDom,TV.railDom,TV.lugDom,TV.bagDom,TV.credDom,TV.authDom,TV.expDom,TV.fxDom,TV.saveDom,TV.dayDom,TV.roomDom,TV.vehDom,TV.readyDom,TV.grpDom,TV.airDom,TV.papDom,TV.casDom,TV.chdDom,TV.brdDom,TV.tkDom,TV.cutDom,TV.insDom,TV.readDom].forEach(function(f){try{w.appendChild(f(fr))}catch(e){}});
   w.appendChild(E("p",fr?"Ces outils donnent des repères et ne remplacent ni la compagnie, ni les textes officiels, ni un conseil juridique. Rien n’est envoyé : les crédits et les cases cochées restent sur ce téléphone.":"These tools give guidance. They do not replace the airline, the official texts or legal advice. Nothing is sent anywhere: credits and ticked steps stay on this phone.","m"));
   return w};
 })();

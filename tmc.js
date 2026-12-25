@@ -1,4 +1,4 @@
-/* Global Visa: corporate travel for travel management companies (release 273).
+/* Global Visa: corporate travel for travel management companies (releases 273 to 276).
    A company is an ordinary client record with an extra field "co" (travellers, travel policy, trip requests).
    Because it is part of the client record, it travels through the existing encrypted Team sync and the backups,
    and nothing new is sent anywhere. Roles (owner, manager, agent, viewer) are chosen on each phone and hide or lock
@@ -74,6 +74,8 @@ TM.ui=function(box){
   rs.addEventListener("change",function(){try{localStorage.setItem("vg-trole",rs.value)}catch(e){}crmRender()});
   rc.appendChild(mk("p","m",T("Roles lock buttons in this app. They are not a server lock: use the server mode for real access control.","Les rôles verrouillent des boutons dans cette application. Ce n’est pas un verrou serveur : utilisez le mode serveur pour un vrai contrôle d’accès.")));
   var list=corps();
+  pendingAll(box);
+  passWatch(box);
   if(!list.length)box.appendChild(mk("p","m",T("No company yet.","Aucune entreprise pour le moment.")));
   list.forEach(function(x){var w=x.co.q.filter(function(q){return q.s==="new"}).length;
     var b=cbtn(x.name+" · "+x.co.t.length+" "+T("travellers","voyageurs")+(w?" · "+w+" "+T("to decide","à décider"):""),function(){CV.tmc=x.id;crmRender();window.scrollTo(0,0)});b.style.display="block";b.style.margin="6px 0";box.appendChild(b)});
@@ -96,6 +98,7 @@ function detail(box,c,role){var co=c.co,ed=TM.can("edit",role),dec=TM.can("decid
     if(ed)r.appendChild(cbtn(T("Remove","Retirer"),function(){if(!confirm(T("Remove this traveller?","Retirer ce voyageur ?")))return;co.t=co.t.filter(function(y){return y.i!==x.i});save(c);logit(c,"traveller removed");crmRender()},"act sec"));a.appendChild(r)});
   if(ed){var tn=field(a,T("Name","Nom"),"text","",60),tx=field(a,T("Passport expiry date (never the number)","Date d’expiration du passeport (jamais le numéro)"),"date","");
     a.appendChild(cbtn(T("Add traveller","Ajouter le voyageur"),function(){if(!tn.value.trim()||co.t.length>=60)return;co.t.push({i:rid(),n:tn.value.trim().slice(0,60),x:dt(tx.value)});save(c);logit(c,"traveller added");crmRender()}))}
+  if(ed)bulkCard(box,co,function(l){l.forEach(function(x){co.t.push({i:rid(),n:x.n,x:x.x})});save(c);logit(c,"travellers added "+l.length);crmRender()});
   /* policy */
   var p=card(box,T("Travel policy","Politique de voyage"));
   var cn={eco:T("Economy","Économique"),prem:T("Premium economy","Premium économique"),biz:T("Business","Affaires"),any:T("Any","Toutes")};
@@ -119,6 +122,8 @@ function detail(box,c,role){var co=c.co,ed=TM.can("edit",role),dec=TM.can("decid
     var w=pick(q,T("Traveller","Voyageur"),co.t.map(function(x){return [x.n,x.n]}).concat(co.t.length?[]:[["",T("(add a traveller first)","(ajoutez d’abord un voyageur)")]]),co.t.length?co.t[0].n:""),
       ds=field(q,T("Destination","Destination"),"text","",60),da=field(q,T("Departure","Départ"),"date",""),db=field(q,T("Return","Retour"),"date",""),ck=field(q,T("Estimated cost","Coût estimé"),"number",""),cu=field(q,T("Currency","Devise"),"text",co.p.u,3),cc=pick(q,T("Cabin","Classe"),["eco","prem","biz"].map(function(k){return [k,cn[k]]}),"eco"),nt=field(q,T("Note (no passport numbers)","Note (pas de numéro de passeport)"),"text","",120);
     q.appendChild(cbtn(T("Add request","Ajouter la demande"),function(){if(!w.value||!ds.value.trim())return;co.q.push({i:rid(),w:w.value,d:ds.value.trim().slice(0,60),a:dt(da.value),b:dt(db.value),k:nm(ck.value),u:cu.value.toUpperCase().replace(/[^A-Z]/g,"")||co.p.u,c:cc.value,s:"new",by:"",at:0,nt:nt.value.trim().slice(0,120),ts:Date.now()});save(c);logit(c,"request added");crmRender()}))}
+  dutyCard(box,co);
+  repCard(box,c);
   /* report */
   var rp=card(box,T("Report","Rapport")),txt=TM.report(c,td,L==="fr");
   var pre=mk("p","m",txt);pre.style.whiteSpace="pre-wrap";rp.appendChild(pre);
@@ -126,4 +131,135 @@ function detail(box,c,role){var co=c.co,ed=TM.can("edit",role),dec=TM.can("decid
   rp.appendChild(cbtn(T("Save requests as CSV","Enregistrer les demandes en CSV"),function(){saveFile("trips-"+c.name.replace(/[^\w-]+/g,"_").slice(0,30)+".csv",new Blob([TM.csv(c)],{type:"text/csv"}))},"act sec"));
   if(dec)box.appendChild(cbtn(T("Stop treating this client as a company","Ne plus traiter ce client comme une entreprise"),function(){if(!confirm(T("This removes the travellers, policy and requests. Continue?","Cela supprime les voyageurs, la politique et les demandes. Continuer ?")))return;delete c.co;save(c);logit(c,"company off");CV.tmc=null;crmRender()},"act sec"));
 }
+/* ---------- server mode (release 274): real roles enforced by the TMC Worker ---------- */
+var DEF="https://visa-tmc.goldengatesbuea.workers.dev";
+function sget(){try{var m=JSON.parse(localStorage.getItem("vg-tms")||"null");if(m&&typeof m==="object"&&/^[A-Za-z0-9_-]{40,64}$/.test(m.k||"")&&/^https:\/\//.test(m.u||""))return m}catch(e){}return null}
+function sset(m){try{if(m)localStorage.setItem("vg-tms",JSON.stringify(m));else localStorage.removeItem("vg-tms")}catch(e){}}
+TM.api=function(path,body,u){return fetch((u||(sget()||{}).u||DEF)+path,{method:"POST",headers:{"content-type":"text/plain"},body:JSON.stringify(body),credentials:"omit",referrerPolicy:"no-referrer"}).then(function(r){return r.json().catch(function(){return {ok:false}}).then(function(j){j.status=r.status;return j})}).catch(function(){return {ok:false,e:"net"}})};
+function call(path,body){var m=sget();if(!m)return Promise.resolve({ok:false,e:"auth"});body=body||{};body.k=m.k;return TM.api(path,body,m.u)}
+function why(j){var E={net:T("No connection to the server.","Pas de connexion au serveur."),auth:T("This phone is no longer a member. Join again with a new invite code.","Ce téléphone n’est plus membre. Rejoignez avec un nouveau code d’invitation."),role:T("Your role does not allow this.","Votre rôle ne le permet pas."),wait:T("Too many tries. Wait a little.","Trop d’essais. Patientez un peu."),code:T("Invite code not valid, used or expired.","Code d’invitation invalide, utilisé ou expiré."),full:T("Limit reached.","Limite atteinte."),gone:T("Not found any more.","Introuvable."),busy:T("Someone else changed this. Try again.","Quelqu’un d’autre l’a modifié. Réessayez."),done:T("Already decided.","Déjà décidé."),data:T("Check the fields.","Vérifiez les champs."),lastowner:T("There must be one owner left.","Il doit rester un propriétaire."),nodb:T("The server has no database yet. See the setup steps.","Le serveur n’a pas encore de base de données. Voir les étapes d’installation."),confirm:T("The name does not match.","Le nom ne correspond pas.")};return E[j&&j.e]||T("Something went wrong.","Un problème est survenu.")}
+function S(){CV.ts=CV.ts||{v:"home"};return CV.ts}
+function msg(box,t,bad){var p=mk("p","m"+(bad?" late":""),t);box.appendChild(p);return p}
+function go2(fn){return function(){fn();}}
+TM.srvUi=function(box){
+  var s=S(),m=sget();
+  box.appendChild(cbtn("← "+T("Studio","Studio"),function(){CV.mode="studio";CV.ts=null;crmRender()}));
+  box.appendChild(mk("h3","",T("Corporate travel, server mode","Voyages d’affaires, mode serveur")));
+  if(!m)return connect(box);
+  if(s.v==="co"&&s.id)return srvCo(box,m);
+  if(s.v==="mem")return srvMem(box,m);
+  if(s.v==="log")return srvLog(box,m);
+  return srvHome(box,m)};
+function connect(box){
+  box.appendChild(mk("p","m",T("For TMCs that need real access control. Roles are enforced by the server. Unlike the encrypted team mode, this server can read the data it holds: company names, traveller names, passport expiry dates (never numbers), requests, staff names and an activity log. It is kept until the owner ends the organisation. See the privacy page.","Pour les agences qui ont besoin d’un vrai contrôle d’accès. Les rôles sont appliqués par le serveur. Contrairement au mode équipe chiffré, ce serveur peut lire les données qu’il garde : noms des entreprises et des voyageurs, dates d’expiration des passeports (jamais les numéros), demandes, noms du personnel et journal d’activité. Elles sont gardées jusqu’à ce que le propriétaire mette fin à l’organisation. Voir la page de confidentialité.")));
+  var a=card(box,T("Create an organisation (you become the owner)","Créer une organisation (vous en devenez propriétaire)"));
+  var u1=field(a,T("Server address","Adresse du serveur"),"text",DEF,200),on=field(a,T("Organisation name","Nom de l’organisation"),"text","",80),nn=field(a,T("Your name","Votre nom"),"text","",40),o1=mk("p","m");
+  a.appendChild(cbtn(T("Create","Créer"),function(){o1.textContent="…";TM.api("/t/org/new",{org:on.value,name:nn.value},u1.value.trim()).then(function(j){if(!j.ok){o1.textContent=why(j);return}sset({u:u1.value.trim(),k:j.k,o:j.org,n:nn.value.trim().slice(0,40),r:j.role});S().v="home";crmRender()})}));a.appendChild(o1);
+  var b=card(box,T("Join with an invite code","Rejoindre avec un code d’invitation"));
+  var u2=field(b,T("Server address","Adresse du serveur"),"text",DEF,200),cd=field(b,T("Invite code (10 letters and numbers)","Code d’invitation (10 lettres et chiffres)"),"text","",10),jn=field(b,T("Your name","Votre nom"),"text","",40),o2=mk("p","m");
+  b.appendChild(cbtn(T("Join","Rejoindre"),function(){o2.textContent="…";TM.api("/t/join",{code:cd.value,name:jn.value},u2.value.trim()).then(function(j){if(!j.ok){o2.textContent=why(j);return}sset({u:u2.value.trim(),k:j.k,o:j.org,n:jn.value.trim().slice(0,40),r:j.role});S().v="home";crmRender()})}));b.appendChild(o2);
+  checkCard(box,u1);
+  box.appendChild(mk("p","m",T("Never paste an invite code or the server address into a chat or a screenshot. The owner sends invite codes privately.","Ne collez jamais un code d’invitation ni l’adresse du serveur dans un chat ou une capture d’écran. Le propriétaire envoie les codes en privé.")))}
+function srvHome(box,m){var s=S();
+  box.appendChild(mk("p","m",m.o+" · "+m.n+" · "+T("role: ","rôle : ")+m.r));
+  var info=mk("p","m","…");box.appendChild(info);
+  call("/t/list").then(function(j){
+    if(!j.ok){info.textContent=why(j);info.className="m late";if(j.e==="auth"){box.appendChild(cbtn(T("Disconnect this phone","Déconnecter ce téléphone"),function(){sset(null);crmRender()}))}return}
+    m.r=j.role;sset(m);info.remove();
+    if(!j.co.length)msg(box,T("No company yet.","Aucune entreprise pour le moment."));
+    j.co.forEach(function(x){var b=cbtn(x.name+" · "+x.nt+" "+T("travellers","voyageurs")+(x.np?" · "+x.np+" "+T("to decide","à décider"):""),function(){s.v="co";s.id=x.id;crmRender();window.scrollTo(0,0)});b.style.display="block";b.style.margin="6px 0";box.appendChild(b)});
+    if(TM.can("edit",j.role)){var a=card(box,T("Add a company","Ajouter une entreprise")),n=field(a,T("Company name","Nom de l’entreprise"),"text","",80),o=mk("p","m");a.appendChild(cbtn(T("Add","Ajouter"),function(){call("/t/co/new",{name:n.value}).then(function(r){if(!r.ok){o.textContent=why(r);return}s.v="co";s.id=r.id;crmRender()})}));a.appendChild(o)}
+    var t=card(box,T("Organisation","Organisation"));
+    if(TM.can("decide",j.role)){t.appendChild(cbtn(T("Members","Membres"),function(){s.v="mem";crmRender()}));t.appendChild(cbtn(T("Activity log","Journal d’activité"),function(){s.v="log";crmRender()},"act sec"))}
+    t.appendChild(cbtn(T("Leave this organisation","Quitter cette organisation"),function(){if(!confirm(T("Leave? This phone loses access.","Quitter ? Ce téléphone perd l’accès.")))return;call("/t/leave").then(function(r){if(!r.ok){alert(why(r));return}sset(null);S().v="home";crmRender()})},"act sec"));
+    t.appendChild(cbtn(T("Disconnect this phone only","Déconnecter ce téléphone seulement"),function(){sset(null);crmRender()},"act sec"))})}
+function back(box,t){box.appendChild(cbtn("← "+t,function(){var s=S();s.v="home";s.id=null;crmRender()}))}
+function srvMem(box,m){back(box,T("Organisation","Organisation"));box.appendChild(mk("h4","",T("Members","Membres")));var s=S(),o=mk("p","m","…");box.appendChild(o);
+  call("/t/mem").then(function(j){if(!j.ok){o.textContent=why(j);return}o.remove();var own=m.r==="owner";
+    j.mem.forEach(function(x){var r=mk("p","m",x.name+" · "+x.role+(x.uid===j.you?" ("+T("you","vous")+")":"")+" · "+T("last seen ","vu ")+new Date(x.seen).toISOString().slice(0,10));
+      if(own&&x.uid!==j.you){var sl=document.createElement("select");["owner","manager","agent","viewer"].forEach(function(k){var p=mk("option","",k);p.value=k;sl.appendChild(p)});sl.value=x.role;sl.addEventListener("change",function(){call("/t/mem/role",{u:x.uid,role:sl.value}).then(function(q){if(!q.ok)alert(why(q));crmRender()})});r.appendChild(sl);r.appendChild(cbtn(T("Remove","Retirer"),function(){if(!confirm(T("Remove this member?","Retirer ce membre ?")))return;call("/t/mem/remove",{u:x.uid}).then(function(q){if(!q.ok)alert(why(q));crmRender()})},"act sec"))}
+      box.appendChild(r)});
+    if(own){var a=card(box,T("Invite someone","Inviter quelqu’un")),rl=pick(a,T("Role","Rôle"),[["agent",T("Agent","Agent")],["manager",T("Manager","Responsable")],["viewer",T("Viewer","Lecteur")]],"agent"),oo=mk("p","m");a.appendChild(cbtn(T("Create invite code","Créer un code d’invitation"),function(){call("/t/mem/invite",{role:rl.value}).then(function(q){oo.textContent=q.ok?T("Code: ","Code : ")+q.code+T(" (valid 7 days, one use). Send it privately.",", valable 7 jours, une seule utilisation. Envoyez-le en privé."):why(q)})}));a.appendChild(oo);
+      var d=card(box,T("Your data","Vos données"));d.appendChild(cbtn(T("Export everything (file)","Tout exporter (fichier)"),function(){call("/t/export").then(function(q){if(!q.ok){alert(why(q));return}saveFile("tmc-export.json",new Blob([JSON.stringify(q,null,1)],{type:"application/json"}))})}));
+      d.appendChild(cbtn(T("End the organisation and delete all its data","Mettre fin à l’organisation et supprimer toutes ses données"),function(){var n=prompt(T("Type the organisation name to confirm: ","Saisissez le nom de l’organisation pour confirmer : ")+m.o);if(n==null)return;call("/t/org/end",{confirm:n}).then(function(q){if(!q.ok){alert(why(q));return}sset(null);S().v="home";crmRender()})},"act sec"))}})}
+function srvLog(box,m){back(box,T("Organisation","Organisation"));box.appendChild(mk("h4","",T("Activity log","Journal d’activité")));var o=mk("p","m","…");box.appendChild(o);
+  call("/t/audit").then(function(j){if(!j.ok){o.textContent=why(j);return}o.remove();if(!j.log.length)msg(box,T("Nothing yet.","Rien pour le moment."));j.log.forEach(function(x){box.appendChild(mk("p","m",new Date(x.ts).toISOString().slice(0,16).replace("T"," ")+" · "+x.who+" · "+x.act+(x.ref?" · "+x.ref:"")))});msg(box,T("Kept 400 days.","Gardé 400 jours."))})}
+function srvCo(box,m){var s=S();back(box,T("Companies","Entreprises"));var o=mk("p","m","…");box.appendChild(o);
+  call("/t/get",{id:s.id}).then(function(j){if(!j.ok){o.textContent=why(j);return}o.remove();var co=j.co,c={id:s.id,name:j.name,co:co},role=m.r,ed=TM.can("edit",role),dec=TM.can("decide",role),td=today();
+    function after(r){if(!r.ok&&r.e!=="policy"){alert(why(r))}crmRender()}
+    box.appendChild(mk("h4","",j.name));if(!ed)msg(box,T("Read only: your role is Viewer.","Lecture seule : votre rôle est Lecteur."),1);
+    var a=card(box,T("Travellers","Voyageurs")+" ("+co.t.length+")"),lim=new Date(td+"T00:00:00");lim.setMonth(lim.getMonth()+6);
+    co.t.forEach(function(x){var w=x.x&&Date.parse(x.x+"T00:00:00")<lim.getTime(),r=mk("p","m"+(w?" late":""),x.n+(x.x?" · "+T("passport to ","passeport jusqu’au ")+x.x:"")+(w?" ⚠":""));if(ed)r.appendChild(cbtn(T("Remove","Retirer"),function(){call("/t/co/trv",{id:s.id,t:co.t.filter(function(y){return y.i!==x.i})}).then(after)},"act sec"));a.appendChild(r)});
+    if(ed){var tn=field(a,T("Name","Nom"),"text","",60),tx=field(a,T("Passport expiry date (never the number)","Date d’expiration du passeport (jamais le numéro)"),"date","");a.appendChild(cbtn(T("Add traveller","Ajouter le voyageur"),function(){if(!tn.value.trim())return;call("/t/co/trv",{id:s.id,t:co.t.concat([{n:tn.value,x:tx.value}])}).then(after)}))}
+    if(ed)bulkCard(box,co,function(l){call("/t/co/trv",{id:s.id,t:co.t.concat(l)}).then(after)});
+    var p=card(box,T("Travel policy","Politique de voyage")),cn={eco:T("Economy","Économique"),prem:T("Premium economy","Premium économique"),biz:T("Business","Affaires"),any:T("Any","Toutes")};
+    p.appendChild(mk("p","m",T("Spending limit per trip: ","Plafond par voyage : ")+(co.p.m?co.p.m+" "+co.p.u:T("none","aucun"))+" · "+T("Highest cabin: ","Classe maximale : ")+cn[co.p.c]+" · "+T("Notice: ","Préavis : ")+co.p.a+" "+T("days","jours")));
+    if(dec){var pm=field(p,T("Spending limit per trip (0 = none)","Plafond par voyage (0 = aucun)"),"number",co.p.m),pu=field(p,T("Currency (3 letters)","Devise (3 lettres)"),"text",co.p.u,3),pa=field(p,T("Minimum notice before departure (days)","Préavis minimum avant le départ (jours)"),"number",co.p.a),pc=pick(p,T("Highest cabin allowed","Classe maximale autorisée"),CAB.map(function(k){return [k,cn[k]]}),co.p.c);p.appendChild(cbtn(T("Save policy","Enregistrer la politique"),function(){call("/t/co/pol",{id:s.id,p:{m:pm.value,u:pu.value,a:pa.value,c:pc.value}}).then(after)}))}
+    var q=card(box,T("Trip requests","Demandes de voyage")+" ("+co.q.length+")"),T2={cost:T("above the spending limit","au-dessus du plafond"),cabin:T("cabin above the policy","classe au-dessus de la politique"),notice:T("booked too late for the notice rule","réservé trop tard pour le préavis"),passport:T("passport too short for the return date","passeport trop court pour la date de retour"),dates:T("return before departure","retour avant le départ")},SN={new:T("Waiting","En attente"),ok:T("Approved","Approuvée"),no:T("Declined","Refusée")};
+    co.q.slice().sort(function(x,y){return (y.ts||0)-(x.ts||0)}).forEach(function(r){var iss=TM.check(co,r,td),d=mk("div");d.style.cssText="border-top:1px solid #8884;padding:8px 0";
+      d.appendChild(mk("p","m",SN[r.s]+" · "+r.w+" → "+r.d+" · "+(r.a||"?")+" / "+(r.b||"?")+" · "+r.k+" "+r.u+" · "+cn[r.c]+(r.by?" · "+r.by:"")));if(r.nt)d.appendChild(mk("p","m",r.nt));
+      if(iss.length&&r.s==="new")d.appendChild(mk("p","m late","⚠ "+iss.map(function(k){return T2[k]}).join("; ")));
+      if(r.s==="new"&&dec){function decide(st){var f=false;if(st==="ok"&&iss.length){if(!confirm(T("This request breaks the policy. Approve anyway?","Cette demande enfreint la politique. Approuver quand même ?")))return;f=true}call("/t/co/dec",{id:s.id,r:r.i,s:st,force:f}).then(after)}
+        d.appendChild(cbtn(T("Approve","Approuver"),function(){decide("ok")}));d.appendChild(cbtn(T("Decline","Refuser"),function(){decide("no")},"act sec"))}
+      if(dec)d.appendChild(cbtn(T("Delete","Supprimer"),function(){if(!confirm(T("Delete this request?","Supprimer cette demande ?")))return;call("/t/co/delreq",{id:s.id,r:r.i}).then(after)},"act sec"));q.appendChild(d)});
+    if(ed){q.appendChild(mk("h4","",T("New request","Nouvelle demande")));var w=pick(q,T("Traveller","Voyageur"),co.t.map(function(x){return [x.n,x.n]}).concat(co.t.length?[]:[["",T("(add a traveller first)","(ajoutez d’abord un voyageur)")]]),co.t.length?co.t[0].n:""),ds=field(q,T("Destination","Destination"),"text","",60),da=field(q,T("Departure","Départ"),"date",""),db=field(q,T("Return","Retour"),"date",""),ck=field(q,T("Estimated cost","Coût estimé"),"number",""),cu=field(q,T("Currency","Devise"),"text",co.p.u,3),cc=pick(q,T("Cabin","Classe"),["eco","prem","biz"].map(function(k){return [k,cn[k]]}),"eco"),nt=field(q,T("Note (no passport numbers)","Note (pas de numéro de passeport)"),"text","",120);
+      q.appendChild(cbtn(T("Add request","Ajouter la demande"),function(){if(!w.value||!ds.value.trim())return;call("/t/co/req",{id:s.id,q:{w:w.value,d:ds.value,a:da.value,b:db.value,k:ck.value,u:cu.value,c:cc.value,nt:nt.value}}).then(after)}))}
+    dutyCard(box,co);
+    repCard(box,c);
+    var rp=card(box,T("Report","Rapport")),txt=TM.report(c,td,L==="fr"),pre=mk("p","m",txt);pre.style.whiteSpace="pre-wrap";rp.appendChild(pre);
+    rp.appendChild(cbtn(T("Copy","Copier"),function(){try{navigator.clipboard.writeText(txt)}catch(e){}}));
+    rp.appendChild(cbtn(T("Save requests as CSV","Enregistrer les demandes en CSV"),function(){saveFile("trips-"+j.name.replace(/[^\w-]+/g,"_").slice(0,30)+".csv",new Blob([TM.csv(c)],{type:"text/csv"}))},"act sec"));
+    if(dec)box.appendChild(cbtn(T("Delete this company","Supprimer cette entreprise"),function(){if(!confirm(T("Delete the company with its travellers and requests?","Supprimer l’entreprise avec ses voyageurs et ses demandes ?")))return;call("/t/co/del",{id:s.id}).then(function(r){if(!r.ok)alert(why(r));s.v="home";s.id=null;crmRender()})},"act sec"))})}
+/* ---------- release 275: duty of care list, bulk traveller import, server check, passport watch ---------- */
+TM.away=function(co,today,days){var e=new Date(today+"T00:00:00");e.setDate(e.getDate()+(days||30));var ed=e.getFullYear()+"-"+("0"+(e.getMonth()+1)).slice(-2)+"-"+("0"+e.getDate()).slice(-2),now=[],soon=[];
+  (co.q||[]).forEach(function(q){if(q.s!=="ok"||!q.a)return;var b=q.b||q.a;if(q.a<=today&&b>=today)now.push(q);else if(q.a>today&&q.a<=ed)soon.push(q)});
+  var by=function(x,y){return x.a<y.a?-1:x.a>y.a?1:0};return {now:now.sort(by),soon:soon.sort(by)}};
+TM.parseList=function(text,max){var out=[],seen={};String(text||"").split(/\n/).slice(0,200).forEach(function(l){l=l.trim();if(!l)return;
+  var m=l.match(/^(.*?)[,;\t ]+(\d{4}-\d{2}-\d{2})\s*$/),n=(m?m[1]:l).replace(/[,;\t ]+$/,"").trim().slice(0,60),x=m?dt(m[2]):"";
+  if(!n||seen[n.toLowerCase()]||out.length>=(max||60))return;seen[n.toLowerCase()]=1;out.push({n:n,x:x})});return out};
+function dutyCard(box,co){var td=today(),a=TM.away(co,td,30),c=card(box,T("Duty of care: who is travelling","Devoir de vigilance : qui voyage"));
+  c.appendChild(mk("p","m",T("From approved trips only. It is not live tracking.","À partir des voyages approuvés seulement. Ce n’est pas un suivi en direct.")));
+  function row(q){return q.w+" → "+q.d+" · "+q.a+(q.b?" / "+q.b:"")}
+  c.appendChild(mk("p","m",T("Away now: ","En voyage maintenant : ")+(a.now.length?"":T("nobody","personne"))));a.now.forEach(function(q){c.appendChild(mk("p","m","• "+row(q)))});
+  c.appendChild(mk("p","m",T("Leaving in the next 30 days: ","Départs dans les 30 prochains jours : ")+(a.soon.length?"":T("nobody","personne"))));a.soon.forEach(function(q){c.appendChild(mk("p","m","• "+row(q)))})}
+function bulkCard(box,co,onAdd){var c=card(box,T("Add several travellers","Ajouter plusieurs voyageurs"));
+  c.appendChild(mk("p","m",T("One per line: name, then the passport expiry date (YYYY-MM-DD) if you have it. Never a passport number. Names already in the list are skipped.","Un par ligne : nom, puis la date d’expiration du passeport (AAAA-MM-JJ) si vous l’avez. Jamais de numéro de passeport. Les noms déjà dans la liste sont ignorés.")));
+  var ta=document.createElement("textarea");ta.rows=5;ta.style.width="100%";ta.placeholder="Amina Bello, 2027-03-14\nPaul Mbarga";c.appendChild(ta);var o=mk("p","m");
+  c.appendChild(cbtn(T("Add them","Les ajouter"),function(){var have={};co.t.forEach(function(x){have[x.n.toLowerCase()]=1});var l=TM.parseList(ta.value,60).filter(function(x){return !have[x.n.toLowerCase()]});
+    if(!l.length){o.textContent=T("Nothing new to add.","Rien de nouveau à ajouter.");return}if(co.t.length+l.length>60){o.textContent=T("A company can have 60 travellers at most.","Une entreprise peut avoir 60 voyageurs au maximum.");return}onAdd(l)}));c.appendChild(o)}
+function passWatch(box){var td=today(),lim=new Date(td+"T00:00:00");lim.setMonth(lim.getMonth()+6);var lt=lim.getTime(),rows=[];
+  corps().forEach(function(c){c.co.t.forEach(function(x){if(x.x&&Date.parse(x.x+"T00:00:00")<lt)rows.push([x.x,x.n,c.name])})});if(!rows.length)return;
+  rows.sort(function(a,b){return a[0]<b[0]?-1:1});var c=card(box,T("Passports expiring within 6 months","Passeports expirant sous 6 mois")+" ("+rows.length+")");
+  rows.slice(0,40).forEach(function(r){c.appendChild(mk("p","m late",r[1]+" · "+r[2]+" · "+r[0]+(r[0]<td?" ("+T("expired","expiré")+")":"")))})}
+function checkCard(box,urlI){var c=card(box,T("Check the server","Vérifier le serveur")),o=mk("p","m");
+  c.appendChild(mk("p","m",T("Use this after the Worker is set up. It sends nothing about your data.","À utiliser une fois le Worker installé. Aucune donnée n’est envoyée.")));
+  c.appendChild(cbtn(T("Check now","Vérifier maintenant"),function(){o.className="m";o.textContent="…";var u=(urlI&&urlI.value||DEF).trim().replace(/\/+$/,"");
+    if(!/^https:\/\/[^\s\/]+$/.test(u)){o.className="m late";o.textContent=T("The address must start with https:// and have no path.","L’adresse doit commencer par https:// et n’avoir aucun chemin.");return}
+    fetch(u+"/health",{credentials:"omit",referrerPolicy:"no-referrer"}).then(function(r){return r.json()}).then(function(j){
+      if(j&&j.tmc===1&&j.db){o.textContent=T("Working: the server answers and its database is connected.","Ça marche : le serveur répond et sa base de données est connectée.")}
+      else if(j&&j.tmc===1){o.className="m late";o.textContent=T("The Worker answers but has no database. Add the D1 binding named DB.","Le Worker répond mais n’a pas de base de données. Ajoutez la liaison D1 nommée DB.")}
+      else{o.className="m late";o.textContent=T("This address answers, but it is not the TMC Worker.","Cette adresse répond, mais ce n’est pas le Worker TMC.")}
+    }).catch(function(){o.className="m late";o.textContent=T("No answer. Check the address and that the Worker is deployed.","Pas de réponse. Vérifiez l’adresse et que le Worker est déployé.")})}));c.appendChild(o)}
+/* ---------- release 276: spend by month, traveller history, pending approvals ---------- */
+TM.monthly=function(co){var m={};(co.q||[]).forEach(function(q){if(q.s!=="ok")return;var k=(q.a||"").slice(0,7)||"----";m[k]=m[k]||{};m[k][q.u]=Math.round(((m[k][q.u]||0)+q.k)*100)/100});
+  return Object.keys(m).sort().reverse().map(function(k){return {m:k,v:Object.keys(m[k]).sort().map(function(u){return {u:u,k:m[k][u]}})}})};
+TM.history=function(co,name){var l=(co.q||[]).filter(function(q){return q.w===name}).sort(function(a,b){return (b.a||"")<(a.a||"")?-1:(b.a||"")>(a.a||"")?1:0}),n={new:0,ok:0,no:0},sp={};
+  l.forEach(function(q){n[q.s]++;if(q.s==="ok")sp[q.u]=Math.round(((sp[q.u]||0)+q.k)*100)/100});return {list:l,n:n,spend:sp}};
+TM.monthCsv=function(c){function e(v){v=String(v==null?"":v);if(/^[=+\-@]/.test(v))v="'"+v;return '"'+v.replace(/"/g,'""')+'"'}
+  var rows=[["company","month of departure","currency","approved spend"]];TM.monthly(c.co).forEach(function(x){x.v.forEach(function(y){rows.push([c.name,x.m,y.u,y.k])})});return rows.map(function(r){return r.map(e).join(",")}).join("\r\n")};
+function repCard(box,c){var co=c.co,r=card(box,T("Spend and history","Dépenses et historique")),mo=TM.monthly(co);
+  r.appendChild(mk("h4","",T("Approved spend by month of departure","Dépenses approuvées par mois de départ")));
+  if(!mo.length)r.appendChild(mk("p","m",T("No approved trips yet.","Aucun voyage approuvé pour le moment.")));
+  mo.slice(0,24).forEach(function(x){r.appendChild(mk("p","m",(x.m==="----"?T("No date","Sans date"):x.m)+" : "+x.v.map(function(y){return y.k+" "+y.u}).join(", ")))});
+  if(mo.length)r.appendChild(cbtn(T("Save monthly spend as CSV","Enregistrer les dépenses par mois en CSV"),function(){saveFile("spend-"+c.name.replace(/[^\w-]+/g,"_").slice(0,30)+".csv",new Blob([TM.monthCsv(c)],{type:"text/csv"}))},"act sec"));
+  r.appendChild(mk("h4","",T("Trip history of a traveller","Historique des voyages d’un voyageur")));
+  if(!co.t.length){r.appendChild(mk("p","m",T("Add a traveller first.","Ajoutez d’abord un voyageur."))); return}
+  var sl=pick(r,T("Traveller","Voyageur"),co.t.map(function(x){return [x.n,x.n]}),co.t[0].n),out=mk("div");
+  function draw(){out.textContent="";var h=TM.history(co,sl.value),sp=Object.keys(h.spend).map(function(u){return h.spend[u]+" "+u}).join(", ");
+    out.appendChild(mk("p","m",h.list.length+" "+T("requests","demandes")+" · "+h.n.ok+" "+T("approved","approuvées")+" · "+h.n.no+" "+T("declined","refusées")+" · "+h.n.new+" "+T("waiting","en attente")+" · "+T("approved spend: ","dépenses approuvées : ")+(sp||"0")));
+    h.list.slice(0,30).forEach(function(q){out.appendChild(mk("p","m",{new:"…",ok:"✓",no:"✗"}[q.s]+" "+(q.a||"?")+" → "+q.d+" · "+q.k+" "+q.u))})}
+  sl.addEventListener("change",draw);r.appendChild(out);draw()}
+function pendingAll(box){var rows=[];corps().forEach(function(c){c.co.q.forEach(function(q){if(q.s==="new")rows.push([c,q])})});if(!rows.length)return;
+  rows.sort(function(a,b){return (a[1].a||"9")<(b[1].a||"9")?-1:1});var k=card(box,T("Waiting for a decision","En attente de décision")+" ("+rows.length+")");
+  rows.slice(0,30).forEach(function(x){var b=cbtn(x[0].name+" · "+x[1].w+" → "+x[1].d+" · "+(x[1].a||"?"),function(){CV.tmc=x[0].id;crmRender();window.scrollTo(0,0)},"act sec");b.style.display="block";b.style.margin="4px 0";k.appendChild(b)})}
 })();
