@@ -22,13 +22,13 @@ var DIR;
 /* ---------- travellers: browse the directory ---------- */
 DIR.browse=function(box,fr){
   box.appendChild(E("p",fr?"Agents visa, traducteurs, chauffeurs, maisons d’hôtes, guides et photographes. Chaque annonce a été relue à la main avant d’apparaître, mais cela ne garantit ni la qualité ni l’autorisation d’exercer. Vérifiez toujours qui vous payez : ne payez jamais d’avance à quelqu’un que vous ne pouvez pas vérifier. Global Visa ne reçoit aucun paiement et n’est pas partie à votre accord.":"Visa agents, translators, drivers, guesthouses, guides and photographers. Each listing was read by hand before it appeared, but that does not guarantee quality or a licence to practise. Always check who you are paying: never pay in advance to someone you cannot verify. Global Visa takes no payment and is not part of your agreement.","m"));
-  var fc=sel(box,fr?"Catégorie":"Category",CATS,fr,fr?"Toutes":"All"),fq=inp(box,fr?"Chercher (nom, ville, pays, langue)":"Search (name, town, country, language)",60,"search");
+  var fc=sel(box,fr?"Catégorie":"Category",CATS,fr,fr?"Toutes":"All"),fk=sel(box,fr?"Pays":"Country",[],fr,fr?"Tous les pays":"All countries"),fq=inp(box,fr?"Chercher (nom, ville, pays, langue)":"Search (name, town, country, language)",60,"search");
   var res=E("div");res.setAttribute("role","status");res.setAttribute("aria-live","polite");res.style.marginTop="10px";box.appendChild(res);
   var all=null;
   function show(){res.textContent="";
     if(all===null){res.appendChild(E("p",fr?"Chargement…":"Loading…","m"));return}
-    var q=fq.value.trim().toLowerCase(),c=fc.value;
-    var l=all.filter(function(x){return (!c||x.cat===c)&&(!q||(x.name+" "+x.city+" "+x.country+" "+x.langs).toLowerCase().indexOf(q)>=0)});
+    var q=fq.value.trim().toLowerCase(),c=fc.value,k=fk.value;
+    var l=all.filter(function(x){return (!c||x.cat===c)&&(!k||String(x.country||"").trim().toLowerCase()===k)&&(!q||(x.name+" "+x.city+" "+x.country+" "+x.langs).toLowerCase().indexOf(q)>=0)});
     if(!l.length){res.appendChild(E("p",all.length?(fr?"Aucun résultat pour cette recherche.":"No match for this search."):(fr?"Aucun prestataire pour le moment.":"No providers listed yet."),"m"));return}
     l.forEach(function(x){res.appendChild(item(x))})}
   function item(x){var d=card(res);
@@ -42,8 +42,11 @@ DIR.browse=function(box,fr){
       var w=sel(f,fr?"Motif":"Reason",WHY,fr),nt=inp(f,fr?"Précision (facultatif)":"Details (optional)",200),o=E("p",null,"m");
       btn(f,fr?"Envoyer le signalement":"Send the report",function(){o.textContent="…";api("/d/report",{id:x.id,why:w.value,note:nt.value}).then(function(j){o.textContent=j.ok?(fr?"Merci. Le propriétaire va vérifier.":"Thank you. The owner will look at it."):why(j,fr)})});f.appendChild(o)},"act");
     rb.style.marginTop="8px";return d}
-  fc.addEventListener("change",show);fq.addEventListener("input",show);show();
-  api("/d/list",{}).then(function(j){if(!j.ok){res.textContent="";res.appendChild(E("p",why(j,fr),"m late"));return}all=Array.isArray(j.list)?j.list.slice(0,400):[];show()})};
+  function countries(){var seen={},keep=fk.value;while(fk.options.length>1)fk.remove(1);
+    all.forEach(function(x){var n=String(x.country||"").trim(),key=n.toLowerCase();if(n&&!seen[key])seen[key]=n});
+    Object.keys(seen).sort().forEach(function(key){var o=E("option",seen[key]);o.value=key;fk.appendChild(o)});fk.value=seen[keep]!==undefined||keep===""?keep:""}
+  fc.addEventListener("change",show);fk.addEventListener("change",show);fq.addEventListener("input",show);show();
+  api("/d/list",{}).then(function(j){if(!j.ok){res.textContent="";res.appendChild(E("p",why(j,fr),"m late"));return}all=Array.isArray(j.list)?j.list.slice(0,400):[];countries();show()})};
 
 /* ---------- providers: apply, see the status, remove ---------- */
 function myKey(){try{return JSON.parse(localStorage.getItem(KEY)||"null")}catch(e){return null}}
