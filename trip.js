@@ -530,5 +530,6 @@ TV.tripDom=function(fr){
   var w=E("div");w.className="tvtrip";var h=E("h3",fr?"Outils de voyage":"Trip tools");w.appendChild(h);
   [TV.connDom,TV.jetDom,TV.claimDom,TV.railDom,TV.lugDom,TV.bagDom,TV.credDom,TV.authDom,TV.expDom,TV.fxDom,TV.saveDom,TV.dayDom,TV.roomDom,TV.vehDom,TV.readyDom,TV.grpDom,TV.airDom,TV.papDom,TV.casDom,TV.chdDom,TV.brdDom,TV.tkDom,TV.cutDom,TV.insDom,TV.readDom].forEach(function(f){try{w.appendChild(f(fr))}catch(e){}});
   w.appendChild(E("p",fr?"Ces outils donnent des repères et ne remplacent ni la compagnie, ni les textes officiels, ni un conseil juridique. Rien n’est envoyé : les crédits et les cases cochées restent sur ce téléphone.":"These tools give guidance. They do not replace the airline, the official texts or legal advice. Nothing is sent anywhere: credits and ticked steps stay on this phone.","m"));
+  var dl=E("p",null,"m");var da=E("a",fr?"Annuaire des prestataires : agents visa, traducteurs, chauffeurs, maisons d’hôtes, guides, photographes":"Provider directory: visa agents, translators, drivers, guesthouses, guides, photographers");da.href="directory.html"+(fr?"#fr":"#en");dl.appendChild(da);w.appendChild(dl);
   return w};
 })();
