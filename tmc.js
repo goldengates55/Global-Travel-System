@@ -4,19 +4,22 @@
    and nothing new is sent anywhere. Roles (owner, manager, agent, viewer) are chosen on each phone and hide or lock
    screens in the app. They are NOT enforced by a server in this mode: anyone holding the team key can read the data. */
 (function(){
-var CAB=["eco","prem","biz","any"],ST=["new","ok","no"];
+var CAB=["eco","prem","biz","any"],ST=["new","ok","no"],VS=["","no","need","app","ok"];
 function str(v,n){return typeof v==="string"?v.slice(0,n):""}
 function dt(v){return typeof v==="string"&&/^\d{4}-\d{2}-\d{2}$/.test(v)&&!isNaN(Date.parse(v+"T00:00:00"))?v:""}
 function nm(v){v=+v;return isFinite(v)&&v>=0&&v<1e12?Math.round(v*100)/100:0}
+function cur3(v,d){return str(v,3).toUpperCase().replace(/[^A-Z]/g,"")||d}
+function ccode(v){return str(v,30).toUpperCase().replace(/[^A-Z0-9 _-]/g,"").trim()}
+function cleanBk(b,u){if(!b||typeof b!=="object"||!isFinite(+b.k)||+b.k<0)return null;return {sp:str(b.sp,60).trim(),rf:str(b.rf,40).trim(),k:nm(b.k),u:cur3(b.u,u),at:+b.at||0}}
 function rid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,6)}
 /* the cleaner used by crmClean, so a record from another phone can never carry odd data */
 window.TMC={clean:function(o){
   if(!o||typeof o!=="object"||!o.on)return undefined;
-  var r={on:1,t:[],p:{m:0,u:"XAF",a:0,c:"any"},q:[]};
+  var r={on:1,t:[],p:{m:0,u:"XAF",a:0,c:"any",bm:0,cb:[],vl:21},q:[]};
   (Array.isArray(o.t)?o.t:[]).slice(0,60).forEach(function(x){if(x&&typeof x==="object"&&str(x.n,60).trim())r.t.push({i:str(x.i,20)||rid(),n:str(x.n,60).trim(),x:dt(x.x)})});
-  if(o.p&&typeof o.p==="object"){r.p.m=nm(o.p.m);r.p.u=str(o.p.u,3).toUpperCase().replace(/[^A-Z]/g,"")||"XAF";r.p.a=Math.min(365,Math.max(0,Math.round(+o.p.a||0)));r.p.c=CAB.indexOf(o.p.c)>=0?o.p.c:"any"}
+  if(o.p&&typeof o.p==="object"){r.p.m=nm(o.p.m);r.p.u=str(o.p.u,3).toUpperCase().replace(/[^A-Z]/g,"")||"XAF";r.p.a=Math.min(365,Math.max(0,Math.round(+o.p.a||0)));r.p.c=CAB.indexOf(o.p.c)>=0?o.p.c:"any";r.p.bm=nm(o.p.bm);r.p.vl=o.p.vl==null?21:Math.min(120,Math.max(0,Math.round(+o.p.vl||0)));(Array.isArray(o.p.cb)?o.p.cb:[]).slice(0,20).forEach(function(x){if(x&&typeof x==="object"&&ccode(x.c)&&nm(x.m)>0)r.p.cb.push({c:ccode(x.c),m:nm(x.m)})})}
   (Array.isArray(o.q)?o.q:[]).slice(0,80).forEach(function(x){if(!x||typeof x!=="object"||!str(x.w,60).trim())return;
-    r.q.push({i:str(x.i,20)||rid(),w:str(x.w,60).trim(),d:str(x.d,60),a:dt(x.a),b:dt(x.b),k:nm(x.k),u:str(x.u,3).toUpperCase().replace(/[^A-Z]/g,"")||r.p.u,c:CAB.indexOf(x.c)>=0&&x.c!=="any"?x.c:"eco",s:ST.indexOf(x.s)>=0?x.s:"new",by:str(x.by,30),at:+x.at||0,nt:str(x.nt,120),ts:+x.ts||0})});
+    r.q.push({i:str(x.i,20)||rid(),w:str(x.w,60).trim(),d:str(x.d,60),a:dt(x.a),b:dt(x.b),k:nm(x.k),u:str(x.u,3).toUpperCase().replace(/[^A-Z]/g,"")||r.p.u,c:CAB.indexOf(x.c)>=0&&x.c!=="any"?x.c:"eco",s:ST.indexOf(x.s)>=0?x.s:"new",by:str(x.by,30),at:+x.at||0,nt:str(x.nt,120),ts:+x.ts||0,cc:ccode(x.cc),vs:VS.indexOf(x.vs)>=0?x.vs:"",vd:dt(x.vd),vx:dt(x.vx),bk:cleanBk(x.bk,str(x.u,3).toUpperCase().replace(/[^A-Z]/g,"")||r.p.u)})});
   return r}};
 var TM=window.TMC;
 /* roles */
@@ -35,9 +38,28 @@ TM.check=function(co,q,today){var I=[],p=co.p||{},tr=null;
   (co.t||[]).forEach(function(x){if(x.n===q.w)tr=x});
   if(tr&&tr.x&&q.b){var lim=new Date(q.b+"T00:00:00");lim.setMonth(lim.getMonth()+6);if(Date.parse(tr.x+"T00:00:00")<lim.getTime())I.push("passport")}
   if(q.a&&q.b&&q.b<q.a)I.push("dates");
+  if(q.a&&q.u===p.u){var mo=q.a.slice(0,7),qc=ccode(q.cc);
+    if((p.bm>0&&TM.used(co,mo,q.i,"")+q.k>p.bm)||(qc&&(p.cb||[]).some(function(x){return x.c===qc&&TM.used(co,mo,q.i,qc)+q.k>x.m})))I.push("budget")}
   return I};
+/* release 281: the cost that counts is the booked price when one was recorded, else the estimate */
+TM.cost=function(q){return q.bk?{k:q.bk.k,u:q.bk.u}:{k:q.k,u:q.u}};
+TM.used=function(co,month,skip,code){var p=co.p||{},t=0;(co.q||[]).forEach(function(y){var c=TM.cost(y);if(y.s==="ok"&&y.i!==skip&&(y.a||"").slice(0,7)===month&&c.u===p.u&&(!code||ccode(y.cc)===code))t+=c.k});return Math.round(t*100)/100};
+/* warnings that do not block an approval: visa not ready in time, visa ends before the trip does */
+TM.soft=function(co,q,today){var W=[],p=co.p||{},lead=p.vl==null?21:p.vl;if(q.s==="no")return W;
+  var d=Date.parse((q.a||"")+"T00:00:00"),t=Date.parse((today||"")+"T00:00:00");
+  if((q.vs==="need"||q.vs==="app")&&!isNaN(d)&&!isNaN(t)&&Math.round((d-t)/864e5)<lead)W.push("visa");
+  if(q.vs==="ok"&&q.vx&&((q.b&&q.vx<q.b)||(q.a&&q.vx<q.a)))W.push("visaexp");return W};
+TM.setVisa=function(r,x){r.vs=VS.indexOf(x.vs)>=0?x.vs:"";r.vd=dt(x.vd);r.vx=dt(x.vx)};
+TM.setBook=function(r,x){if(x.clear){r.bk=null;return true}var b=cleanBk({sp:x.sp,rf:x.rf,k:x.k,u:x.u,at:Date.now()},r.u);if(!b)return false;r.bk=b;return true};
+/* booked price against the estimate, per currency, for the trips that have a booking in the same currency */
+TM.variance=function(co){var m={},nb=0,na=0;(co.q||[]).forEach(function(q){if(q.s!=="ok")return;na++;if(!q.bk)return;nb++;if(q.bk.u!==q.u)return;var v=m[q.u]=m[q.u]||{u:q.u,est:0,act:0,n:0};v.est+=q.k;v.act+=q.bk.k;v.n++});
+  return {rows:Object.keys(m).sort().map(function(u){var v=m[u];return {u:u,est:Math.round(v.est*100)/100,act:Math.round(v.act*100)/100,n:v.n}}),booked:nb,approved:na}};
+/* budget lines for one month: the company budget and each cost-centre budget */
+TM.budget=function(co,month){var p=co.p||{},L=[];
+  if(p.bm>0)L.push({c:"",lim:p.bm,use:TM.used(co,month,null,"")});
+  (p.cb||[]).forEach(function(x){L.push({c:x.c,lim:x.m,use:TM.used(co,month,null,x.c)})});return L};
 TM.report=function(c,today,fr){var co=c.co,L=[],sp={},n={new:0,ok:0,no:0};
-  (co.q||[]).forEach(function(q){n[q.s]++;if(q.s==="ok"){sp[q.u]=(sp[q.u]||0)+q.k}});
+  (co.q||[]).forEach(function(q){n[q.s]++;if(q.s==="ok"){var c=TM.cost(q);sp[c.u]=(sp[c.u]||0)+c.k}});
   var f=function(e,r){return fr?r:e};
   L.push(c.name+" - "+f("travel report","rapport de voyages")+" "+today);
   L.push(f("Travellers: ","Voyageurs : ")+co.t.length);
@@ -50,8 +72,8 @@ TM.report=function(c,today,fr){var co=c.co,L=[],sp={},n={new:0,ok:0,no:0};
   if(up.length){L.push(f("Coming trips:","Voyages à venir :"));up.forEach(function(q){L.push("- "+q.a+" "+q.w+" > "+q.d)})}
   return L.join("\n")};
 TM.csv=function(c){function e(v){v=String(v==null?"":v);if(/^[=+\-@]/.test(v))v="'"+v;return '"'+v.replace(/"/g,'""')+'"'}
-  var rows=[["company","traveller","destination","depart","return","cost","currency","cabin","status","decided by"]];
-  (c.co.q||[]).forEach(function(q){rows.push([c.name,q.w,q.d,q.a,q.b,q.k,q.u,q.c,q.s,q.by])});
+  var rows=[["company","traveller","destination","depart","return","cost","currency","cabin","status","decided by","cost centre","visa","visa expiry","booked cost","booked currency","supplier","booking reference"]];
+  (c.co.q||[]).forEach(function(q){var b=q.bk||{};rows.push([c.name,q.w,q.d,q.a,q.b,q.k,q.u,q.c,q.s,q.by,q.cc||"",q.vs||"",q.vx||"",q.bk?b.k:"",q.bk?b.u:"",b.sp||"",b.rf||""])});
   return rows.map(function(r){return r.map(e).join(",")}).join("\r\n")};
 /* ---------- screens ---------- */
 function today(){return dkey(new Date())}
@@ -103,8 +125,8 @@ function detail(box,c,role){var co=c.co,ed=TM.can("edit",role),dec=TM.can("decid
   var p=card(box,T("Travel policy","Politique de voyage"));
   var cn={eco:T("Economy","Économique"),prem:T("Premium economy","Premium économique"),biz:T("Business","Affaires"),any:T("Any","Toutes")};
   p.appendChild(mk("p","m",T("Spending limit per trip: ","Plafond par voyage : ")+(co.p.m?co.p.m+" "+co.p.u:T("none","aucun"))+" · "+T("Highest cabin: ","Classe maximale : ")+cn[co.p.c]+" · "+T("Notice: ","Préavis : ")+co.p.a+" "+T("days","jours")));
-  if(TM.can("policy",role)){var pm=field(p,T("Spending limit per trip (0 = none)","Plafond par voyage (0 = aucun)"),"number",co.p.m),pu=field(p,T("Currency (3 letters)","Devise (3 lettres)"),"text",co.p.u,3),pa=field(p,T("Minimum notice before departure (days)","Préavis minimum avant le départ (jours)"),"number",co.p.a),pc=pick(p,T("Highest cabin allowed","Classe maximale autorisée"),CAB.map(function(k){return [k,cn[k]]}),co.p.c);
-    p.appendChild(cbtn(T("Save policy","Enregistrer la politique"),function(){co.p={m:nm(pm.value),u:pu.value.toUpperCase().replace(/[^A-Z]/g,"")||"XAF",a:Math.min(365,Math.max(0,Math.round(+pa.value||0))),c:pc.value};save(c);logit(c,"policy changed");crmRender()}))}
+  if(TM.can("policy",role)){var pf=policyForm(p,co);p.appendChild(cbtn(T("Save policy","Enregistrer la politique"),function(){co.p=TM.clean({on:1,p:pf.read()}).p;save(c);logit(c,"policy changed");crmRender()}))}
+  budgetCard(box,co);
   /* requests */
   var q=card(box,T("Trip requests","Demandes de voyage")+" ("+co.q.length+")");
   var T2={cost:T("above the spending limit","au-dessus du plafond"),cabin:T("cabin above the policy","classe au-dessus de la politique"),notice:T("booked too late for the notice rule","réservé trop tard pour le préavis"),passport:T("passport too short for the return date","passeport trop court pour la date de retour"),dates:T("return before departure","retour avant le départ")};
@@ -112,7 +134,8 @@ function detail(box,c,role){var co=c.co,ed=TM.can("edit",role),dec=TM.can("decid
   co.q.slice().sort(function(x,y){return (y.ts||0)-(x.ts||0)}).forEach(function(r){var iss=TM.check(co,r,td),d=mk("div");d.style.cssText="border-top:1px solid #8884;padding:8px 0";
     d.appendChild(mk("p","m",SN[r.s]+" · "+r.w+" → "+r.d+" · "+(r.a||"?")+" / "+(r.b||"?")+" · "+r.k+" "+r.u+" · "+cn[r.c]+(r.by?" · "+r.by:"")));
     if(r.nt)d.appendChild(mk("p","m",r.nt));
-    if(iss.length&&r.s==="new")d.appendChild(mk("p","m late","⚠ "+iss.map(function(k){return T2[k]}).join("; ")));
+    reqExtra(d,r,co,ed,function(x){TM.setVisa(r,x);save(c);logit(c,"visa updated "+r.w);crmRender()},function(x){if(!TM.setBook(r,x))return;save(c);logit(c,"booking recorded "+r.w);crmRender()});
+    if(iss.length&&r.s==="new")d.appendChild(mk("p","m late","⚠ "+iss.map(function(k){return issText(k)}).join("; ")));
     if(r.s==="new"&&dec){var by=(function(){try{return staffOn()?String(staffGet().n).slice(0,30):role}catch(e){return role}})();
       d.appendChild(cbtn(T("Approve","Approuver"),function(){if(iss.length&&!confirm(T("This request breaks the policy. Approve anyway?","Cette demande enfreint la politique. Approuver quand même ?")))return;r.s="ok";r.by=by;r.at=Date.now();save(c);logit(c,"approved "+r.w);crmRender()}));
       d.appendChild(cbtn(T("Decline","Refuser"),function(){r.s="no";r.by=by;r.at=Date.now();save(c);logit(c,"declined "+r.w);crmRender()},"act sec"))}
@@ -120,8 +143,8 @@ function detail(box,c,role){var co=c.co,ed=TM.can("edit",role),dec=TM.can("decid
     q.appendChild(d)});
   if(ed&&co.q.length<80){q.appendChild(mk("h4","",T("New request","Nouvelle demande")));
     var w=pick(q,T("Traveller","Voyageur"),co.t.map(function(x){return [x.n,x.n]}).concat(co.t.length?[]:[["",T("(add a traveller first)","(ajoutez d’abord un voyageur)")]]),co.t.length?co.t[0].n:""),
-      ds=field(q,T("Destination","Destination"),"text","",60),da=field(q,T("Departure","Départ"),"date",""),db=field(q,T("Return","Retour"),"date",""),ck=field(q,T("Estimated cost","Coût estimé"),"number",""),cu=field(q,T("Currency","Devise"),"text",co.p.u,3),cc=pick(q,T("Cabin","Classe"),["eco","prem","biz"].map(function(k){return [k,cn[k]]}),"eco"),nt=field(q,T("Note (no passport numbers)","Note (pas de numéro de passeport)"),"text","",120);
-    q.appendChild(cbtn(T("Add request","Ajouter la demande"),function(){if(!w.value||!ds.value.trim())return;co.q.push({i:rid(),w:w.value,d:ds.value.trim().slice(0,60),a:dt(da.value),b:dt(db.value),k:nm(ck.value),u:cu.value.toUpperCase().replace(/[^A-Z]/g,"")||co.p.u,c:cc.value,s:"new",by:"",at:0,nt:nt.value.trim().slice(0,120),ts:Date.now()});save(c);logit(c,"request added");crmRender()}))}
+      ds=field(q,T("Destination","Destination"),"text","",60),da=field(q,T("Departure","Départ"),"date",""),db=field(q,T("Return","Retour"),"date",""),ck=field(q,T("Estimated cost","Coût estimé"),"number",""),cu=field(q,T("Currency","Devise"),"text",co.p.u,3),cc=pick(q,T("Cabin","Classe"),["eco","prem","biz"].map(function(k){return [k,cn[k]]}),"eco"),nt=field(q,T("Note (no passport numbers)","Note (pas de numéro de passeport)"),"text","",120),cx=field(q,T("Cost centre or project (optional)","Centre de coût ou projet (facultatif)"),"text","",30);
+    q.appendChild(cbtn(T("Add request","Ajouter la demande"),function(){if(!w.value||!ds.value.trim())return;co.q.push({cc:ccode(cx.value),vs:"",vd:"",vx:"",bk:null,i:rid(),w:w.value,d:ds.value.trim().slice(0,60),a:dt(da.value),b:dt(db.value),k:nm(ck.value),u:cu.value.toUpperCase().replace(/[^A-Z]/g,"")||co.p.u,c:cc.value,s:"new",by:"",at:0,nt:nt.value.trim().slice(0,120),ts:Date.now()});save(c);logit(c,"request added");crmRender()}))}
   dutyCard(box,co);
   repCard(box,c);stmCard(box,c);
   /* report */
@@ -137,7 +160,7 @@ function sget(){try{var m=JSON.parse(localStorage.getItem("vg-tms")||"null");if(
 function sset(m){try{if(m)localStorage.setItem("vg-tms",JSON.stringify(m));else localStorage.removeItem("vg-tms")}catch(e){}}
 TM.api=function(path,body,u){return fetch((u||(sget()||{}).u||DEF)+path,{method:"POST",headers:{"content-type":"text/plain"},body:JSON.stringify(body),credentials:"omit",referrerPolicy:"no-referrer"}).then(function(r){return r.json().catch(function(){return {ok:false}}).then(function(j){j.status=r.status;return j})}).catch(function(){return {ok:false,e:"net"}})};
 function call(path,body){var m=sget();if(!m)return Promise.resolve({ok:false,e:"auth"});body=body||{};body.k=m.k;return TM.api(path,body,m.u)}
-function why(j){var E={net:T("No connection to the server.","Pas de connexion au serveur."),auth:T("This phone is no longer a member. Join again with a new invite code.","Ce téléphone n’est plus membre. Rejoignez avec un nouveau code d’invitation."),role:T("Your role does not allow this.","Votre rôle ne le permet pas."),wait:T("Too many tries. Wait a little.","Trop d’essais. Patientez un peu."),code:T("Invite code not valid, used or expired.","Code d’invitation invalide, utilisé ou expiré."),full:T("Limit reached.","Limite atteinte."),gone:T("Not found any more.","Introuvable."),busy:T("Someone else changed this. Try again.","Quelqu’un d’autre l’a modifié. Réessayez."),done:T("Already decided.","Déjà décidé."),data:T("Check the fields.","Vérifiez les champs."),lastowner:T("There must be one owner left.","Il doit rester un propriétaire."),nodb:T("The server has no database yet. See the setup steps.","Le serveur n’a pas encore de base de données. Voir les étapes d’installation."),confirm:T("The name does not match.","Le nom ne correspond pas.")};return E[j&&j.e]||T("Something went wrong.","Un problème est survenu.")}
+function why(j){var E={net:T("No connection to the server.","Pas de connexion au serveur."),auth:T("This phone is no longer a member. Join again with a new invite code.","Ce téléphone n’est plus membre. Rejoignez avec un nouveau code d’invitation."),role:T("Your role does not allow this.","Votre rôle ne le permet pas."),wait:T("Too many tries. Wait a little.","Trop d’essais. Patientez un peu."),code:T("Invite code not valid, used or expired.","Code d’invitation invalide, utilisé ou expiré."),full:T("Limit reached.","Limite atteinte."),gone:T("Not found any more.","Introuvable."),notok:T("Only approved trips can be booked.","Seuls les voyages approuvés peuvent être réservés."),trv:T("Choose a traveller listed in the company.","Choisissez un voyageur de la liste de l’entreprise."),busy:T("Someone else changed this. Try again.","Quelqu’un d’autre l’a modifié. Réessayez."),done:T("Already decided.","Déjà décidé."),data:T("Check the fields.","Vérifiez les champs."),lastowner:T("There must be one owner left.","Il doit rester un propriétaire."),nodb:T("The server has no database yet. See the setup steps.","Le serveur n’a pas encore de base de données. Voir les étapes d’installation."),confirm:T("The name does not match.","Le nom ne correspond pas.")};return E[j&&j.e]||T("Something went wrong.","Un problème est survenu.")}
 function S(){CV.ts=CV.ts||{v:"home"};return CV.ts}
 function msg(box,t,bad){var p=mk("p","m"+(bad?" late":""),t);box.appendChild(p);return p}
 function go2(fn){return function(){fn();}}
@@ -196,16 +219,18 @@ function srvCo(box,m){var s=S();back(box,T("Companies","Entreprises"));var o=mk(
     if(ed)bulkCard(box,co,function(l){call("/t/co/trv",{id:s.id,t:co.t.concat(l)}).then(after)});
     var p=card(box,T("Travel policy","Politique de voyage")),cn={eco:T("Economy","Économique"),prem:T("Premium economy","Premium économique"),biz:T("Business","Affaires"),any:T("Any","Toutes")};
     p.appendChild(mk("p","m",T("Spending limit per trip: ","Plafond par voyage : ")+(co.p.m?co.p.m+" "+co.p.u:T("none","aucun"))+" · "+T("Highest cabin: ","Classe maximale : ")+cn[co.p.c]+" · "+T("Notice: ","Préavis : ")+co.p.a+" "+T("days","jours")));
-    if(dec){var pm=field(p,T("Spending limit per trip (0 = none)","Plafond par voyage (0 = aucun)"),"number",co.p.m),pu=field(p,T("Currency (3 letters)","Devise (3 lettres)"),"text",co.p.u,3),pa=field(p,T("Minimum notice before departure (days)","Préavis minimum avant le départ (jours)"),"number",co.p.a),pc=pick(p,T("Highest cabin allowed","Classe maximale autorisée"),CAB.map(function(k){return [k,cn[k]]}),co.p.c);p.appendChild(cbtn(T("Save policy","Enregistrer la politique"),function(){call("/t/co/pol",{id:s.id,p:{m:pm.value,u:pu.value,a:pa.value,c:pc.value}}).then(after)}))}
+    if(dec){var pf=policyForm(p,co);p.appendChild(cbtn(T("Save policy","Enregistrer la politique"),function(){call("/t/co/pol",{id:s.id,p:pf.read()}).then(after)}))}
+    budgetCard(box,co);
     var q=card(box,T("Trip requests","Demandes de voyage")+" ("+co.q.length+")"),T2={cost:T("above the spending limit","au-dessus du plafond"),cabin:T("cabin above the policy","classe au-dessus de la politique"),notice:T("booked too late for the notice rule","réservé trop tard pour le préavis"),passport:T("passport too short for the return date","passeport trop court pour la date de retour"),dates:T("return before departure","retour avant le départ")},SN={new:T("Waiting","En attente"),ok:T("Approved","Approuvée"),no:T("Declined","Refusée")};
     co.q.slice().sort(function(x,y){return (y.ts||0)-(x.ts||0)}).forEach(function(r){var iss=TM.check(co,r,td),d=mk("div");d.style.cssText="border-top:1px solid #8884;padding:8px 0";
       d.appendChild(mk("p","m",SN[r.s]+" · "+r.w+" → "+r.d+" · "+(r.a||"?")+" / "+(r.b||"?")+" · "+r.k+" "+r.u+" · "+cn[r.c]+(r.by?" · "+r.by:"")));if(r.nt)d.appendChild(mk("p","m",r.nt));
-      if(iss.length&&r.s==="new")d.appendChild(mk("p","m late","⚠ "+iss.map(function(k){return T2[k]}).join("; ")));
+      reqExtra(d,r,co,ed,function(x){call("/t/co/visa",{id:s.id,r:r.i,vs:x.vs,vd:x.vd,vx:x.vx}).then(after)},function(x){call("/t/co/book",{id:s.id,r:r.i,sp:x.sp,rf:x.rf,pr:x.k,u:x.u,clear:x.clear}).then(after)});
+      if(iss.length&&r.s==="new")d.appendChild(mk("p","m late","⚠ "+iss.map(function(k){return issText(k)}).join("; ")));
       if(r.s==="new"&&dec){function decide(st){var f=false;if(st==="ok"&&iss.length){if(!confirm(T("This request breaks the policy. Approve anyway?","Cette demande enfreint la politique. Approuver quand même ?")))return;f=true}call("/t/co/dec",{id:s.id,r:r.i,s:st,force:f}).then(after)}
         d.appendChild(cbtn(T("Approve","Approuver"),function(){decide("ok")}));d.appendChild(cbtn(T("Decline","Refuser"),function(){decide("no")},"act sec"))}
       if(dec)d.appendChild(cbtn(T("Delete","Supprimer"),function(){if(!confirm(T("Delete this request?","Supprimer cette demande ?")))return;call("/t/co/delreq",{id:s.id,r:r.i}).then(after)},"act sec"));q.appendChild(d)});
-    if(ed){q.appendChild(mk("h4","",T("New request","Nouvelle demande")));var w=pick(q,T("Traveller","Voyageur"),co.t.map(function(x){return [x.n,x.n]}).concat(co.t.length?[]:[["",T("(add a traveller first)","(ajoutez d’abord un voyageur)")]]),co.t.length?co.t[0].n:""),ds=field(q,T("Destination","Destination"),"text","",60),da=field(q,T("Departure","Départ"),"date",""),db=field(q,T("Return","Retour"),"date",""),ck=field(q,T("Estimated cost","Coût estimé"),"number",""),cu=field(q,T("Currency","Devise"),"text",co.p.u,3),cc=pick(q,T("Cabin","Classe"),["eco","prem","biz"].map(function(k){return [k,cn[k]]}),"eco"),nt=field(q,T("Note (no passport numbers)","Note (pas de numéro de passeport)"),"text","",120);
-      q.appendChild(cbtn(T("Add request","Ajouter la demande"),function(){if(!w.value||!ds.value.trim())return;call("/t/co/req",{id:s.id,q:{w:w.value,d:ds.value,a:da.value,b:db.value,k:ck.value,u:cu.value,c:cc.value,nt:nt.value}}).then(after)}))}
+    if(ed){q.appendChild(mk("h4","",T("New request","Nouvelle demande")));var w=pick(q,T("Traveller","Voyageur"),co.t.map(function(x){return [x.n,x.n]}).concat(co.t.length?[]:[["",T("(add a traveller first)","(ajoutez d’abord un voyageur)")]]),co.t.length?co.t[0].n:""),ds=field(q,T("Destination","Destination"),"text","",60),da=field(q,T("Departure","Départ"),"date",""),db=field(q,T("Return","Retour"),"date",""),ck=field(q,T("Estimated cost","Coût estimé"),"number",""),cu=field(q,T("Currency","Devise"),"text",co.p.u,3),cc=pick(q,T("Cabin","Classe"),["eco","prem","biz"].map(function(k){return [k,cn[k]]}),"eco"),nt=field(q,T("Note (no passport numbers)","Note (pas de numéro de passeport)"),"text","",120),cx=field(q,T("Cost centre or project (optional)","Centre de coût ou projet (facultatif)"),"text","",30);
+      q.appendChild(cbtn(T("Add request","Ajouter la demande"),function(){if(!w.value||!ds.value.trim())return;call("/t/co/req",{id:s.id,q:{cc:cx.value,w:w.value,d:ds.value,a:da.value,b:db.value,k:ck.value,u:cu.value,c:cc.value,nt:nt.value}}).then(after)}))}
     dutyCard(box,co);
     repCard(box,c);stmCard(box,c);
     var rp=card(box,T("Report","Rapport")),txt=TM.report(c,td,L==="fr"),pre=mk("p","m",txt);pre.style.whiteSpace="pre-wrap";rp.appendChild(pre);
@@ -243,16 +268,17 @@ function checkCard(box,urlI){var c=card(box,T("Check the server","Vérifier le s
       else{o.className="m late";o.textContent=T("This address answers, but it is not the TMC Worker.","Cette adresse répond, mais ce n’est pas le Worker TMC.")}
     }).catch(function(){o.className="m late";o.textContent=T("No answer. Check the address and that the Worker is deployed.","Pas de réponse. Vérifiez l’adresse et que le Worker est déployé.")})}));c.appendChild(o)}
 /* ---------- release 276: spend by month, traveller history, pending approvals ---------- */
-TM.monthly=function(co){var m={};(co.q||[]).forEach(function(q){if(q.s!=="ok")return;var k=(q.a||"").slice(0,7)||"----";m[k]=m[k]||{};m[k][q.u]=Math.round(((m[k][q.u]||0)+q.k)*100)/100});
+TM.monthly=function(co){var m={};(co.q||[]).forEach(function(q){if(q.s!=="ok")return;var c=TM.cost(q),k=(q.a||"").slice(0,7)||"----";m[k]=m[k]||{};m[k][c.u]=Math.round(((m[k][c.u]||0)+c.k)*100)/100});
   return Object.keys(m).sort().reverse().map(function(k){return {m:k,v:Object.keys(m[k]).sort().map(function(u){return {u:u,k:m[k][u]}})}})};
 TM.history=function(co,name){var l=(co.q||[]).filter(function(q){return q.w===name}).sort(function(a,b){return (b.a||"")<(a.a||"")?-1:(b.a||"")>(a.a||"")?1:0}),n={new:0,ok:0,no:0},sp={};
-  l.forEach(function(q){n[q.s]++;if(q.s==="ok")sp[q.u]=Math.round(((sp[q.u]||0)+q.k)*100)/100});return {list:l,n:n,spend:sp}};
+  l.forEach(function(q){n[q.s]++;if(q.s==="ok"){var c=TM.cost(q);sp[c.u]=Math.round(((sp[c.u]||0)+c.k)*100)/100}});return {list:l,n:n,spend:sp}};
 TM.monthCsv=function(c){function e(v){v=String(v==null?"":v);if(/^[=+\-@]/.test(v))v="'"+v;return '"'+v.replace(/"/g,'""')+'"'}
   var rows=[["company","month of departure","currency","approved spend"]];TM.monthly(c.co).forEach(function(x){x.v.forEach(function(y){rows.push([c.name,x.m,y.u,y.k])})});return rows.map(function(r){return r.map(e).join(",")}).join("\r\n")};
 function repCard(box,c){var co=c.co,r=card(box,T("Spend and history","Dépenses et historique")),mo=TM.monthly(co);
   r.appendChild(mk("h4","",T("Approved spend by month of departure","Dépenses approuvées par mois de départ")));
   if(!mo.length)r.appendChild(mk("p","m",T("No approved trips yet.","Aucun voyage approuvé pour le moment.")));
   mo.slice(0,24).forEach(function(x){r.appendChild(mk("p","m",(x.m==="----"?T("No date","Sans date"):x.m)+" : "+x.v.map(function(y){return y.k+" "+y.u}).join(", ")))});
+  varianceLines(r,co);
   if(mo.length)r.appendChild(cbtn(T("Save monthly spend as CSV","Enregistrer les dépenses par mois en CSV"),function(){saveFile("spend-"+c.name.replace(/[^\w-]+/g,"_").slice(0,30)+".csv",new Blob([TM.monthCsv(c)],{type:"text/csv"}))},"act sec"));
   r.appendChild(mk("h4","",T("Trip history of a traveller","Historique des voyages d’un voyageur")));
   if(!co.t.length){r.appendChild(mk("p","m",T("Add a traveller first.","Ajoutez d’abord un voyageur."))); return}
@@ -267,7 +293,7 @@ function pendingAll(box){var rows=[];corps().forEach(function(c){c.co.q.forEach(
 /* ---------- release 280: traveller and client logins, notification inbox, cost statement ---------- */
 function cabN(){return {eco:T("Economy","Économique"),prem:T("Premium economy","Premium économique"),biz:T("Business","Affaires")}}
 function stN(){return {new:T("Waiting","En attente"),ok:T("Approved","Approuvée"),no:T("Declined","Refusée")}}
-function issText(k){return {cost:T("above the spending limit","au-dessus du plafond"),cabin:T("cabin above the policy","classe au-dessus de la politique"),notice:T("booked too late for the notice rule","réservé trop tard pour le préavis"),passport:T("passport too short for the return date","passeport trop court pour la date de retour"),dates:T("return before departure","retour avant le départ")}[k]||k}
+function issText(k){return {cost:T("above the spending limit","au-dessus du plafond"),cabin:T("cabin above the policy","classe au-dessus de la politique"),notice:T("booked too late for the notice rule","réservé trop tard pour le préavis"),passport:T("passport too short for the return date","passeport trop court pour la date de retour"),dates:T("return before departure","retour avant le départ"),budget:T("over the monthly budget","au-dessus du budget mensuel"),visa:T("visa may not be ready in time","visa peut-être pas prêt à temps"),visaexp:T("visa ends before the trip does","le visa se termine avant la fin du voyage")}[k]||k}
 function noteLine(x){var t={new:T("New trip request","Nouvelle demande de voyage"),ok:T("Approved","Approuvée"),no:T("Declined","Refusée")}[x.kind]||x.kind;
   return new Date(x.ts).toISOString().slice(0,16).replace("T"," ")+" · "+t+" : "+String(x.ref||"").replace(" > "," → ")+(x.co?" · "+x.co:"")}
 function notesCard(box){var c=card(box,T("Notifications","Notifications")),o=mk("p","m","…");c.appendChild(o);
@@ -287,10 +313,10 @@ function trvHome(box,m){var info=mk("p","m","…");box.appendChild(info);
     var q=card(box,T("My trip requests","Mes demandes de voyage")+" ("+j.requests.length+")");
     if(!j.requests.length)q.appendChild(mk("p","m",T("No request yet.","Aucune demande pour le moment.")));
     j.requests.forEach(function(r){q.appendChild(mk("p","m",stN()[r.s]+" · "+r.d+" · "+(r.a||"?")+" / "+(r.b||"?")+" · "+r.k+" "+r.u+" · "+cabN()[r.c]));
-      if(r.issues&&r.issues.length)q.appendChild(mk("p","m late","⚠ "+r.issues.map(issText).join("; ")))});
-    var f=card(box,T("New trip request","Nouvelle demande de voyage")),ds=field(f,T("Destination","Destination"),"text","",60),da=field(f,T("Departure","Départ"),"date",""),db=field(f,T("Return","Retour"),"date",""),ck=field(f,T("Estimated cost","Coût estimé"),"number",""),cu=field(f,T("Currency (3 letters)","Devise (3 lettres)"),"text",p.u||"XAF",3),cc=pick(f,T("Cabin","Classe"),[["eco",cabN().eco],["prem",cabN().prem],["biz",cabN().biz]],"eco"),nt=field(f,T("Reason or note","Motif ou note"),"text","",200),o=mk("p","m");
+      if((r.issues&&r.issues.length)||(r.soft&&r.soft.length))q.appendChild(mk("p","m late","⚠ "+(r.issues||[]).concat(r.soft||[]).map(issText).join("; ")))});
+    var f=card(box,T("New trip request","Nouvelle demande de voyage")),ds=field(f,T("Destination","Destination"),"text","",60),da=field(f,T("Departure","Départ"),"date",""),db=field(f,T("Return","Retour"),"date",""),ck=field(f,T("Estimated cost","Coût estimé"),"number",""),cu=field(f,T("Currency (3 letters)","Devise (3 lettres)"),"text",p.u||"XAF",3),cc=pick(f,T("Cabin","Classe"),[["eco",cabN().eco],["prem",cabN().prem],["biz",cabN().biz]],"eco"),nt=field(f,T("Reason or note","Motif ou note"),"text","",200),cx=field(f,T("Cost centre or project (optional)","Centre de coût ou projet (facultatif)"),"text","",30),o=mk("p","m");
     f.appendChild(cbtn(T("Send the request","Envoyer la demande"),function(){if(!ds.value.trim()){o.textContent=T("Enter a destination.","Indiquez une destination.");return}o.textContent="…";
-      call("/t/my/req",{q:{d:ds.value,a:da.value,b:db.value,k:ck.value,u:cu.value,c:cc.value,nt:nt.value}}).then(function(r){if(!r.ok){o.textContent=why(r);return}crmRender()})}));f.appendChild(o);
+      call("/t/my/req",{q:{cc:cx.value,d:ds.value,a:da.value,b:db.value,k:ck.value,u:cu.value,c:cc.value,nt:nt.value}}).then(function(r){if(!r.ok){o.textContent=why(r);return}crmRender()})}));f.appendChild(o);
     box.appendChild(mk("p","m",T("Your manager decides. Never type a passport number: only the expiry date is kept, by your company.","Votre responsable décide. N’écrivez jamais de numéro de passeport : seule la date d’expiration est conservée, par votre entreprise.")));
     leaveCard(box)})}
 function cliHome(box,m){var info=mk("p","m","…");box.appendChild(info);
@@ -301,7 +327,7 @@ function cliHome(box,m){var info=mk("p","m","…");box.appendChild(info);
     box.appendChild(mk("p","m",j.count.ok+" "+T("approved","approuvées")+" · "+j.count.no+" "+T("declined","refusées")+" · "+j.count.new+" "+T("waiting","en attente")+" · "+T("approved spend: ","dépenses approuvées : ")+(sp||"0")));
     notesCard(box);
     var q=card(box,T("Trip requests","Demandes de voyage")+" ("+j.requests.length+")");
-    j.requests.slice().sort(function(x,y){return (y.a||"")<(x.a||"")?-1:1}).slice(0,80).forEach(function(r){q.appendChild(mk("p","m",stN()[r.s]+" · "+r.w+" → "+r.d+" · "+(r.a||"?")+" / "+(r.b||"?")+" · "+r.k+" "+r.u+" · "+cabN()[r.c]))});
+    j.requests.slice().sort(function(x,y){return (y.a||"")<(x.a||"")?-1:1}).slice(0,80).forEach(function(r){q.appendChild(mk("p","m",stN()[r.s]+" · "+r.w+" → "+r.d+" · "+(r.a||"?")+" / "+(r.b||"?")+" · "+(r.bk?r.bk.k+" "+r.bk.u+" ("+T("booked","réservé")+")":r.k+" "+r.u)+" · "+cabN()[r.c]+(r.cc?" · "+r.cc:"")))});
     stmCard(box,{id:"cli",name:j.company,co:{q:j.requests,t:[],p:{},on:1}});
     box.appendChild(mk("p","m",T("Amounts are the estimated costs typed in the requests, for planning. They are not invoices.","Les montants sont les coûts estimés saisis dans les demandes, pour la planification. Ce ne sont pas des factures.")));
     leaveCard(box)})}
@@ -321,18 +347,18 @@ function inviteBody(role,ix){var b={role:role};if(role==="traveller"||role==="cl
 TM.stmt=function(c,month,ag,fr){var TT=function(a,b){return fr?b:a};
   function e(v){return String(v==null?"":v).replace(/[&<>"']/g,function(ch){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]})}
   var rows=(c.co.q||[]).filter(function(q){return q.s==="ok"&&(!month||(q.a||"").slice(0,7)===month)}).sort(function(x,y){return (x.a||"")<(y.a||"")?-1:(x.a||"")>(y.a||"")?1:0}),tot={};
-  rows.forEach(function(q){tot[q.u]=Math.round(((tot[q.u]||0)+q.k)*100)/100});
+  rows.forEach(function(q){var v=TM.cost(q);tot[v.u]=Math.round(((tot[v.u]||0)+v.k)*100)/100});var hasCc=rows.some(function(q){return q.cc});
   var ini=String(c.name||"").split(/\s+/).map(function(w){return w.charAt(0)}).join("").toUpperCase().replace(/[^A-Z0-9]/g,"").slice(0,4)||"CO";
   var ref="STM-"+(month?month.replace("-",""):"ALL")+"-"+ini,td=new Date().toISOString().slice(0,10),cn={eco:TT("Economy","Économique"),prem:TT("Premium economy","Premium économique"),biz:TT("Business","Affaires")};
   var h='<!doctype html><html lang="'+(fr?"fr":"en")+'"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+e(ref)+'</title><style>body{font:15px/1.5 system-ui,sans-serif;max-width:760px;margin:24px auto;padding:0 16px;color:#111}h1{font-size:1.4rem;margin:.2em 0}table{border-collapse:collapse;width:100%;margin:12px 0}th,td{border-bottom:1px solid #ccc;padding:6px 8px;text-align:left}td.n,th.n{text-align:right}.m{color:#555;font-size:.9rem}.hd{white-space:pre-wrap}@media print{body{margin:0}}</style></head><body>';
   if(ag&&ag.h)h+='<p class="hd">'+e(ag.h)+'</p>';
   h+='<h1>'+TT("Cost statement","Relevé de coûts")+'</h1><p class="m">'+TT("Reference","Référence")+': '+e(ref)+' · '+TT("Date","Date")+': '+e(td)+'</p><p><b>'+e(c.name)+'</b><br>'+(month?TT("Trips departing in ","Voyages au départ en ")+e(month):TT("All approved trips","Tous les voyages approuvés"))+'</p>';
   if(!rows.length)h+='<p>'+TT("No approved trips.","Aucun voyage approuvé.")+'</p>';
-  else{h+='<table><tr><th>'+TT("Traveller","Voyageur")+'</th><th>'+TT("Destination","Destination")+'</th><th>'+TT("Dates","Dates")+'</th><th>'+TT("Cabin","Classe")+'</th><th class="n">'+TT("Estimated cost","Coût estimé")+'</th></tr>';
-    rows.forEach(function(q){h+='<tr><td>'+e(q.w)+'</td><td>'+e(q.d)+'</td><td>'+e(q.a||"?")+' / '+e(q.b||"?")+'</td><td>'+e(cn[q.c]||q.c)+'</td><td class="n">'+e(q.k)+' '+e(q.u)+'</td></tr>'});
+  else{h+='<table><tr><th>'+TT("Traveller","Voyageur")+'</th><th>'+TT("Destination","Destination")+'</th><th>'+TT("Dates","Dates")+'</th><th>'+TT("Cabin","Classe")+'</th>'+(hasCc?'<th>'+TT("Cost centre","Centre de coût")+'</th>':'')+'<th class="n">'+TT("Cost","Coût")+'</th></tr>';
+    rows.forEach(function(q){h+='<tr><td>'+e(q.w)+'</td><td>'+e(q.d)+'</td><td>'+e(q.a||"?")+' / '+e(q.b||"?")+'</td><td>'+e(cn[q.c]||q.c)+'</td>'+(hasCc?'<td>'+e(q.cc||"")+'</td>':'')+'<td class="n">'+e(TM.cost(q).k)+' '+e(TM.cost(q).u)+' <span class="m">'+(q.bk?TT("booked","réservé"):TT("estimate","estimation"))+'</span></td></tr>'});
     h+='</table><p><b>'+TT("Total","Total")+':</b> '+Object.keys(tot).sort().map(function(u){return e(tot[u])+' '+e(u)}).join(' · ')+'</p>'}
   if(ag&&ag.n)h+='<p class="hd">'+e(ag.n)+'</p>';
-  h+='<p class="m">'+TT("This is a statement of the estimated costs of approved trips, for information. It is not a tax invoice. Amounts in different currencies are never added together.","Ceci est un relevé des coûts estimés des voyages approuvés, à titre d’information. Ce n’est pas une facture fiscale. Les montants en devises différentes ne sont jamais additionnés.")+'</p></body></html>';
+  h+='<p class="m">'+TT("This is a statement of the costs of approved trips, for information. Prices marked booked were recorded by the agent; the others are estimates. It is not a tax invoice. Amounts in different currencies are never added together.","Ceci est un relevé des coûts des voyages approuvés, à titre d’information. Les prix marqués réservé ont été enregistrés par l’agent ; les autres sont des estimations. Ce n’est pas une facture fiscale. Les montants en devises différentes ne sont jamais additionnés.")+'</p></body></html>';
   return h};
 function stmCard(box,c){var co=c.co,mo=TM.monthly(co);if(!mo.length&&!(co.q||[]).some(function(q){return q.s==="ok"}))return;
   var k=card(box,T("Cost statement","Relevé de coûts")),ag={h:"",n:""};try{var sv=JSON.parse(localStorage.getItem("vg-stm")||"null");if(sv&&typeof sv==="object"){ag.h=String(sv.h||"").slice(0,500);ag.n=String(sv.n||"").slice(0,300)}}catch(e){}
@@ -343,4 +369,38 @@ function stmCard(box,c){var co=c.co,mo=TM.monthly(co);if(!mo.length&&!(co.q||[])
   k.appendChild(cbtn(T("Save the statement (web page)","Enregistrer le relevé (page web)"),function(){var a={h:hd.value.slice(0,500),n:nt.value.slice(0,300)};try{localStorage.setItem("vg-stm",JSON.stringify(a))}catch(e){}
     saveFile("statement-"+String(c.name).replace(/[^\w-]+/g,"_").slice(0,30)+(ms.value?"-"+ms.value:"")+".html",new Blob([TM.stmt(c,ms.value,a,L==="fr")],{type:"text/html"}))}));
   k.appendChild(mk("p","m",T("Your details are kept on this phone only.","Vos coordonnées restent seulement sur ce téléphone.")))}
+/* ---------- release 281: visa tracker, booked cost, cost centres and budgets ---------- */
+function visaN(){return {"":T("not checked","non vérifié"),no:T("not needed","non nécessaire"),need:T("needed, not applied yet","nécessaire, pas encore demandé"),app:T("applied","demandé"),ok:T("granted","accordé")}}
+function reqExtra(d,r,co,ed,onVisa,onBook){var bits=[],VT=visaN();
+  if(r.cc)bits.push(T("Cost centre: ","Centre de coût : ")+r.cc);
+  bits.push(T("Visa: ","Visa : ")+VT[r.vs||""]+(r.vs==="app"&&r.vd?" ("+r.vd+")":"")+(r.vs==="ok"&&r.vx?" "+T("until ","jusqu’au ")+r.vx:""));
+  if(r.s==="ok")bits.push(r.bk?T("Booked: ","Réservé : ")+r.bk.k+" "+r.bk.u+(r.bk.sp?" · "+r.bk.sp:"")+(r.bk.rf?" · "+r.bk.rf:"")+" ("+T("estimate ","estimation ")+r.k+" "+r.u+")":T("Not booked yet","Pas encore réservé"));
+  d.appendChild(mk("p","m",bits.join(" · ")));
+  var sw=TM.soft(co,r,today());if(sw.length)d.appendChild(mk("p","m late","⚠ "+sw.map(issText).join("; ")));
+  if(!ed||r.s==="no")return;
+  var det=document.createElement("details");det.appendChild(mk("summary","",T("Visa and booking","Visa et réservation")));
+  var vo=[["",VT[""]],["no",VT.no],["need",VT.need],["app",VT.app],["ok",VT.ok]];
+  var vs=pick(det,T("Visa status","État du visa"),vo,r.vs||""),vd=field(det,T("Applied on","Demandé le"),"date",r.vd||""),vx=field(det,T("Visa valid until","Visa valable jusqu’au"),"date",r.vx||"");
+  det.appendChild(cbtn(T("Save the visa status","Enregistrer l’état du visa"),function(){onVisa({vs:vs.value,vd:vd.value,vx:vx.value})}));
+  if(r.s==="ok"){var sp=field(det,T("Supplier (airline, hotel, agency)","Fournisseur (compagnie, hôtel, agence)"),"text",r.bk?r.bk.sp:"",60),rf=field(det,T("Booking reference","Référence de réservation"),"text",r.bk?r.bk.rf:"",40),kk=field(det,T("Booked price","Prix réservé"),"number",r.bk?r.bk.k:""),uu=field(det,T("Currency (3 letters)","Devise (3 lettres)"),"text",r.bk?r.bk.u:r.u,3);
+    det.appendChild(cbtn(T("Save the booking","Enregistrer la réservation"),function(){if(kk.value==="")return;onBook({sp:sp.value,rf:rf.value,k:kk.value,u:uu.value})}));
+    if(r.bk)det.appendChild(cbtn(T("Clear the booking","Effacer la réservation"),function(){onBook({clear:true})},"act sec"))}
+  d.appendChild(det)}
+/* one set of policy fields for both modes; read() returns the policy ready to save */
+function policyForm(p,co){var cn={eco:T("Economy","Économique"),prem:T("Premium economy","Premium économique"),biz:T("Business","Affaires"),any:T("Any","Toutes")},P=co.p||{};
+  var pm=field(p,T("Spending limit per trip (0 = none)","Plafond par voyage (0 = aucun)"),"number",P.m),pu=field(p,T("Currency (3 letters)","Devise (3 lettres)"),"text",P.u,3),pa=field(p,T("Minimum notice before departure (days)","Préavis minimum avant le départ (jours)"),"number",P.a),pc=pick(p,T("Highest cabin allowed","Classe maximale autorisée"),CAB.map(function(k){return [k,cn[k]]}),P.c),
+    pb=field(p,T("Monthly budget for the company (0 = none, in the currency above)","Budget mensuel de l’entreprise (0 = aucun, dans la devise ci-dessus)"),"number",P.bm||0),
+    pv=field(p,T("Warn if a visa is not ready this many days before departure","Avertir si un visa n’est pas prêt tant de jours avant le départ"),"number",P.vl==null?21:P.vl);
+  var cl=mk("label","",T("Cost-centre budgets: one per line, code then monthly amount (for example SALES, 5000)","Budgets par centre de coût : un par ligne, code puis montant mensuel (par exemple VENTES, 5000)"));cl.style.display="block";cl.style.marginTop="8px";
+  var ta=document.createElement("textarea");ta.rows=3;ta.style.width="100%";ta.value=(P.cb||[]).map(function(x){return x.c+", "+x.m}).join("\n");p.appendChild(cl);p.appendChild(ta);
+  return {read:function(){var cb=[];String(ta.value||"").split(/\n/).slice(0,40).forEach(function(l){var m=l.trim().match(/^(.*?)[,;\t ]+(\d+(?:[.,]\d+)?)\s*$/);if(m&&ccode(m[1])&&cb.length<20)cb.push({c:ccode(m[1]),m:nm(String(m[2]).replace(",","."))})});
+    return {m:pm.value,u:pu.value,a:pa.value,c:pc.value,bm:pb.value,vl:pv.value,cb:cb}}}}
+function budgetCard(box,co){var p=co.p||{};if(!(p.bm>0)&&!(p.cb||[]).length)return;
+  var c=card(box,T("Budgets","Budgets")),d=new Date(),ms=[],i;for(i=0;i<3;i++){var x=new Date(d.getFullYear(),d.getMonth()+i,1);ms.push(x.getFullYear()+"-"+("0"+(x.getMonth()+1)).slice(-2))}
+  c.appendChild(mk("p","m",T("Approved trips count at their booked price, or their estimate if not booked, in the policy currency ","Les voyages approuvés comptent à leur prix réservé, ou à leur estimation s’ils ne sont pas réservés, dans la devise de la politique ")+p.u+"."));
+  ms.forEach(function(m){c.appendChild(mk("h4","",m));TM.budget(co,m).forEach(function(x){var pc=Math.round(x.use/x.lim*100);c.appendChild(mk("p","m"+(pc>=100?" late":""),(x.c||T("Company","Entreprise"))+" : "+x.use+" / "+x.lim+" "+p.u+" ("+pc+"%)"+(pc>=100?" ⚠ "+T("over budget","budget dépassé"):pc>=80?" ⚠ "+T("nearly used","presque utilisé"):"")))})})}
+function varianceLines(r,co){var v=TM.variance(co);if(!v.approved)return;
+  r.appendChild(mk("h4","",T("Booked price against estimate","Prix réservé et estimation")));
+  r.appendChild(mk("p","m",v.booked+" / "+v.approved+" "+T("approved trips have a recorded booking.","voyages approuvés ont une réservation enregistrée.")));
+  v.rows.forEach(function(x){var df=Math.round((x.act-x.est)*100)/100;r.appendChild(mk("p","m"+(df>0?" late":""),x.u+" : "+T("estimate ","estimation ")+x.est+" · "+T("booked ","réservé ")+x.act+" · "+(df>0?"+":"")+df+" ("+x.n+" "+T("trips","voyages")+")"))})}
 })();
