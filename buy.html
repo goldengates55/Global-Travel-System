@@ -59,6 +59,7 @@ label{display:block;font-weight:600;margin:12px 0 4px}
 <header><b>Global Visa</b><button id="lang" type="button">Français</button></header>
 <h1 id="h1"></h1>
 <p class="m" id="intro"></p>
+<p class="m"><a id="plink" href="pricing.html"></a></p>
 <div class="card" id="form">
 <label for="dev" id="ldev"></label><input id="dev" type="text" maxlength="8" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="ABC-123">
 <p class="m" id="devh"></p>
@@ -102,6 +103,7 @@ dt:["Your activation code","Votre code d’activation"],
 dx:["In the app: More, then Licence. Paste this code and press Activate.","Dans l’application : Plus, puis Licence. Collez ce code et appuyez sur Activer."],
 cp:["Copy the code","Copier le code"],copied:["Copied","Copié"],
 dh:["Keep this page link: your code stays here.","Gardez le lien de cette page : votre code y reste."],
+plink:["What is included in each plan?","Que contient chaque formule ?"],
 foot:["Questions? Write to us on WhatsApp.","Une question ? Écrivez-nous sur WhatsApp."]
 };
 var E={device:["The phone code must be 6 letters and numbers.","Le code du téléphone doit avoir 6 lettres et chiffres."],email:["That email does not look right.","Cet email semble incorrect."],contact:["Enter an email or a WhatsApp number.","Saisissez un email ou un numéro WhatsApp."],rate:["Too many tries. Please wait a little.","Trop d’essais. Patientez un peu."],unavailable:["This payment method is not available now.","Ce moyen de paiement n’est pas disponible pour le moment."],net:["No connection. Try again.","Pas de connexion. Réessayez."],failed:["The payment did not go through. You were not charged. You can try again.","Le paiement n’a pas abouti. Vous n’avez pas été débité. Vous pouvez réessayer."],refunded:["This order was refunded.","Cette commande a été remboursée."],other:["Something went wrong. Try again in a moment.","Un problème est survenu. Réessayez dans un instant."]};
@@ -110,7 +112,7 @@ function er(k){var a=E[k]||E.other;return a[L==="fr"?1:0]}
 function fmt(n,c){try{return new Intl.NumberFormat(L==="fr"?"fr-FR":"en-US",{style:"currency",currency:c,maximumFractionDigits:c==="XAF"?0:2}).format(n)}catch(e){return n+" "+c}}
 function paint(){
 document.documentElement.lang=L;$("lang").textContent=L==="fr"?"English":"Français";
-["h1","intro","ldev","devh","lplan","lmeth","phh","lnm","lem","lwa","conh","terms","pay","wt","wx","wgo","wnew","dnew","dt","dx","cp","dh","foot"].forEach(function(k){$(k).textContent=t(k)});
+["h1","intro","plink","ldev","devh","lplan","lmeth","phh","lnm","lem","lwa","conh","terms","pay","wt","wx","wgo","wnew","dnew","dt","dx","cp","dh","foot"].forEach(function(k){$(k).textContent=t(k)});
 if(cur)$("wn").textContent=t("wn")+cur.slice(-8).toUpperCase();
 drawPlans()}
 var selPlan="",selMeth="";
