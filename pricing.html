@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://visa-pay.goldengatesbuea.workers.dev; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#4a1388">
+<title>Plans and prices - Global Visa</title>
+<link rel="icon" href="icon-192.png">
+<style>
+/* reading text: straight edges on both sides */
+p,li,dd{text-align:justify;text-justify:inter-word;hyphens:auto;-webkit-hyphens:auto;overflow-wrap:break-word;hyphenate-limit-chars:5 2 2}
+details.card,.dcard,.card{container-type:inline-size}
+@container (max-width:330px){p,li,dd{text-align:left;text-justify:auto}}
+.nj{text-align:left!important}
+td p,th p,td li,th li,button p,button li,label p,label li,#lock p,#lock li,.arrow,.tiles p,.row p,.row li,.cl p,.cl li,.licpc,.dtab p{text-align:inherit;hyphens:manual;-webkit-hyphens:manual}
+
+:root{--paper:#ece3fa;--ink:#10042a;--mute:#3f3260;--line:#9d88cc;--stamp:#4a1388;--ok:#1a7f3c;--card:#fff;--bad:#c4421f;--shadow:0 1px 2px rgba(16,4,42,.06),0 8px 24px -10px rgba(16,4,42,.18)}
+@media (prefers-color-scheme:dark){:root{--paper:#150336;--ink:#ffffff;--mute:#d6c9f0;--line:#7a55c2;--stamp:#ffd21e;--ok:#5fdc8b;--card:#2e0f68;--bad:#ff8f66;color-scheme:dark}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:560px;margin:0 auto;padding:18px 16px 48px}
+header{display:flex;align-items:center;gap:10px;margin-bottom:16px}
+header b{font-size:1.15rem;flex:1}
+#lang{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:8px 14px;font:600 .9rem system-ui,sans-serif;cursor:pointer}
+h1{font-size:1.7rem;line-height:1.15;margin:0 0 6px}
+h2{font-size:1.05rem;margin:0 0 10px}
+.m{color:var(--mute);font-size:.9rem}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:18px;margin:0 0 14px;box-shadow:var(--shadow)}
+/* 169 comfort for every phone and region */
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+:focus-visible{outline:3px solid var(--stamp,#4a1388);outline-offset:2px}
+button,select,textarea,input:not([type=checkbox]):not([type=radio]){min-height:44px}
+input,select,textarea{font-size:max(16px,1em)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+@media (prefers-contrast:more){a{text-decoration:underline}button,input,select,textarea{border-width:2px}}
+/* one look for every field: same rounded corners, padding and border everywhere */
+input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]):not([type=color]):not([type=button]):not([type=submit]):not([type=reset]):not([type=image]):not([type=hidden]),select,textarea{box-sizing:border-box;width:100%;max-width:100%;padding:11px 13px;font:inherit;font-size:1rem;background-color:var(--card,var(--paper,#fff));color:var(--ink,inherit);border:1px solid var(--line,#999);border-radius:13px;margin-top:4px}
+select{padding-right:36px}
+input[type=search]{-webkit-appearance:none;appearance:none}
+input[type=search]::-webkit-search-cancel-button{-webkit-appearance:none}
+
+label{display:block;font-weight:600;margin:12px 0 4px}
+.opt{display:flex;gap:10px;align-items:center;border:1px solid var(--line);border-radius:14px;padding:12px;margin:6px 0;background:var(--card);cursor:pointer}
+.opt input{width:20px;height:20px;flex:none;min-height:0}
+.opt b{flex:1}.opt span{color:var(--mute);font-size:.9rem}
+.go{width:100%;margin-top:16px;font:700 1.05rem system-ui,sans-serif;border-radius:14px;padding:14px;border:0;background:var(--stamp);color:var(--paper);cursor:pointer}
+.go[disabled]{opacity:.6}
+.err{color:var(--bad);font-weight:600;margin:10px 0 0}
+.code{font:600 .95rem ui-monospace,Menlo,Consolas,monospace;word-break:break-all;background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:12px;margin:8px 0;user-select:all;text-align:left}
+.sec{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:12px 0;font-size:.9rem}
+.hide{display:none}
+.pl{display:flex;justify-content:space-between;gap:10px;align-items:baseline;border-bottom:1px solid var(--line);padding:10px 0}.pl:last-child{border-bottom:0}.pl b{flex:1}.pl span{text-align:right;white-space:nowrap}
+a.go{display:block;text-align:center;text-decoration:none;box-sizing:border-box}
+a.go.alt{background:transparent;color:var(--stamp);border:2px solid var(--stamp)}
+ul.tick{padding-left:20px;margin:6px 0}
+</style>
+</head>
+<body>
+<main>
+<header><b>Global Visa</b><button id="lang" type="button">Français</button></header>
+<h1 id="h1"></h1>
+<p class="m" id="intro"></p>
+<p id="lead"></p>
+<div class="card"><h2 id="whyh"></h2><ul class="tick" id="why"></ul></div>
+<div class="card"><h2 id="hp"></h2><div id="plans"></div><p class="m" id="pn"></p></div>
+<div id="sections"></div>
+<div class="card"><h2 id="hh"></h2><ol id="how"></ol></div>
+<div class="card"><h2 id="hq"></h2><div id="faq"></div></div>
+<a class="go" id="buy" href="buy.html"></a>
+<a class="go alt" id="try" href="try.html"></a>
+<a class="go alt" id="wa" href="https://wa.me/237651279347" rel="noopener"></a>
+<p class="m" id="disc"></p>
+</main>
+<script>
+(function(){
+var API="https://visa-pay.goldengatesbuea.workers.dev";
+var L="en";try{L=localStorage.getItem("vg-lang")||((navigator.language||"en").slice(0,2)==="fr"?"fr":"en")}catch(e){}
+if(L!=="fr")L="en";
+var $=function(i){return document.getElementById(i)};
+function T(a,b){return L==="fr"?b:a}
+var PL=null,ST={momo:false,paypal:false};
+var WHY=[["Made for where you apply from. Choose your home country (Cameroon, Nigeria, Kenya, South Africa and 45 more) and get the checklist, dates and local settings for it.","Pensé pour l’endroit d’où vous déposez. Choisissez votre pays (Cameroun, Nigeria, Kenya, Afrique du Sud et 45 autres) et obtenez la liste, les dates et les réglages locaux qui vont avec."],["Pay the way you can. MTN or Orange Money in francs CFA (Cameroon), or PayPal from anywhere.","Payez comme vous le pouvez. MTN ou Orange Money en francs CFA (Cameroun), ou PayPal depuis n’importe où."],["English and French everywhere, so you and your clients both follow.","Français et anglais partout, pour que vous et vos clients suiviez tous les deux."],["Works on the phone you already have, and keeps working with a weak connection.","Marche sur le téléphone que vous avez déjà, et continue de marcher avec une connexion faible."],["Built around the mistakes that cause refusals: a document checklist for your case, date checks, and a reminder before things expire.","Construit autour des erreurs qui causent des refus : une liste de documents pour votre cas, des contrôles de dates et un rappel avant les expirations."],["Easy to reach. Write to us on WhatsApp and you get an answer from the people who built it.","Facile à joindre. Écrivez-nous sur WhatsApp et vous recevez une réponse de ceux qui l’ont conçu."],["Prices shown openly on this page. No hidden fees, no sales call needed.","Prix affichés ouvertement sur cette page. Pas de frais cachés, pas d’appel commercial nécessaire."]];
+var SEC=[
+[["For travellers","Pour les voyageurs"],[["Your visa file, documents checklist and dates in one place, with reminders on your phone.","Votre dossier de visa, la liste des documents et les dates au même endroit, avec des rappels sur votre téléphone."],["Interview practice, a border screen, a trip budget and a trip page to share with family.","Entraînement à l’entretien, un écran pour la frontière, un budget de voyage et une page de voyage à partager avec la famille."],["Your personal file stays on your phone.","Votre dossier personnel reste sur votre téléphone."]]],
+[["For visa agents","Pour les agents de visa"],[["Clients, document checklists, follow-up dates, receipts and statements, in English and French.","Clients, listes de documents, dates de suivi, reçus et relevés, en français et en anglais."],["Works on a phone and keeps working with a poor connection.","Fonctionne sur téléphone et continue de marcher avec une mauvaise connexion."]]],
+[["For travel agencies (TMCs)","Pour les agences de voyages (TMC)"],[["Corporate clients and travellers, a travel policy, approvals, budgets and cost centres, trip changes and cancellations, and reports.","Clients d’entreprise et voyageurs, politique de voyage, approbations, budgets et centres de coûts, changements et annulations, et rapports."],["Team accounts with roles, phone alerts, a safety check-in and backups. The team server uses EU-hosted databases.","Comptes d’équipe avec rôles, alertes sur le téléphone, contrôle de sécurité et sauvegardes. Le serveur d’équipe utilise des bases de données hébergées dans l’UE."]]]];
+var HOW=[["Open the app, go to More, then Licence, and note your phone code (6 letters and numbers).","Ouvrez l’application, allez dans Plus, puis Licence, et notez le code de votre téléphone (6 lettres et chiffres)."],["Open the buy page, choose your plan and pay with MTN or Orange Money, or with PayPal.","Ouvrez la page d’achat, choisissez votre formule et payez avec MTN ou Orange Money, ou avec PayPal."],["After the payment is confirmed (usually within a few hours, sometimes sooner) your activation code appears on your order page.","Après confirmation du paiement (en général en quelques heures, parfois plus tôt), votre code d’activation apparaît sur la page de votre commande."],["Paste the code in More, Licence, and press Activate. The code works only on the phone whose phone code you gave.","Collez le code dans Plus, Licence, et appuyez sur Activer. Le code ne fonctionne que sur le téléphone dont vous avez donné le code."]];
+var QA=[["Is there a free way to try it?","Peut-on l’essayer gratuitement ?"," Yes. The Free visa corner has daily tips, interview questions and free tools, and you can ask us for a free test of the full app.","Oui. Le coin visa gratuit propose des conseils du jour, des questions d’entretien et des outils gratuits, et vous pouvez nous demander un test gratuit de l’application complète."],
+["I paid but have no code.","J’ai payé mais je n’ai pas de code."," Keep your order link and write to us on WhatsApp with your order number.","Gardez le lien de votre commande et écrivez-nous sur WhatsApp avec votre numéro de commande."],
+["Do you ask for my PIN?","Demandez-vous mon code secret ?"," Never. You confirm payment with your PIN only on the secure payment page. Do not share it with anyone.","Jamais. Vous confirmez le paiement avec votre code secret uniquement sur la page de paiement sécurisée. Ne le donnez à personne."],
+["Does it guarantee a visa?","Garantit-il un visa ?"," No. It helps you prepare and stay organised. Visa decisions are made only by the authorities, and this is not legal advice.","Non. Il vous aide à vous préparer et à rester organisé. Les décisions de visa sont prises uniquement par les autorités, et ce n’est pas un conseil juridique."]];
+var X={h1:["Plans and prices","Formules et prix"],intro:["Pick the plan that fits how you work. Prices below are the current ones from our payment system.","Choisissez la formule qui correspond à votre façon de travailler. Les prix ci-dessous sont les prix actuels de notre système de paiement."],lead:["Many refusals come from avoidable mistakes, like missing or inconsistent documents. Global Visa helps you spot and fix these before you apply. It cannot promise approval.","Beaucoup de refus viennent d’erreurs évitables, comme des documents manquants ou incohérents. Global Visa vous aide à les repérer et à les corriger avant de déposer. Il ne peut pas promettre l’approbation."],whyh:["Why Global Visa is different","Pourquoi Global Visa est différent"],hp:["Plans","Formules"],hh:["How buying works","Comment acheter"],hq:["Questions","Questions"],buy:["Buy or renew","Acheter ou renouveler"],try:["Try the free visa corner","Essayer le coin visa gratuit"],wa:["Ask us on WhatsApp","Nous écrire sur WhatsApp"],disc:["Global Visa helps you prepare and keep your file in order. It does not guarantee a visa and is not legal advice.","Global Visa vous aide à vous préparer et à garder votre dossier en ordre. Il ne garantit pas un visa et ne constitue pas un conseil juridique."]};
+function fmt(n,c){try{return new Intl.NumberFormat(L==="fr"?"fr-FR":"en-US",{style:"currency",currency:c,maximumFractionDigits:c==="XAF"?0:2}).format(n)}catch(e){return n+" "+c}}
+function el(t,x,c){var e=document.createElement(t);if(x!==undefined)e.textContent=x;if(c)e.className=c;return e}
+function paint(){
+document.documentElement.lang=L;$("lang").textContent=L==="fr"?"English":"Français";
+Object.keys(X).forEach(function(k){var n=$(k);if(n)n.textContent=X[k][L==="fr"?1:0]});
+var pb=$("plans");pb.textContent="";
+if(PL===null)pb.appendChild(el("p",T("Loading the plans...","Chargement des formules..."),"m"));
+else if(!PL.length)pb.appendChild(el("p",T("Plans are not listed here yet. Write to us on WhatsApp and we will tell you.","Les formules ne sont pas encore affichées ici. Écrivez-nous sur WhatsApp et nous vous renseignerons."),"m"));
+else PL.forEach(function(p){var r=el("div",null,"pl");r.appendChild(el("b",L==="fr"?p.fr:p.en));
+ var parts=[];if(ST.momo&&p.xaf>0)parts.push(fmt(p.xaf,"XAF"));if(ST.paypal&&p.usd>0)parts.push(fmt(p.usd,"USD"));if(!parts.length){if(p.xaf>0)parts.push(fmt(p.xaf,"XAF"));if(p.usd>0)parts.push(fmt(p.usd,"USD"))}
+ r.appendChild(el("span",parts.join(" / ")||"-"));pb.appendChild(r)});
+$("pn").textContent=T("XAF prices are for MTN and Orange Money (Cameroon). USD prices are for PayPal, which you can use from other countries.","Les prix en XAF sont pour MTN et Orange Money (Cameroun). Les prix en USD sont pour PayPal, utilisable depuis d’autres pays.");
+var wy=$("why");wy.textContent="";WHY.forEach(function(x){wy.appendChild(el("li",x[L==="fr"?1:0]))});
+var sb=$("sections");sb.textContent="";SEC.forEach(function(s){var c=el("div",null,"card");c.appendChild(el("h2",s[0][L==="fr"?1:0]));var u=el("ul",null,"tick");s[1].forEach(function(x){u.appendChild(el("li",x[L==="fr"?1:0]))});c.appendChild(u);sb.appendChild(c)});
+var h=$("how");h.textContent="";HOW.forEach(function(x){h.appendChild(el("li",x[L==="fr"?1:0]))});
+var f=$("faq");f.textContent="";QA.forEach(function(x){var d=el("details");d.appendChild(el("summary",x[L==="fr"?1:0]));d.appendChild(el("p",(L==="fr"?x[3]:x[2]).trim()));f.appendChild(d)})}
+$("lang").addEventListener("click",function(){L=L==="fr"?"en":"fr";try{localStorage.setItem("vg-lang",L)}catch(e){}paint()});
+paint();
+fetch(API+"/plans").then(function(r){return r.json()}).then(function(r){PL=Array.isArray(r.plans)?r.plans.filter(function(p){return p&&typeof p.id==="string"&&(p.xaf>0||p.usd>0)}).slice(0,12):[];ST.momo=!!r.momo;ST.paypal=!!r.paypal;paint()}).catch(function(){PL=[];paint()});
+})();
+</script>
+</body>
+</html>
