@@ -1667,7 +1667,7 @@ function licleft(exp){
   var d=Math.ceil(rem/864e5);
   return d===1?T.d1:T.dn.replace("{n}",d);
 }
-var APPN="306";
+var APPN="308";
 /* tells your worker this phone's code, licence kind, end date and app version, so you can see the time left. Only when a licence exists and the phone is online. */
 function licreport(force){
   if(STORE||!navigator.onLine||typeof PUSHURL==="undefined")return;
@@ -2437,6 +2437,8 @@ function crmPlaces(box){
 
 /* ---------- what's new: a banner for updates; add a line to NEWS and raise the service worker VERSION ---------- */
 var NEWS=[
+ {id:"2026-12-31c",en:"Offer Check: the Word and PDF export tools are now built into the page, so downloads work without extra files.",fr:"Offer Check : les outils d’export Word et PDF sont maintenant intégrés à la page, les téléchargements fonctionnent sans fichiers supplémentaires."},
+ {id:"2026-12-31b",en:"Offer Check: the report and summary downloads now also appear after the instant contract check.",fr:"Offer Check : les téléchargements du rapport et du résumé apparaissent maintenant aussi après le contrôle instantané du contrat."},
  {id:"2026-12-31a",en:"Offer Check: Word and PDF downloads now save to your phone, and the helper files are inside the app.",fr:"Offer Check : les téléchargements Word et PDF s’enregistrent maintenant sur votre téléphone, et les fichiers d’aide sont dans l’application."},
  {id:"2026-12-30d",en:"Buttons now feel softer on touch: rounded, with a gentle press effect and no stuck highlight after a tap.",fr:"Les boutons sont plus doux au toucher : arrondis, avec un léger effet d’appui et sans surbrillance qui reste après un appui."},
  {id:"2026-12-30c",en:"Offer Check is now in the Templates section: a contract check, bank statement check, scam check and letter drafts on their own page, in English and French.",fr:"Offer Check est maintenant dans la section Modèles : contrôle de contrat, de relevé bancaire, anti-arnaque et brouillons de lettres sur leur propre page, en anglais et en français."},
