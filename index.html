@@ -1667,7 +1667,7 @@ function licleft(exp){
   var d=Math.ceil(rem/864e5);
   return d===1?T.d1:T.dn.replace("{n}",d);
 }
-var APPN="310";
+var APPN="311";
 /* tells your worker this phone's code, licence kind, end date and app version, so you can see the time left. Only when a licence exists and the phone is online. */
 function licreport(force){
   if(STORE||!navigator.onLine||typeof PUSHURL==="undefined")return;
@@ -2437,6 +2437,7 @@ function crmPlaces(box){
 
 /* ---------- what's new: a banner for updates; add a line to NEWS and raise the service worker VERSION ---------- */
 var NEWS=[
+ {id:"2026-12-31f",en:"Offer Check: instant-check results now show in French, the consent wording no longer mentions an outside AI service, and the contract check has four new scam and unfair-term rules.",fr:"Offer Check : les résultats des contrôles instantanés s’affichent maintenant en français, le texte de consentement ne mentionne plus de service d’IA externe, et le contrôle de contrat compte quatre nouvelles règles contre les arnaques et clauses abusives."},
  {id:"2026-12-31e",en:"Offer Check: new Payslip request tab. It writes a letter asking your employer for copies of payslips already issued to you, with tips on what a genuine payslip shows. It does not make payslips.",fr:"Offer Check : nouvel onglet Demande de bulletins de paie. Il rédige une lettre demandant à votre employeur des copies des bulletins déjà remis, avec des conseils sur le contenu d’un vrai bulletin. Il ne fabrique pas de bulletins."},
  {id:"2026-12-31d",en:"Offer Check: the Test kits tab is removed.",fr:"Offer Check : l’onglet Jeux d’essai est supprimé."},
  {id:"2026-12-31c",en:"Offer Check: the Word and PDF export tools are now built into the page, so downloads work without extra files.",fr:"Offer Check : les outils d’export Word et PDF sont maintenant intégrés à la page, les téléchargements fonctionnent sans fichiers supplémentaires."},
