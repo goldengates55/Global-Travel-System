@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="Install Global Visa on your phone in a few taps. No store needed. English and French.">
+<meta name="theme-color" content="#4a1388">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="icon" href="icon-192.png">
+<title>Install Global Visa</title>
+<style>
+@font-face{font-family:"Instrument Sans";src:url(fonts/instrument-400.woff) format("woff");font-weight:400;font-display:swap}
+@font-face{font-family:"Instrument Sans";src:url(fonts/instrument-700.woff) format("woff");font-weight:700;font-display:swap}
+@font-face{font-family:"Bricolage Grotesque";src:url(fonts/bricolage-700.woff) format("woff");font-weight:700;font-display:swap}
+:root{--paper:#ece3fa;--ink:#10042a;--mute:#3f3260;--line:#9d88cc;--stamp:#4a1388;--card:#fff;--warn:#fff3cd;--warnink:#4a3400;color-scheme:light dark}
+@media (prefers-color-scheme:dark){:root{--paper:#150336;--ink:#fff;--mute:#d6c9f0;--line:#7a55c2;--stamp:#ffd21e;--card:#2e0f68;--warn:#4a3a05;--warnink:#fff3cd}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.55 "Instrument Sans",system-ui,sans-serif;padding:max(16px,env(safe-area-inset-top)) 16px 40px}
+main{max-width:560px;margin:0 auto}
+h1{font:700 1.8rem/1.15 "Bricolage Grotesque","Instrument Sans",system-ui,sans-serif;margin:18px 0 8px}
+h2{font:700 1.1rem/1.3 "Instrument Sans",system-ui,sans-serif;margin:0 0 8px}
+p{margin:0 0 12px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.top img{width:44px;height:44px;border-radius:12px}
+.lang button{font:600 .9rem system-ui,sans-serif;padding:8px 12px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--ink);cursor:pointer}
+.lang button[aria-pressed=true]{background:var(--stamp);color:var(--paper);border-color:var(--stamp)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;margin:14px 0}
+.warn{background:var(--warn);color:var(--warnink);border-color:#c9a400}
+.big{display:block;width:100%;font:700 1.1rem "Instrument Sans",system-ui,sans-serif;padding:15px 16px;border-radius:14px;border:0;background:var(--stamp);color:var(--paper);cursor:pointer;text-align:center;text-decoration:none;margin:10px 0;transition:transform .12s ease}
+.big:active{transform:scale(.98)}
+.alt{display:block;width:100%;font:600 1rem system-ui,sans-serif;padding:13px 16px;border-radius:14px;border:1px solid var(--stamp);background:transparent;color:var(--stamp);cursor:pointer;text-align:center;text-decoration:none;margin:8px 0}
+ol{padding-left:22px;margin:0 0 8px}li{margin:6px 0}
+.m{color:var(--mute);font-size:.92rem}
+.url{word-break:break-all;font-size:.9rem;background:rgba(127,90,200,.12);padding:8px 10px;border-radius:10px}
+[hidden]{display:none!important}
+:focus-visible{outline:3px solid var(--stamp);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+<div class="top"><img src="icon-192.png" alt="" width="44" height="44"><div class="lang" role="group" aria-label="Language"><button type="button" id="b_en" aria-pressed="true">English</button> <button type="button" id="b_fr" aria-pressed="false">Français</button></div></div>
+<h1 id="h"></h1>
+<p id="intro"></p>
+
+<section class="card warn" id="inapp" hidden>
+<h2 id="ia_h"></h2><p id="ia_p"></p>
+<a class="big" id="ia_open" hidden></a>
+<button class="alt" type="button" id="ia_copy"></button>
+<ol id="ia_steps"></ol>
+<p class="m" id="ia_note"></p>
+</section>
+
+<section class="card" id="done" hidden><h2 id="dn_h"></h2><p id="dn_p"></p><a class="big" id="dn_open" href="index.html"></a></section>
+
+<section class="card" id="and" hidden>
+<h2 id="an_h"></h2>
+<button class="big" type="button" id="an_btn" hidden></button>
+<ol id="an_steps"></ol>
+</section>
+
+<section class="card" id="ios" hidden>
+<h2 id="io_h"></h2>
+<ol id="io_steps"></ol>
+<p class="m" id="io_note"></p>
+</section>
+
+<section class="card" id="desk" hidden>
+<h2 id="dk_h"></h2><p id="dk_p"></p><p class="url" id="dk_url"></p>
+<button class="alt" type="button" id="dk_copy"></button>
+</section>
+
+<section class="card">
+<h2 id="aft_h"></h2><ol id="aft"></ol>
+<a class="alt" id="web" href="index.html"></a>
+<p class="m" id="priv"></p>
+</section>
+<p class="m" id="msg" role="status"></p>
+</main>
+<script>
+(function(){
+var T={en:{
+h:"Install Global Visa",intro:"Free visa tools and guides on your phone. No app store needed. It takes about 30 seconds and works offline after the first open.",
+ia_h:"Open this page in your phone's browser first",ia_p:"You opened this link inside another app, so installing will not work here. Open it in your normal browser, then install.",
+ia_open:"Open in Chrome",ia_copy:"Copy the link",
+ia_android:["Tap the three dots at the top right.","Tap Open in browser (or Open in Chrome).","Come back to this page and follow the install steps."],
+ia_ios:["Tap the compass or share icon (bottom or top right).","Tap Open in Safari.","Come back to this page and follow the install steps."],
+ia_other:["Copy the link with the button above.","Open Chrome (Android) or Safari (iPhone).","Paste the link in the address bar and go."],
+ia_note:"If a button does nothing, copy the link and paste it in your browser.",
+dn_h:"The app is installed",dn_p:"You are using the installed app. Open it any time from your home screen.",dn_open:"Open Global Visa",
+an_h:"Install on Android",an_btn:"Install the app",
+an_steps:["Use Chrome (or Samsung Internet).","Tap the menu (three dots) at the top right.","Tap Install app, or Add to Home screen.","Tap Install. The Global Visa icon appears with your other apps."],
+io_h:"Install on iPhone or iPad",
+io_steps:["Open this page in Safari.","Tap the Share button (a square with an arrow up).","Scroll down and tap Add to Home Screen.","Tap Add. The Global Visa icon appears on your home screen."],
+io_note:"In another iPhone browser, such as Chrome, tap Share (or the menu) and look for Add to Home Screen. If it is not there, use Safari.",
+dk_h:"On a computer",dk_p:"This app is made for phones. Open this link on your phone:",dk_copy:"Copy the link",
+aft_h:"After installing",aft:["Open Global Visa from the icon on your home screen.","Choose English or French in the app.","Open it once with internet, so everything is saved for offline use."],
+web:"Use it in the browser without installing",priv:"The app keeps your files on your own phone. Nothing is sent when you install it.",
+copied:"Link copied"},
+fr:{
+h:"Installer Global Visa",intro:"Des outils et guides visa gratuits sur votre téléphone. Pas besoin de boutique d’applications. Environ 30 secondes, et l’application fonctionne sans internet après la première ouverture.",
+ia_h:"Ouvrez d’abord cette page dans le navigateur de votre téléphone",ia_p:"Vous avez ouvert ce lien dans une autre application, donc l’installation ne marchera pas ici. Ouvrez-le dans votre navigateur habituel, puis installez.",
+ia_open:"Ouvrir dans Chrome",ia_copy:"Copier le lien",
+ia_android:["Touchez les trois points en haut à droite.","Touchez Ouvrir dans le navigateur (ou Ouvrir dans Chrome).","Revenez à cette page et suivez les étapes d’installation."],
+ia_ios:["Touchez l’icône boussole ou partage (en bas ou en haut à droite).","Touchez Ouvrir dans Safari.","Revenez à cette page et suivez les étapes d’installation."],
+ia_other:["Copiez le lien avec le bouton ci-dessus.","Ouvrez Chrome (Android) ou Safari (iPhone).","Collez le lien dans la barre d’adresse et validez."],
+ia_note:"Si un bouton ne réagit pas, copiez le lien et collez-le dans votre navigateur.",
+dn_h:"L’application est installée",dn_p:"Vous utilisez l’application installée. Ouvrez-la à tout moment depuis votre écran d’accueil.",dn_open:"Ouvrir Global Visa",
+an_h:"Installer sur Android",an_btn:"Installer l’application",
+an_steps:["Utilisez Chrome (ou Samsung Internet).","Touchez le menu (trois points) en haut à droite.","Touchez Installer l’application, ou Ajouter à l’écran d’accueil.","Touchez Installer. L’icône Global Visa apparaît avec vos autres applications."],
+io_h:"Installer sur iPhone ou iPad",
+io_steps:["Ouvrez cette page dans Safari.","Touchez le bouton Partager (un carré avec une flèche vers le haut).","Faites défiler et touchez Sur l’écran d’accueil.","Touchez Ajouter. L’icône Global Visa apparaît sur votre écran d’accueil."],
+io_note:"Dans un autre navigateur iPhone, comme Chrome, touchez Partager (ou le menu) et cherchez Sur l’écran d’accueil. S’il n’y est pas, utilisez Safari.",
+dk_h:"Sur ordinateur",dk_p:"Cette application est faite pour les téléphones. Ouvrez ce lien sur votre téléphone :",dk_copy:"Copier le lien",
+aft_h:"Après l’installation",aft:["Ouvrez Global Visa depuis l’icône de votre écran d’accueil.","Choisissez le français ou l’anglais dans l’application.","Ouvrez-la une fois avec internet pour tout enregistrer pour l’usage hors ligne."],
+web:"L’utiliser dans le navigateur sans installer",priv:"L’application garde vos fichiers sur votre propre téléphone. Rien n’est envoyé quand vous l’installez.",
+copied:"Lien copié"}};
+var ua=navigator.userAgent||"",android=/Android/i.test(ua),ios=/iPhone|iPad|iPod/i.test(ua)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
+var inapp=/FBAN|FBAV|FB_IAB|Instagram|LinkedInApp|Line\/|Snapchat|TikTok|musical_ly|MicroMessenger|Twitter|GSA\/|; wv\)|WhatsApp/i.test(ua)||(ios&&!/Safari\//.test(ua)&&/AppleWebKit/.test(ua)&&!/CriOS|FxiOS|EdgiOS/.test(ua));
+var stand=(window.matchMedia&&matchMedia("(display-mode: standalone)").matches)||navigator.standalone===true;
+var here=location.href.split("#")[0].split("?")[0];
+var lang="en";try{lang=localStorage.getItem("vg-inst-lang")||""}catch(e){}
+if(lang!=="en"&&lang!=="fr")lang=/^fr/i.test(navigator.language||"")?"fr":"en";
+var dp=null,$=function(i){return document.getElementById(i)};
+function list(id,a){var o=$(id);o.replaceChildren();a.forEach(function(t){var li=document.createElement("li");li.textContent=t;o.appendChild(li)})}
+function copy(){var m=T[lang].copied;function ok(){$("msg").textContent=m;setTimeout(function(){$("msg").textContent=""},2500)}
+ function old(){var a=document.createElement("textarea");a.value=here;document.body.appendChild(a);a.select();try{document.execCommand("copy");ok()}catch(e){}document.body.removeChild(a)}
+ if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(here).then(ok,old);else old()}
+function render(){var t=T[lang];document.documentElement.lang=lang;document.title=t.h;
+ $("b_en").setAttribute("aria-pressed",lang==="en");$("b_fr").setAttribute("aria-pressed",lang==="fr");
+ $("h").textContent=t.h;$("intro").textContent=t.intro;
+ $("ia_h").textContent=t.ia_h;$("ia_p").textContent=t.ia_p;$("ia_copy").textContent=t.ia_copy;$("ia_note").textContent=t.ia_note;
+ list("ia_steps",android?t.ia_android:ios?t.ia_ios:t.ia_other);
+ $("ia_open").textContent=t.ia_open;
+ $("dn_h").textContent=t.dn_h;$("dn_p").textContent=t.dn_p;$("dn_open").textContent=t.dn_open;
+ $("an_h").textContent=t.an_h;$("an_btn").textContent=t.an_btn;list("an_steps",t.an_steps);
+ $("io_h").textContent=t.io_h;list("io_steps",t.io_steps);$("io_note").textContent=t.io_note;
+ $("dk_h").textContent=t.dk_h;$("dk_p").textContent=t.dk_p;$("dk_copy").textContent=t.dk_copy;$("dk_url").textContent=here;
+ $("aft_h").textContent=t.aft_h;list("aft",t.aft);$("web").textContent=t.web;$("priv").textContent=t.priv}
+function show(){
+ $("done").hidden=!stand;
+ $("inapp").hidden=stand||!inapp;
+ $("and").hidden=stand||inapp||!android;
+ $("ios").hidden=stand||inapp||!ios;
+ $("desk").hidden=stand||android||ios;
+ if(inapp&&android){var a=$("ia_open");a.hidden=false;a.href="intent://"+here.replace(/^https?:\/\//,"")+"#Intent;scheme=https;package=com.android.chrome;end"}
+ $("aft").parentNode.hidden=false}
+$("b_en").onclick=function(){lang="en";try{localStorage.setItem("vg-inst-lang","en")}catch(e){}render()};
+$("b_fr").onclick=function(){lang="fr";try{localStorage.setItem("vg-inst-lang","fr")}catch(e){}render()};
+$("ia_copy").onclick=copy;$("dk_copy").onclick=copy;
+window.addEventListener("beforeinstallprompt",function(e){e.preventDefault();dp=e;$("an_btn").hidden=false});
+$("an_btn").onclick=function(){if(!dp)return;dp.prompt();dp=null;$("an_btn").hidden=true};
+window.addEventListener("appinstalled",function(){$("an_btn").hidden=true;$("msg").textContent=lang==="fr"?"Installée":"Installed"});
+if("serviceWorker" in navigator&&/^https?:$/.test(location.protocol))window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})});
+window.__inst={android:android,ios:ios,inapp:inapp,stand:stand};
+render();show();
+})();
+</script>
+</body>
+</html>
