@@ -1667,7 +1667,7 @@ function licleft(exp){
   var d=Math.ceil(rem/864e5);
   return d===1?T.d1:T.dn.replace("{n}",d);
 }
-var APPN="314";
+var APPN="318";
 /* tells your worker this phone's code, licence kind, end date and app version, so you can see the time left. Only when a licence exists and the phone is online. */
 function licreport(force){
   if(STORE||!navigator.onLine||typeof PUSHURL==="undefined")return;
@@ -2437,6 +2437,10 @@ function crmPlaces(box){
 
 /* ---------- what's new: a banner for updates; add a line to NEWS and raise the service worker VERSION ---------- */
 var NEWS=[
+ {id:"2027-01-02d",en:"Every Back button now returns you to the place you left on the screen you come back to, instead of the top. This covers the Back button, the phone Back button and the back arrows inside Clients.",fr:"Chaque bouton Retour vous ramène maintenant à l’endroit où vous étiez sur l’écran où vous revenez, au lieu du haut. Cela concerne le bouton Retour, le bouton Retour du téléphone et les flèches de retour dans Clients."},
+ {id:"2027-01-02c",en:"Smoother switching between agency profiles: the screen is covered with a short message while the app restarts, you return to the same screen and position, and a note tells you which agency you are now in.",fr:"Changement plus fluide entre les profils d’agence : l’écran est couvert d’un court message pendant le redémarrage, vous revenez au même écran et à la même position, et une note indique dans quelle agence vous êtes maintenant."},
+ {id:"2027-01-02b",en:"Fix: switching between agency mode and personal mode no longer reloads the app. The screen changes in place and you stay where you were.",fr:"Correction : passer du mode agence au mode personnel (et inversement) ne recharge plus l’application. L’écran change sur place et vous restez où vous étiez."},
+ {id:"2027-01-02a",en:"Fix: the Global Visa button in Offer Check no longer reloads the app. Offer Check now opens on top of the app, so going back brings you to the same place you left, and the phone Back button does the same.",fr:"Correction : le bouton Global Visa dans Offer Check ne recharge plus l’application. Offer Check s’ouvre maintenant par-dessus l’application, donc le retour vous ramène exactement là où vous étiez, et le bouton Retour du téléphone fait de même."},
  {id:"2026-12-31i",en:"New: an Install page (install.html) that helps people put the app on their phone without a store. It spots links opened inside WhatsApp, Facebook, LinkedIn and similar apps and tells people how to open them in the browser, then shows Android and iPhone steps in English or French. The Share the app message now sends this page.",fr:"Nouveau : une page Installer (install.html) qui aide à mettre l’application sur le téléphone sans boutique. Elle repère les liens ouverts dans WhatsApp, Facebook, LinkedIn et autres applications, explique comment les ouvrir dans le navigateur, puis montre les étapes pour Android et iPhone en français ou en anglais. Le message Partager l’application envoie maintenant cette page."},
  {id:"2026-12-31h",en:"Offer Check: new Refusal help tab. Tick the reasons in your visa refusal letter to see what each usually means and what may help next time, with next steps and safety tips. It does not read, copy or change refusal letters.",fr:"Offer Check : nouvel onglet Aide après un refus. Cochez les motifs de votre lettre de refus de visa pour voir ce que chacun signifie en général et ce qui peut aider la prochaine fois, avec les étapes suivantes et des conseils de prudence. Il ne lit, ne copie et ne modifie aucune lettre de refus."},
  {id:"2026-12-31g",en:"Offer Check: new Photo guide tab. Pick your destination and see what its visa photo needs (size, head size, background, file type) with a tick list to check your own photo. It only shows the rules and does not take or edit photos.",fr:"Offer Check : nouvel onglet Guide des photos. Choisissez votre destination pour voir ce que demande la photo de visa (taille, tête, fond, type de fichier) avec une liste à cocher pour vérifier votre photo. Il montre seulement les règles et ne prend ni ne modifie de photos."},
@@ -3877,7 +3881,9 @@ function appui(force){
   if(tab.secs)list(tab.id==="routes"?tab.secs.filter(function(x){if(x==="origin")return org()!=="cm";if(x==="students")return org()==="cm";if(x==="cameroon"||x==="nigeria"||x==="ghana"||x==="kenya"||x==="southafrica"||x==="liberia"||x==="senegal"||x==="cotedivoire"||x==="uganda"||x==="tanzania"||x==="zambia"||x==="benin"||x==="togo"||x==="guinea"||x==="mali"||x==="burkinafaso"||x==="gabon"||x==="congobrazzaville"||x==="drcongo"||x==="sierraleone"||x==="gambia"||x==="egypt"||x==="morocco"||x==="algeria"||x==="tunisia"||x==="ethiopia"||x==="rwanda"||x==="uae"||x==="saudiarabia"||x==="qatar"||x==="kuwait"||x==="india"||x==="pakistan"||x==="philippines"||x==="japan"||x==="southkorea"||x==="china"||x==="turkey"||x==="unitedstates"||x==="canada"||x==="unitedkingdom"||x==="ireland"||x==="france"||x==="germany"||x==="italy"||x==="spain"||x==="belgium"||x==="netherlands"||x==="switzerland")return org()==="cm"||x===({ng:"nigeria",gh:"ghana",ke:"kenya",za:"southafrica",lr:"liberia",sn:"senegal",ci:"cotedivoire",ug:"uganda",tz:"tanzania",zm:"zambia",bj:"benin",tg:"togo",gn:"guinea",ml:"mali",bf:"burkinafaso",ga:"gabon",cg:"congobrazzaville",cd:"drcongo",sl:"sierraleone",gm:"gambia",eg:"egypt",ma:"morocco",dz:"algeria",tn:"tunisia",et:"ethiopia",rw:"rwanda",ae:"uae",sa:"saudiarabia",qa:"qatar",kw:"kuwait",in:"india",pk:"pakistan",ph:"philippines",jp:"japan",kr:"southkorea",cn:"china",tr:"turkey",us:"unitedstates",ca:"canada",gb:"unitedkingdom",ie:"ireland",fr:"france",de:"germany",it:"italy",es:"spain",be:"belgium",nl:"netherlands",ch:"switzerland"})[org()];return true}):tab.secs);
   else tab.groups.forEach(function(g){var h=document.createElement("div");h.className="sub";h.textContent=mlabel(g.k);box.appendChild(h);list(g.secs)});
 }
+var RSTK=[],RY={},RCUR=null;
 function route(){
+  if(RCUR!==null)RY[RCUR]=window.scrollY||0;
   var h="";try{h=decodeURIComponent(location.hash.replace(/^#/,""))}catch(e){}
   var home=document.getElementById("home"),back=document.getElementById("back"),sec=h?document.getElementById(h):null;
   if(sec&&sec.parentNode.id!=="pages")sec=null;
@@ -3893,7 +3899,12 @@ function route(){
   try{localStorage.setItem("vg-tab",CUR)}catch(e){}
   appui(true);
   rp();
-  window.scrollTo(0,0);
+  /* release 318: going back returns to where you were; going forward starts at the top */
+  var rk=sec?h:("tab-"+CUR),ri=RSTK.lastIndexOf(rk),ry=0;
+  if(rk!==RCUR){if(ri>=0){RSTK.length=ri+1;ry=RY[rk]||0}else{RSTK.push(rk);if(RSTK.length>40)RSTK.shift()}}
+  RCUR=rk;
+  window.scrollTo(0,ry);
+  if(ry>0)requestAnimationFrame(function(){window.scrollTo(0,ry)});
 }
 window.addEventListener("hashchange",route);
 document.getElementById("back").addEventListener("click",function(){location.hash="tab-"+CUR});
@@ -4774,7 +4785,20 @@ function crmOwed(box){
 }
 function crmUI(){if(typeof CL==="undefined"||!CL)return;crmRender()}
 healthui();window.addEventListener("hashchange",function(){if(location.hash==="#health")healthui()});
+var CVSTK=[],CVY={},CVCUR=null;
 function crmRender(){
+  var k=(typeof CV!=="undefined")?(CV.mode+"|"+(CV.id||"")):"",y=0,back=false;
+  if(CVCUR!==null&&k!==CVCUR){
+    CVY[CVCUR]=window.scrollY||0;
+    var i=CVSTK.lastIndexOf(k);
+    if(i>=0){CVSTK.length=i+1;y=CVY[k]||0;back=true}else{CVSTK.push(k);if(CVSTK.length>40)CVSTK.shift()}
+  }else if(CVCUR===null)CVSTK.push(k);
+  CVCUR=k;
+  crmRender0();
+  /* release 318: a back button returns to the scroll position you left (forward buttons scroll to the top themselves) */
+  if(back&&y>0){window.scrollTo(0,y);requestAnimationFrame(function(){window.scrollTo(0,y)})}
+}
+function crmRender0(){
   try{briefMaybe()}catch(e){}
   var box=document.getElementById("crm");if(!box)return;
   box.innerHTML="";
@@ -5637,7 +5661,7 @@ function toolsui(){
      ["licence","Licence","Licence","Your activation code and its end date.","Votre code d’activation et sa date de fin.","licence license activation code renew expiry code activation renouveler"],
      ["health","App health check","État de l’application","Is the app ready: lock, backup, checklist rules.","L’application est-elle prête : verrou, sauvegarde, règles de la liste.","health check status problem diagnostic etat verification"],
      ["manual","User manual","Manuel d’utilisation","How to use each feature.","Comment utiliser chaque fonction.","manual help guide how to manuel aide mode d emploi"],
-     ["pm","Personal or agency mode","Mode personnel ou agence",pmOn()?"You are in personal mode. Switch to agency mode (the page reloads).":"You are in agency mode. Switch to personal mode for your own visa file (the page reloads).",pmOn()?"Vous êtes en mode personnel. Passez au mode agence (la page se recharge).":"Vous êtes en mode agence. Passez au mode personnel pour votre propre dossier de visa (la page se recharge).","personal mode agency mode switch mode personnel agence changer",function(){if(window.confirm(fr?"Changer de mode ? La page va se recharger.":"Switch mode? The page will reload."))pmSet(!pmOn())}]
+     ["pm","Personal or agency mode","Mode personnel ou agence",pmOn()?"You are in personal mode. Switch to agency mode.":"You are in agency mode. Switch to personal mode for your own visa file.",pmOn()?"Vous êtes en mode personnel. Passez au mode agence.":"Vous êtes en mode agence. Passez au mode personnel pour votre propre dossier de visa.","personal mode agency mode switch mode personnel agence changer",function(){if(window.confirm(fr?"Changer de mode ?":"Switch mode?"))pmSet(!pmOn())}]
     ];
     var hs=el("input");hs.type="search";hs.id="hubq";hs.placeholder=fr?"Rechercher un réglage…":"Search settings…";hs.setAttribute("aria-label",hs.placeholder);hs.autocomplete="off";
     var hl=el("div",undefined,"cards"),hn=el("p",undefined,"m");hn.hidden=true;hn.textContent=fr?"Aucun réglage ne correspond. Essayez un autre mot.":"No setting matches. Try another word.";
@@ -5921,7 +5945,26 @@ function profBadge(){
   var b=document.createElement("span");b.id="profbadge";b.textContent=pname(P);b.style.cssText="font-size:.75rem;font-weight:700;padding:3px 10px;border-radius:99px;background:var(--stamp);color:var(--paper);margin-left:8px;white-space:nowrap;max-width:40vw;overflow:hidden;text-overflow:ellipsis";
   var t=top.querySelector(".t");if(t&&t.nextSibling)top.insertBefore(b,t.nextSibling);else top.appendChild(b);
 }
-profBadge();
+function profSwitch(n){
+  /* release 317: a smoother agency switch. Cover the screen, remember where you were, reload, then say which agency you are in. */
+  var nm=pname(n),fr=L==="fr";
+  try{if(n==="1")localStorage.removeItem("vg-profile");else localStorage.setItem("vg-profile",n)}catch(e){}
+  try{sessionStorage.setItem("vg-prof-sw",JSON.stringify({n:nm,y:window.scrollY||0,h:location.hash}))}catch(e){}
+  var c=document.createElement("div");c.id="profcover";c.setAttribute("role","status");
+  c.style.cssText="position:fixed;inset:0;z-index:99998;display:flex;align-items:center;justify-content:center;padding:24px;text-align:center;background:var(--paper,#ece3fa);color:var(--ink,#10042a);font:700 1.2rem system-ui,sans-serif";
+  c.textContent=(fr?"Passage à ":"Switching to ")+nm+"…";document.body.appendChild(c);
+  setTimeout(function(){location.reload()},120);
+}
+function profArrived(){
+  var v=null;try{v=JSON.parse(sessionStorage.getItem("vg-prof-sw")||"null");sessionStorage.removeItem("vg-prof-sw")}catch(e){}
+  if(!v||typeof v.n!=="string")return;
+  var fr=L==="fr",b=document.createElement("div");b.id="profnow";b.setAttribute("role","status");
+  b.style.cssText="position:fixed;left:12px;right:12px;bottom:84px;z-index:99997;padding:12px 16px;border-radius:14px;background:var(--stamp,#4a1388);color:var(--paper,#fff);font:700 .95rem system-ui,sans-serif;text-align:center;box-shadow:0 4px 16px rgba(0,0,0,.25)";
+  b.textContent=(fr?"Vous travaillez maintenant dans : ":"Now working in: ")+v.n;document.body.appendChild(b);
+  setTimeout(function(){try{b.remove()}catch(e){}},3500);
+  if(+v.y>0)setTimeout(function(){window.scrollTo(0,+v.y)},200);
+}
+profBadge();setTimeout(profArrived,500);
 function profCard(box){
   var P=window.VG_PROFILE||"1",d=mk("div","dcard");d.appendChild(mk("h4","",T("Agency profiles","Profils d’agence")));box.appendChild(d);
   d.appendChild(mk("p","m",T("Keep up to 3 agencies on this phone, for example one per country. Each has its own clients, receipts, prices, settings, logo and PIN. Backups are made for the agency you are working in.","Gardez jusqu’à 3 agences sur ce téléphone, par exemple une par pays. Chacune a ses propres clients, reçus, prix, réglages, logo et code PIN. Les sauvegardes concernent l’agence dans laquelle vous travaillez.")));
@@ -5931,7 +5974,7 @@ function profCard(box){
     i.addEventListener("change",function(){var m=pnames();m[n]=i.value.trim().slice(0,30);try{localStorage.setItem("vg-pnames",JSON.stringify(m))}catch(e){}profBadge()});
     r.appendChild(i);
     if(n===P){r.appendChild(mk("b","m",T("Current","Actuelle")))}
-    else r.appendChild(cbtn(T("Switch","Changer"),function(){if(!confirm(T("Switch to ","Passer à ")+pname(n)+T("? The app will reload.","? L’application va se recharger.")))return;try{if(n==="1")localStorage.removeItem("vg-profile");else localStorage.setItem("vg-profile",n)}catch(e){}location.reload()}));
+    else r.appendChild(cbtn(T("Switch","Changer"),function(){if(!confirm(T("Switch to ","Passer à ")+pname(n)+T("? The app will reload.","? L’application va se recharger.")))return;profSwitch(n)}));
     d.appendChild(r);
   });
 }
@@ -7088,7 +7131,12 @@ function pubPublish2(){if(!liveCfg())return Promise.reject(new Error("no"));
 /* ---------- personal mode: my own visa file ---------- */
 var PMST=[["prep","Preparing","Préparation"],["docs","Documents ready","Documents prêts"],["applied","Applied","Demande déposée"],["appt","Appointment booked","Rendez-vous pris"],["wait","Waiting for the decision","En attente de la décision"],["done","Decision received","Décision reçue"]];
 function pmOn(){try{return localStorage.getItem("vg-pm")==="1"}catch(e){return false}}
-function pmSet(v){try{if(v)localStorage.setItem("vg-pm","1");else localStorage.removeItem("vg-pm")}catch(e){}location.reload()}
+function pmSet(v){try{if(v)localStorage.setItem("vg-pm","1");else localStorage.removeItem("vg-pm")}catch(e){}
+  /* release 316: switch mode in place, without reloading the page; fall back to a reload if anything fails */
+  try{var cs=document.getElementById("clients");if(cs)Array.prototype.forEach.call(cs.children,function(e){e.style.display=""});
+    if(typeof CV!=="undefined"){CV.mode="list";CV.id=null}
+    if(typeof orgui==="function")orgui();
+    UIKEY="";appui(true);crmRender()}catch(e){location.reload()}}
 var PRF=[["funds","Money: my funds looked too low or unclear","Argent : mes fonds semblaient trop faibles ou peu clairs","Show regular income and savings that fit the cost of the trip. Explain any large deposit with a document. Do not borrow money just for the statement.","Montrez des revenus et des économies réguliers qui correspondent au coût du voyage. Expliquez chaque gros dépôt avec un document. N’empruntez pas de l’argent juste pour le relevé."],
  ["purpose","Purpose: my reason for the trip was not clear","But : la raison de mon voyage n’était pas claire","Write a short, honest plan: why, where, how long, with dates. Make sure bookings and the form tell the same story.","Rédigez un plan court et honnête : pourquoi, où, combien de temps, avec les dates. Vérifiez que réservations et formulaire racontent la même histoire."],
  ["ties","Ties: not enough reasons to return home","Attaches : pas assez de raisons de rentrer","Show proof of your job or studies, family, home and obligations. A leave letter from your employer or school helps.","Montrez des preuves de votre emploi ou de vos études, famille, logement et obligations. Une lettre de congé de votre employeur ou école aide."],
@@ -13397,5 +13445,30 @@ route();
   document.addEventListener("visibilitychange",function(){if(document.hidden){hid=Date.now()}else if(hid&&Date.now()-hid>60000&&pinGet()){pinLockShow()}})})();
 </script>
 <script src="fit.js"></script>
+<style id="ocov-css">
+#ocov{position:fixed;inset:0;z-index:2200;display:none;background:var(--paper,#ece3fa)}
+#ocov.on{display:block}
+#ocov iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:var(--paper,#ece3fa)}
+html.ocon{overflow:hidden}
+</style>
+<script>
+(function(){
+var box=null,fr=null,open=false;
+function make(){if(box)return;box=document.createElement("div");box.id="ocov";box.setAttribute("role","dialog");box.setAttribute("aria-label","Offer Check");
+ fr=document.createElement("iframe");fr.title="Offer Check";fr.src="offercheck.html";box.appendChild(fr);document.body.appendChild(box)}
+function show(){make();open=true;box.classList.add("on");document.documentElement.classList.add("ocon");
+ try{history.pushState({vgoc:1},"")}catch(e){}
+ try{fr.focus()}catch(e){}}
+function hide(){if(!box)return;open=false;box.classList.remove("on");document.documentElement.classList.remove("ocon")}
+function close(){if(!open)return;if(history.state&&history.state.vgoc){history.back()}else hide()}
+document.addEventListener("click",function(e){var a=e.target&&e.target.closest?e.target.closest("#ocopen"):null;
+ if(!a||e.defaultPrevented||e.button>0||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;
+ e.preventDefault();show()});
+window.addEventListener("popstate",function(){if(open&&!(history.state&&history.state.vgoc))hide()});
+window.addEventListener("message",function(e){if(e.origin!==location.origin||!fr||e.source!==fr.contentWindow)return;
+ if(e.data&&e.data.vgoc==="close")close()});
+window.__ocov={show:show,close:close,isOpen:function(){return open}};
+})();
+</script>
 </body>
 </html>
