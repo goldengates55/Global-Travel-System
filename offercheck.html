@@ -88,6 +88,7 @@ button.primary{background:var(--accent);color:var(--on-accent);border-color:var(
 [role=tab][aria-selected=true]{border-bottom-color:var(--accent);color:var(--ink)}
 .fbl{color:var(--accent)}
 :focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.ocnav{display:flex;gap:10px;flex-wrap:wrap;margin:0 0 14px}.ocb{font-weight:600;font-size:.92rem;padding:8px 14px;border-radius:999px;border:1px solid var(--accent);background:var(--bg);color:var(--ink);cursor:pointer}.ocb:active{transform:scale(.97)}@media (min-width:641px){.ocup{display:none}}@media (prefers-reduced-motion:reduce){.ocb:active{transform:none}}
 </style>
 <script>try{var d0=document.documentElement,t0=localStorage.getItem("vg-theme"),z0=localStorage.getItem("vg-size");if(t0==="light"||t0==="dark")d0.setAttribute("data-theme",t0);if(z0==="large"||z0==="xl")d0.style.fontSize=z0==="xl"?"125%":"112%"}catch(e){}</script>
 </head>
@@ -1985,11 +1986,11 @@ const FLOW={work:["scam","me","check","bank","visa","pg","ec","pq","rf","cl","fi
 const TB={scam:"scam",me:"me",check:"check",bank:"bank",build:"build",visa:"visa",ec:"ec",pq:"pq",pg:"pg",rh:"rh",leave:"leave",cl:"cl",aff:"aff",it:"it",no:"no",rf:"rf",rn:"rn",bz:"bz",fi:"fi"};
 const S=k=>SL[LG()][k];
 function stSteps(){const v=$("st_p").value,out=$("st_out");out.replaceChildren();if(!v)return;const h=document.createElement("h2");h.textContent=S("h_steps");out.append(h);const ol=document.createElement("ol");ol.className="steps";
-FLOW[v].forEach(k=>{const li=document.createElement("li"),t=S("s_"+k),b=document.createElement("button");b.type="button";b.textContent=S("open");b.onclick=()=>showTab(TB[k]);const st=document.createElement("strong");st.textContent=t[0];li.append(st,document.createElement("br"),t[1]+" ",b);ol.append(li)});out.append(ol);
-if(v==="visit"||v==="study"||v==="family"){const p=document.createElement("p");p.className="note";p.textContent=LG()==="fr"?"Si vous êtes indépendant, ouvrez aussi la lettre d'entreprise.":"If you are self-employed, also open the Business letter.";const bb=document.createElement("button");bb.type="button";bb.textContent=S("open")+": "+S("s_bz")[0];bb.onclick=()=>showTab("bz");p.append(" ",bb);out.append(p)}}
+FLOW[v].forEach(k=>{const li=document.createElement("li"),t=S("s_"+k),b=document.createElement("button");b.type="button";b.textContent=S("open");b.onclick=()=>showTab(TB[k],{from:"start",push:true});const st=document.createElement("strong");st.textContent=t[0];li.append(st,document.createElement("br"),t[1]+" ",b);ol.append(li)});out.append(ol);
+if(v==="visit"||v==="study"||v==="family"){const p=document.createElement("p");p.className="note";p.textContent=LG()==="fr"?"Si vous êtes indépendant, ouvrez aussi la lettre d'entreprise.":"If you are self-employed, also open the Business letter.";const bb=document.createElement("button");bb.type="button";bb.textContent=S("open")+": "+S("s_bz")[0];bb.onclick=()=>showTab("bz",{from:"start",push:true});p.append(" ",bb);out.append(p)}}
 function applyStart(){document.querySelectorAll("#panel-start [data-k]").forEach(e=>{e.textContent=S(e.dataset.k)});const sel=$("st_p"),cur=sel.value;sel.replaceChildren();const o0=document.createElement("option");o0.value="";o0.textContent="–";sel.append(o0);Object.keys(FLOW).forEach(k=>{const o=document.createElement("option");o.value=k;o.textContent=S("p_"+k);sel.append(o)});sel.value=cur;stSteps()}
 $("st_p").onchange=stSteps;$("st_go").onclick=stSteps;applyStart();
-window.STR={onLang(){applyStart()}};
+window.STR={onLang(){applyStart();if(curTab&&curTab!=="start")ocNav(curTab,FROMT)}};
 })();
 
 (function(){
@@ -2167,7 +2168,24 @@ $("gov").onchange=()=>{$("jobwrap").hidden=$("gov").value!=="CM";if($("gov").val
 $("lang").onchange=()=>{applyLang();CB.onLang();VC.onLang();LV.onLang();EC.onLang();PQ.onLang();if(window.PG)PG.onLang();if(window.RH)RH.onLang();CL.onLang();FIL.onLang();BIZ.onLang();ITN.onLang();PCN.onLang();NOC.onLang();FLC.onLang();REFL.onLang();RSG.onLang();STR.onLang();PF.onLang();SC.onLang();AF.onLang();AC.onLang();updVer();if(window._rep&&$("res").querySelector("article,.counts")){render(window._rep.F,window._rep.ex,window._rep.status);addDl()}if(window._repB&&$("bres").querySelector("article,.counts")){render(window._repB.F,window._repB.ex,window._repB.status,"bres");addDl("bres")}};
 if(/^fr/i.test(navigator.language||""))$("lang").value="French";applyLang();CB.onLang();VC.onLang();LV.onLang();EC.onLang();PQ.onLang();if(window.PG)PG.onLang();if(window.RH)RH.onLang();CL.onLang();FIL.onLang();BIZ.onLang();ITN.onLang();PCN.onLang();NOC.onLang();FLC.onLang();REFL.onLang();RSG.onLang();STR.onLang();PF.onLang();SC.onLang();AF.onLang();AC.onLang();updVer();
 const TABS=["start","me","scam","check","bank","build","fc","visa","fi","leave","ec","pq","pg","rh","cl","bz","it","pc","no","rf","rn","aff","ac"];
-function showTab(t){TABS.forEach(x=>{$("panel-"+x).hidden=x!==t;const b=$("tab-"+x);if(b)b.setAttribute("aria-selected",String(x===t))});try{history.replaceState(null,"","#"+t)}catch(e){}try{const tb=$("tab-"+t);if(tb)tb.scrollIntoView({block:"nearest",inline:"nearest"})}catch(e){}}
+var curTab=null,FROMT=null;var TY={};
+function ocNav(t,from){let n=$("ocnav");if(!n){n=document.createElement("div");n.id="ocnav";n.className="ocnav"}
+ n.replaceChildren();const fr=(typeof isF==="function"?isF():$("lang").value==="French");
+ if(from){const b=document.createElement("button");b.type="button";b.className="ocb";b.id="ocbackb";b.textContent=fr?"← Retour aux étapes":"← Back to steps";b.onclick=()=>{if(history.state&&history.state.oc)history.back();else showTab(from,{back:true})};n.append(b)}
+ const u=document.createElement("button");u.type="button";u.className="ocb ocup";u.id="ocupb";u.textContent=fr?"↑ Tous les outils":"↑ All tools";u.onclick=()=>{window.scrollTo(0,0);const tb=$("tab-"+curTab);if(tb)tb.focus({preventScroll:true})};n.append(u);
+ const pn=$("panel-"+t);pn.insertBefore(n,pn.firstChild)}
+function showTab(t,o){o=o||{};const prev=curTab;if(prev!==null)TY[prev]=window.scrollY||0;
+ TABS.forEach(x=>{$("panel-"+x).hidden=x!==t;const b=$("tab-"+x);if(b)b.setAttribute("aria-selected",String(x===t))});
+ try{if(o.push&&prev!==null&&prev!==t)history.pushState({oc:prev},"","#"+t);else history.replaceState(history.state,"","#"+t)}catch(e){}
+ try{const tb=$("tab-"+t);if(tb)tb.scrollIntoView({block:"nearest",inline:"nearest"})}catch(e){}
+ curTab=t;FROMT=o.from||null;
+ if(t==="start"){const n=$("ocnav");if(n)n.remove()}else ocNav(t,FROMT);
+ /* release 319: forward opens the tool at its top; back returns to where you were */
+ if(prev!==null&&prev!==t){let y=null;
+  if(o.back)y=TY[t]||0;
+  else if(window.innerWidth<=640){const pn=$("panel-"+t),g=document.querySelector(".gvtop");y=Math.max(0,pn.getBoundingClientRect().top+window.scrollY-(g?g.offsetHeight:0)-8)}
+  if(y!==null){window.scrollTo(0,y);requestAnimationFrame(()=>window.scrollTo(0,y))}}}
+window.addEventListener("popstate",()=>{const h=(location.hash||"").replace("#","");if(TABS.includes(h)&&h!==curTab)showTab(h,{back:true})});
 TABS.forEach(x=>{$("tab-"+x).onclick=()=>showTab(x);$("tab-"+x).addEventListener("keydown",e=>{if(e.key==="ArrowRight"||e.key==="ArrowLeft"){const t=TABS[(TABS.indexOf(x)+(e.key==="ArrowRight"?1:TABS.length-1))%TABS.length];showTab(t);$("tab-"+t).focus()}})});
 const hm=(location.hash||"").replace("#","");if(TABS.includes(hm))showTab(hm);else if(hm==="selftest")showTab("test");else showTab("start");
 </script>

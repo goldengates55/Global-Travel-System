@@ -1667,7 +1667,7 @@ function licleft(exp){
   var d=Math.ceil(rem/864e5);
   return d===1?T.d1:T.dn.replace("{n}",d);
 }
-var APPN="318";
+var APPN="319";
 /* tells your worker this phone's code, licence kind, end date and app version, so you can see the time left. Only when a licence exists and the phone is online. */
 function licreport(force){
   if(STORE||!navigator.onLine||typeof PUSHURL==="undefined")return;
@@ -2437,6 +2437,7 @@ function crmPlaces(box){
 
 /* ---------- what's new: a banner for updates; add a line to NEWS and raise the service worker VERSION ---------- */
 var NEWS=[
+ {id:"2027-01-02e",en:"Offer Check: opening a tool from the Start here steps now shows the tool from its top, with a Back to steps button (and the phone Back button) that returns you to the same place in the steps. An All tools button takes you back up to the tool list.",fr:"Offer Check : ouvrir un outil depuis les étapes de Commencer ici affiche maintenant l’outil depuis le haut, avec un bouton Retour aux étapes (et le bouton Retour du téléphone) qui vous ramène au même endroit dans les étapes. Un bouton Tous les outils remonte à la liste des outils."},
  {id:"2027-01-02d",en:"Every Back button now returns you to the place you left on the screen you come back to, instead of the top. This covers the Back button, the phone Back button and the back arrows inside Clients.",fr:"Chaque bouton Retour vous ramène maintenant à l’endroit où vous étiez sur l’écran où vous revenez, au lieu du haut. Cela concerne le bouton Retour, le bouton Retour du téléphone et les flèches de retour dans Clients."},
  {id:"2027-01-02c",en:"Smoother switching between agency profiles: the screen is covered with a short message while the app restarts, you return to the same screen and position, and a note tells you which agency you are now in.",fr:"Changement plus fluide entre les profils d’agence : l’écran est couvert d’un court message pendant le redémarrage, vous revenez au même écran et à la même position, et une note indique dans quelle agence vous êtes maintenant."},
  {id:"2027-01-02b",en:"Fix: switching between agency mode and personal mode no longer reloads the app. The screen changes in place and you stay where you were.",fr:"Correction : passer du mode agence au mode personnel (et inversement) ne recharge plus l’application. L’écran change sur place et vous restez où vous étiez."},
